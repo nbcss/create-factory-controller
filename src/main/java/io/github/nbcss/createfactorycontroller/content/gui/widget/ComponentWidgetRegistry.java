@@ -10,6 +10,7 @@ import io.github.nbcss.createfactorycontroller.content.component.redstone.LeverB
 import io.github.nbcss.createfactorycontroller.content.component.redstone.PulseExtenderBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.redstone.PulseRepeaterBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.redstone.PulseTimerBehaviour;
+import io.github.nbcss.createfactorycontroller.content.component.requester.RedstoneRequesterBehaviour;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
@@ -38,6 +39,7 @@ public final class ComponentWidgetRegistry {
         register(PulseRepeaterBehaviour.class, b -> new VirtualBrassDiodeWidget(b, "output_power"));
         register(PulseExtenderBehaviour.class, b -> new VirtualBrassDiodeWidget(b, "output_2_power"));
         register(PulseTimerBehaviour.class, b -> new VirtualBrassDiodeWidget(b, "output_power"));
+        register(RedstoneRequesterBehaviour.class, VirtualRedstoneRequesterWidget::new);
     }
 
     private ComponentWidgetRegistry() {}

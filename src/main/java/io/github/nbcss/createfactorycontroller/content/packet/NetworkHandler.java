@@ -30,6 +30,8 @@ public final class NetworkHandler {
         registrar.playToServer(ComponentPressPacket.TYPE, ComponentPressPacket.STREAM_CODEC, ComponentPressPacket::handle);
         registrar.playToServer(ConfigureRedstoneLinkPacket.TYPE, ConfigureRedstoneLinkPacket.STREAM_CODEC, ConfigureRedstoneLinkPacket::handle);
         registrar.playToServer(ConfigureBrassDiodePacket.TYPE, ConfigureBrassDiodePacket.STREAM_CODEC, ConfigureBrassDiodePacket::handle);
+        registrar.playToServer(ConfigureRedstoneRequesterPacket.TYPE, ConfigureRedstoneRequesterPacket.STREAM_CODEC, ConfigureRedstoneRequesterPacket::handle);
+        registrar.playToServer(RequestStockPacket.TYPE, RequestStockPacket.STREAM_CODEC, RequestStockPacket::handle);
         registrar.playToServer(RetuneCarriedPacket.TYPE, RetuneCarriedPacket.STREAM_CODEC, RetuneCarriedPacket::handle);
         registrar.playToServer(RenameControllerPacket.TYPE, RenameControllerPacket.STREAM_CODEC, RenameControllerPacket::handle);
         registrar.playToServer(SetAdjacentContainersPacket.TYPE, SetAdjacentContainersPacket.STREAM_CODEC, SetAdjacentContainersPacket::handle);
@@ -50,6 +52,7 @@ public final class NetworkHandler {
         registrar.playToClient(SyncProductionOrdersPacket.TYPE, SyncProductionOrdersPacket.STREAM_CODEC, SyncProductionOrdersPacket::handle);
         registrar.playToClient(IngredientCheckResultPacket.TYPE, IngredientCheckResultPacket.STREAM_CODEC, IngredientCheckResultPacket::handle);
         registrar.playToClient(GaugeInfoPacket.TYPE, GaugeInfoPacket.STREAM_CODEC, GaugeInfoPacket::handle);
+        registrar.playToClient(StockPacket.TYPE, StockPacket.STREAM_CODEC, StockPacket::handle);
         registrar.playToClient(OrderNotificationPacket.TYPE, OrderNotificationPacket.STREAM_CODEC, OrderNotificationPacket::handle);
         registrar.playToClient(TerminalStatePacket.TYPE, TerminalStatePacket.STREAM_CODEC, TerminalStatePacket::handle);
         registrar.playToClient(ComponentSupplyStockPacket.TYPE, ComponentSupplyStockPacket.STREAM_CODEC, ComponentSupplyStockPacket::handle);

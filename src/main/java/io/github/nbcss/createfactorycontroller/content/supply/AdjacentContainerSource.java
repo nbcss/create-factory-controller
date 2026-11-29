@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.supply;
 
+import io.github.nbcss.createfactorycontroller.content.component.ComponentRegistry;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -70,7 +71,8 @@ public record AdjacentContainerSource(List<IItemHandler> handlers) {
         for (IItemHandler handler : handlers) {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 ItemStack stack = handler.getStackInSlot(slot);
-                if (stack.isEmpty() || !ComponentSupplyCatalog.contains(stack.getItem())) continue;
+                if (stack.isEmpty() || !ComponentSupplyCatalog.contains(stack.getItem())
+                        || ComponentRegistry.isPreconfigured(stack)) continue;
                 int available = extractable(handler, slot, stack);
                 if (available <= 0) continue;
                 int index = slot;
@@ -88,7 +90,8 @@ public record AdjacentContainerSource(List<IItemHandler> handlers) {
         for (IItemHandler handler : handlers) {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 ItemStack stack = handler.getStackInSlot(slot);
-                if (stack.isEmpty() || !ComponentSupplyCatalog.contains(stack.getItem())) continue;
+                if (stack.isEmpty() || !ComponentSupplyCatalog.contains(stack.getItem())
+                        || ComponentRegistry.isPreconfigured(stack)) continue;
                 int available = extractable(handler, slot, stack);
                 if (available <= 0) continue;
                 counts.merge(stack.getItem(), available, Integer::sum);

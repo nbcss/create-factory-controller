@@ -134,6 +134,7 @@
   "createfactorycontroller.gui.diode.output.inverted": "Inverted",
   "createfactorycontroller.gui.diode.invert_output": "Invert Output",
   "createfactorycontroller.gui.diode.unit": "Time Unit",
+  "createfactorycontroller.gui.info.address": "Address: %1$s",
   "createfactorycontroller.gui.info.monitoring": "Monitoring: %1$s",
   "createfactorycontroller.gui.info.frequency": "Freq #%1$s: %2$s",
   "createfactorycontroller.gui.set_item.filter_tip": "Click with item to set",

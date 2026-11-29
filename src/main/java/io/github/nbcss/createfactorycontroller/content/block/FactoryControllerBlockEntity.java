@@ -434,6 +434,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         Item item = carried.getItem();
         VirtualComponentBehaviour behaviour = ComponentRegistry.createFromItem(this, pos, item, networkId);
         if (behaviour == null) return;
+        behaviour.onAddedByItem(carried);
         if (!player.isCreative())
             carried.shrink(1);
         commitAttach(pos, behaviour, item);
@@ -684,7 +685,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     private static List<SpendableSlot> inventorySlots(Player player) {
         List<SpendableSlot> slots = new ArrayList<>();
         for (ItemStack stack : player.getInventory().items)
-            if (!stack.isEmpty() && ComponentSupplyCatalog.contains(stack.getItem()))
+            if (!stack.isEmpty() && ComponentSupplyCatalog.contains(stack.getItem()) && !ComponentRegistry.isPreconfigured(stack))
                 slots.add(new SpendableSlot(stack.copy(), stack.getCount(), stack::split));
         return slots;
     }
@@ -876,7 +877,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
 
     private boolean isNetworkInUse(UUID network) {
         for (VirtualComponentBehaviour c : components.values())
-            if (c instanceof VirtualGaugeBehaviour g && network.equals(g.networkId))
+            if (network.equals(c.networkId()))
                 return true;
         return false;
     }

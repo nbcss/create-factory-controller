@@ -3,11 +3,18 @@
 Features:
 - Lever and Stone Button can be placed in Factory Controller as manual redstone source.
 - Pulse Repeater, Pulse Extender and Pulse Timer from Create can be placed in Factory Controller.
+- Redstone Requester can be placed in factory controller now, but it won't make crafting request.
 - Added "Component Supply" panel, which can quickly place component from player's inventory or adjacent container.
 - Added keybinding "Pick Component" (default middle-click) to pick clicked target component item from inventory to cursor.
 - Added keybinding "Return Component" (default right-click) to return current cursor item back to inventory.
 - Recipe Settings Screen can now right-click save button to save without close.
 - Gauge Recipe Screen can now click output slot to open recipe page when JEI is installed.
+
+Changes:
+- Increase address length limit in gauge and requester to 100 characters.
+
+Bugfixes:
+- Fixed clipboard icon in address editor box is sometime missing, and tooltip render below JEI items.
 
 Compatibility:
 - Gas Factory Gauge from Create: Crafted Beginning can now be placed in factory controller.

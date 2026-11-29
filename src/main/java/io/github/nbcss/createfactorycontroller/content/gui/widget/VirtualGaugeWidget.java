@@ -11,6 +11,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Logi
 import io.github.nbcss.createfactorycontroller.content.gui.screen.recipe.ConfigureRecipeScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.SetItemScreen;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.AmountHelper;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.content.packet.GaugeSetItemPacket;
 import io.github.nbcss.createfactorycontroller.content.render.BatchedBlitter;
@@ -36,18 +37,10 @@ import org.joml.Matrix4f;
 
 import java.util.List;
 
-/**
- * A single gauge on the canvas: renders it, builds its hover tooltip, and handles clicks on it.
- *
- */
 @OnlyIn(Dist.CLIENT)
 public final class VirtualGaugeWidget implements VirtualComponentWidget {
 
     private static final int CELL = 16;
-
-    /**
-     * Status indicator light, drawn top-right within the cell and tinted by gauge state.
-     */
     private static final ResourceLocation INDICATOR =
             ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "components/factory_gauge/indicator");
 
@@ -138,7 +131,6 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
             gfx.pose().popPose();
         }
 
-        // Indicator bulb — shown once the gauge is active.
         if (behaviour.isActive()) {
             boolean invalid = behaviour.isMissingAddress() || behaviour.isRedstonePaused();
             int base = invalid ? BULB_RED : BULB_GREEN;
@@ -194,12 +186,6 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
         return String.format(java.util.Locale.US, "%,d", value);
     }
 
-    private static MutableComponent stackBreakdown(int count, int ss) {
-        int stacks = count / ss, overflow = count % ss;
-        return Component.literal(" | " + stacks + "▤" + (overflow > 0 ? " +" + overflow : ""))
-                .withStyle(ChatFormatting.DARK_GRAY);
-    }
-
     private String formatAmount(int value) {
         return ResourceType.isBulk(behaviour.filter)
                 ? behaviour.unit.formatInUnit(value)
@@ -230,10 +216,8 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
                             Component.literal(behaviour.isInfiniteStock() ? "∞" : formatAmount(behaviour.stockLevel))
                                     .withStyle(ChatFormatting.WHITE))
                     .withStyle(ChatFormatting.GRAY);
-            // Item filters get the recipe-screen stack breakdown, always shown (even below one stack); fluid/gas
-            // are already in their own unit and ∞ has no stack meaning.
             if (!ResourceType.isBulk(behaviour.filter) && !behaviour.isInfiniteStock())
-                stockLine.append(stackBreakdown(behaviour.stockLevel, Math.max(1, behaviour.filter.getMaxStackSize())));
+                stockLine.append(AmountHelper.stackBreakdown(behaviour.stockLevel, Math.max(1, behaviour.filter.getMaxStackSize())));
             tooltip.line(stockLine);
             tooltip.line(Component.translatable("createfactorycontroller.gui.promised",
                             Component.literal((behaviour.promisedCount > 0 ? "+" : "") + formatAmount(behaviour.promisedCount))

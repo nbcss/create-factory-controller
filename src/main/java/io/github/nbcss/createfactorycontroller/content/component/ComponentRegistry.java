@@ -13,6 +13,7 @@ import io.github.nbcss.createfactorycontroller.content.component.redstone.LeverB
 import io.github.nbcss.createfactorycontroller.content.component.redstone.PulseExtenderBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.redstone.PulseRepeaterBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.redstone.PulseTimerBehaviour;
+import io.github.nbcss.createfactorycontroller.content.component.requester.RedstoneRequesterBehaviour;
 import io.github.nbcss.createfactorycontroller.content.helper.GaugeMigration;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,6 +55,7 @@ public final class ComponentRegistry {
         registerType(PulseRepeaterBehaviour.TYPE);
         registerType(PulseExtenderBehaviour.TYPE);
         registerType(PulseTimerBehaviour.TYPE);
+        registerType(RedstoneRequesterBehaviour.TYPE);
 
         // Create: Repackaged's Fluid Gauge is registered only when the addon is present (ModList check — timing-safe).
         if (RepackagedCompat.isLoaded())
@@ -113,6 +115,13 @@ public final class ComponentRegistry {
         if (stack.isEmpty()) return false;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return contains(id) && needsNetwork(id);
+    }
+
+    /** See {@link VirtualComponentBehaviour.Type#isPreconfigured}. */
+    public static boolean isPreconfigured(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        VirtualComponentBehaviour.Type type = ITEM_REGISTRY.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+        return type != null && type.isPreconfigured(stack);
     }
 
     /**

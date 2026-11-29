@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -54,9 +55,10 @@ public interface VirtualComponentBehaviour {
         VirtualComponentBehaviour fromNBT(FactoryControllerBlockEntity controller,
                                           CompoundTag tag,
                                           HolderLookup.Provider registries);
-        /** Reconstructs a client-side component (controller null) from {@link #writeClient}. Counterpart to
-         *  {@link #fromNBT} for the live-sync wire — binary, not NBT. */
-        VirtualComponentBehaviour fromClient(net.minecraft.network.RegistryFriendlyByteBuf buf);
+        /** Reconstructs a client-side component (controller null) from {@link #writeClient}. */
+        VirtualComponentBehaviour fromClient(RegistryFriendlyByteBuf buf);
+        /** Whether {@code stack} carries data {@link VirtualComponentBehaviour#onAddedByItem} reads. */
+        default boolean isPreconfigured(ItemStack stack) { return false; }
     }
 
     /** The registry id of this component's kind ({@code "GAUGE"}, {@code "FLUID_GAUGE"}, …). */
@@ -66,7 +68,7 @@ public interface VirtualComponentBehaviour {
      *  config-then-runtime: it MUST end with exactly the {@link #writeClientState} bytes (implementations call it
      *  as their last write), and {@code Type.fromClient} must end by reading them via {@link #readClientState}.
      *  Read by {@code Type.fromClient}. */
-    void writeClient(net.minecraft.network.RegistryFriendlyByteBuf buf);
+    void writeClient(RegistryFriendlyByteBuf buf);
 
     /**
      * Writes only the runtime ("hot") fields — the tail of {@link #writeClient}. These are the fields the server
@@ -78,11 +80,11 @@ public interface VirtualComponentBehaviour {
      * rides both the full snapshot and the STATE delta. A new config field goes in the {@code writeClient} body /
      * {@code Type.fromClient} instead (its edit path must mark {@code syncComponentFull}).</p>
      */
-    void writeClientState(net.minecraft.network.RegistryFriendlyByteBuf buf);
+    void writeClientState(RegistryFriendlyByteBuf buf);
 
     /** Reads {@link #writeClientState} into this (client-side) instance, mutating it in place — the STATE delta
      *  apply. The menu's widgets wrap behaviour instances, so they observe the new values without a rebuild. */
-    void readClientState(net.minecraft.network.RegistryFriendlyByteBuf buf);
+    void readClientState(RegistryFriendlyByteBuf buf);
 
     // ── Identity & placement ────────────────────────────────────────────────
 
@@ -133,6 +135,9 @@ public interface VirtualComponentBehaviour {
 
     /** Server tick every 20t, for upkeep too coarse to run every tick. Iteration order is unspecified. */
     default void lazyTick() {}
+
+    /** Reads data carried by the item stack placed by hand as this component, before {@link #onAdded}. */
+    default void onAddedByItem(ItemStack stack) {}
 
     /** The component is added to the controller. */
     default void onAdded() {}

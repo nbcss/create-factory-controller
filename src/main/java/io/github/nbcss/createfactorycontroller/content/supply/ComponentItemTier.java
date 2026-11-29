@@ -19,7 +19,7 @@ public record ComponentItemTier(@Nullable UUID target, Set<UUID> known) {
 
     /** Rank of {@code stack} as a source of {@code item}; networkless items always rank {@link #EXACT}. */
     public int rank(ItemStack stack, Item item) {
-        if (stack.isEmpty() || !stack.is(item)) return UNUSABLE;
+        if (stack.isEmpty() || !stack.is(item) || ComponentRegistry.isPreconfigured(stack)) return UNUSABLE;
         if (!ComponentRegistry.containsNetworkItem(stack)) return EXACT;
         if (!LogisticallyLinkedBlockItem.isTuned(stack)) return UNTUNED;
         UUID network = LogisticallyLinkedBlockItem.networkFromStack(stack);

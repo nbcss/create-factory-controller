@@ -5,7 +5,6 @@ import io.github.nbcss.createfactorycontroller.content.component.ComponentRegist
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionGraph;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
-import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettings;
 import io.github.nbcss.createfactorycontroller.content.network.MissingLinkStatus;
@@ -358,7 +357,7 @@ public class FactoryControllerMenu extends AbstractContainerMenu implements Comp
     public int componentCountIn(UUID network) {
         int n = 0;
         for (VirtualComponentBehaviour c : components)
-            if (c instanceof VirtualGaugeBehaviour g && network.equals(g.networkId)) n++;
+            if (network.equals(c.networkId())) n++;
         return n;
     }
 

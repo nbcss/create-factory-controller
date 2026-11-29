@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.supply;
 
+import io.github.nbcss.createfactorycontroller.content.component.ComponentRegistry;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,7 +19,7 @@ public final class PlayerInventorySource {
     public static int count(Inventory inventory, Item item) {
         int total = 0;
         for (ItemStack stack : inventory.items)
-            if (stack.is(item)) total += stack.getCount();
+            if (stack.is(item) && !ComponentRegistry.isPreconfigured(stack)) total += stack.getCount();
         return total;
     }
 

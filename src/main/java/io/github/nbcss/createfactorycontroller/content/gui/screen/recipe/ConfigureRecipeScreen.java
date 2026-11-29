@@ -1,13 +1,12 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen.recipe;
 
+import io.github.nbcss.createfactorycontroller.content.gui.screen.AmountHelper;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
-import com.simibubi.create.content.logistics.AddressEditBox;
 import com.simibubi.create.content.logistics.BigItemStack;
-import com.simibubi.create.content.trains.station.NoShadowFontWrapper;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
@@ -38,6 +37,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.Fac
 import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeInfoClient;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeScreenStyle;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.PanelSyncListener;
+import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerAddressEditBox;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconButton;
@@ -165,7 +165,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     /** Set in renderBg when Ctrl is held over a crafting ingredient, so renderForeground draws the N×M layout. */
     boolean patternHovered;
 
-    private AddressEditBox addressBox;
+    private ControllerAddressEditBox addressBox;
     private ScrollInput promiseExpiration;
     private int promiseLimitState = -1;
     /** Local edit of the limit scope (click the limit box to cycle): false = this gauge's own in-flight requests,
@@ -223,10 +223,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         promiseLimitByAddress = !firstInit ? promiseLimitByAddress : (g != null && g.promiseLimitByAddress);
 
         // Create's address box with frogport-address autocomplete
-        addressBox = new AddressEditBox(this, new NoShadowFontWrapper(font),
-            panelX + 36, panelY + PANEL_H - 77, 108, 10, false);
-        addressBox.setBordered(false);
-        addressBox.setTextColor(0x555555);
+        addressBox = new ControllerAddressEditBox(this, panelX + 36, panelY + PANEL_H - 77, 108, 10);
         addressBox.setValue(address);
         addressBox.setResponder(value -> dirty = true);
         addWidget(addressBox);
@@ -364,7 +361,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
                                     FluidCompat.filterName(behaviour.filter).getString() + " x" + produced)
                             .color(ScrollInput.HEADER_RGB).component();
                     if (!resourceType.isBulk() && producedCount > outputStackSize())
-                        header.append(stackBreakdown(producedCount, outputStackSize()));
+                        header.append(AmountHelper.stackBreakdown(producedCount, outputStackSize()));
                     TooltipBuilder tooltip = TooltipBuilder.of(font).line(header);
                     if (behaviour.ignoreData)
                         tooltip.line(CreateLang.translate("gui.filter.ignore_data")
@@ -729,34 +726,15 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         ScreenSounds.click();
     }
 
-    /**
-     * Scrolls a connection's total (shared by all its slots): plain ±1 item, shift ±10 (snapping to the
-     * next stack-size boundary when it would otherwise cross one from a non-boundary start), ctrl ±1 full
-     * stack. Clamped to ≥1 and to the item count that still fits the free grid slots.
-     */
-    void adjustInputTotal(int connectionIndex, int dir, boolean shift, boolean ctrl) {
+    /** Scrolls a connection's total (shared by all its slots) via {@link AmountHelper#scroll}, clamped to ≥1 and to
+     *  what still fits the free grid slots (bulk: one slot, its ingredient cap). */
+    void adjustInputTotal(int connectionIndex, int dir) {
         dirty = true;
         ResourceType type = connType(connectionIndex);
-        if (type.isBulk()) {              // fluid/gas ingredient: base units (mB/GU), bulk steps, one slot
-            int cur = Math.max(1, inputTotals.get(connectionIndex));
-            inputTotals.set(connectionIndex, adjustFluidAmount(cur, dir, shift, ctrl, 1, type.bulkIngredientCap));
-            return;
-        }
         int ss = stackSizeOf(ingredientOf(inputConnections.get(connectionIndex)));
-        int cur = Math.max(1, inputTotals.get(connectionIndex));
-
-        int maxSlots = Math.max(1, MAX_INPUT_SLOTS - slotsUsedExcept(connectionIndex));
-        int maxTotal = maxSlots * ss;
-
-        int next;
-        if (ctrl) {
-            next = snapToStack(cur, dir, ss);            // snap to the next/previous full-stack value
-        } else if (shift) {
-            next = shiftStep(cur, dir, ss);              // ±10, snapping across a stack boundary
-        } else {
-            next = cur + dir;                            // ±1 item
-        }
-        inputTotals.set(connectionIndex, Mth.clamp(next, 1, maxTotal));
+        int max = type.isBulk() ? type.bulkIngredientCap
+                : Math.max(1, MAX_INPUT_SLOTS - slotsUsedExcept(connectionIndex)) * ss;
+        inputTotals.set(connectionIndex, AmountHelper.scroll(type, Math.max(1, inputTotals.get(connectionIndex)), dir, ss, 1, max));
     }
 
     private int maxCraftBatch() {
@@ -824,29 +802,6 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
      *  hovered, else 1. A per-frame derived value (every render method gets the same cursor), so no cached field. */
     int previewScale(double mx, double my) {
         return overMultiplier(mx, my) ? maxRequestMultiplier : 1;
-    }
-
-    static MutableComponent stackBreakdown(int count, int ss) {
-        int stacks = count / ss, overflow = count % ss;
-        return Component.literal(" | " + stacks + "▤" + (overflow > 0 ? " +" + overflow : ""))
-                .withStyle(ChatFormatting.DARK_GRAY);
-    }
-
-    /** Ctrl-scroll snap: move {@code cur} to the next full-stack multiple of {@code ss} in direction {@code dir} —
-     *  up rounds to the next higher multiple, down to the next lower. */
-    static int snapToStack(int cur, int dir, int ss) {
-        return dir > 0 ? (cur / ss + 1) * ss : (cur - 1) / ss * ss;
-    }
-
-    /** Shift-scroll step: {@code cur ± 10}, but snapped to the stack boundary it would cross when {@code cur} isn't
-     *  already on one (so shift-scrolling lands cleanly on stack multiples). */
-    static int shiftStep(int cur, int dir, int ss) {
-        int next = cur + dir * 10;
-        if (cur % ss != 0) {
-            int boundary = dir > 0 ? (cur / ss + 1) * ss : (cur / ss) * ss;
-            if (dir > 0 ? next > boundary : next < boundary) next = boundary;
-        }
-        return next;
     }
 
     /** Crafts per request actually used. Ignore-data ingredients still batch — each slot ships a single variant
@@ -1413,16 +1368,6 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
     }
 
-    // ── Fluid mode helpers ──────────────────────────────────────────────────────
-    static int adjustFluidAmount(int cur, int dir, boolean shift, boolean ctrl, int min, int max) {
-        int next = cur + dir * (ctrl ? 1 : shift ? 10 : 1000);
-        if (!shift && !ctrl && cur % 1000 != 0) {           // 1-bucket step from an off-boundary value
-            int boundary = dir > 0 ? (cur / 1000 + 1) * 1000 : (cur / 1000) * 1000;
-            if (dir > 0 ? next > boundary : next < boundary) next = boundary;
-        }
-        return Mth.clamp(next, min, max);
-    }
-
     private void drawCenteredBoxLabel(GuiGraphics gfx, int x, int y, int width, String label) {
         gfx.drawString(font, label, x + (width - font.width(label)) / 2, y + 4, 0xFFEEEEEE, true);
     }
@@ -1505,17 +1450,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     /** {@code compactPrefix} (compact font only) takes the place of the count's leading pad space. */
     private void drawItemCount(GuiGraphics gfx, ItemStack stack, int itemX, int itemY, int amount, ResourceType type,
                                String compactPrefix) {
-        if (!ClientConfig.compactRecipeCountFont()) {
-            gfx.renderItemDecorations(font, stack, itemX, itemY, type.formatShort(amount));
-            return;
-        }
-        // Bulk keeps formatShort's precision (250mB, not 0.2B); glyphs the sheet lacks (G/U) are skipped.
-        String text = type.isBulk() ? type.formatShort(amount) : SpriteNumbersRender.abbreviate(amount);
-        if (!compactPrefix.isEmpty()) text = compactPrefix + text.trim();
-        gfx.pose().pushPose();
-        gfx.pose().translate(0, 0, 200);
-        SpriteNumbersRender.drawCount(gfx, text, itemX, itemY);
-        gfx.pose().popPose();
+        AmountHelper.drawCount(gfx, font, stack, itemX, itemY, amount, type, compactPrefix);
     }
 
     @Override

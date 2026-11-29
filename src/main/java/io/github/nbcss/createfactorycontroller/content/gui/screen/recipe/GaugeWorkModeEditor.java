@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen.recipe;
 
+import io.github.nbcss.createfactorycontroller.content.gui.screen.AmountHelper;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeSlot;
@@ -123,17 +124,8 @@ abstract class GaugeWorkModeEditor {
      *  count (item stack/snap steps, or fluid steps for a fluid output); crafting locks this to the recipe. */
     boolean outputScrolled(int dir, int step) {
         s.dirty = true;
-        if (s.resourceType.isBulk()) {
-            s.outputCount = ConfigureRecipeScreen.adjustFluidAmount(s.outputCount, dir,
-                    Screen.hasShiftDown(), Screen.hasControlDown(), 1, s.resourceType.bulkOutputCap);
-        } else if (Screen.hasControlDown()) {
-            s.outputCount = Mth.clamp(ConfigureRecipeScreen.snapToStack(s.outputCount, dir, s.outputStackSize()),
-                    1, s.maxItemOutput());
-        } else {
-            int next = Screen.hasShiftDown()
-                    ? ConfigureRecipeScreen.shiftStep(s.outputCount, dir, s.outputStackSize()) : s.outputCount + dir;
-            s.outputCount = Mth.clamp(next, 1, s.maxItemOutput());
-        }
+        int max = s.resourceType.isBulk() ? s.resourceType.bulkOutputCap : s.maxItemOutput();
+        s.outputCount = AmountHelper.scroll(s.resourceType, s.outputCount, dir, s.outputStackSize(), 1, max);
         ScreenSounds.scroll();
         return true;
     }

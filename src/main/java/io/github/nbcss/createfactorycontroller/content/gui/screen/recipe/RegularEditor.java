@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen.recipe;
 
+import io.github.nbcss.createfactorycontroller.content.gui.screen.AmountHelper;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
@@ -64,7 +65,7 @@ class RegularEditor extends GaugeWorkModeEditor {
                             FluidCompat.filterName(stack).getString() + " x" + totalLabel)
                     .color(ScrollInput.HEADER_RGB).component();
             if (!ResourceType.isBulk(stack) && total > ConfigureRecipeScreen.stackSizeOf(stack))
-                inHeader.append(ConfigureRecipeScreen.stackBreakdown(
+                inHeader.append(AmountHelper.stackBreakdown(
                         total, ConfigureRecipeScreen.stackSizeOf(stack)));
             if (stack.isEmpty())
                 return TooltipBuilder.of(Minecraft.getInstance().font)
@@ -116,7 +117,7 @@ class RegularEditor extends GaugeWorkModeEditor {
         List<ConfigureRecipeScreen.InputSlot> slots = s.layoutInputSlots();
         int slot = slotAt(mouseX, mouseY);
         if (slot < 0 || slot >= slots.size()) return false;
-        s.adjustInputTotal(slots.get(slot).connectionIndex(), dir, Screen.hasShiftDown(), Screen.hasControlDown());
+        s.adjustInputTotal(slots.get(slot).connectionIndex(), dir);
         ScreenSounds.scroll();
         return true;
     }

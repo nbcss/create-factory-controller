@@ -2,6 +2,7 @@ package io.github.nbcss.createfactorycontroller.content.render;
 
 import io.github.nbcss.createfactorycontroller.ClientConfig;
 import io.github.nbcss.createfactorycontroller.content.ComponentTooltipStyle;
+import io.github.nbcss.createfactorycontroller.mixin.GuiGraphicsInvoker;
 import net.createmod.catnip.theme.Color;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,14 +33,19 @@ public final class CustomComponentTooltip {
 
     public static void render(GuiGraphics graphics, Font font, List<FormattedCharSequence> lines,
                               int rgb, int mouseX, int mouseY) {
+        renderComponents(graphics, font, lines.stream().map(ClientTooltipComponent::create).toList(), rgb, mouseX, mouseY);
+    }
+
+    public static void renderComponents(GuiGraphics graphics, Font font, List<ClientTooltipComponent> components,
+                                        int rgb, int mouseX, int mouseY) {
         if (ClientConfig.componentTooltipStyle() == ComponentTooltipStyle.CLASSIC) {
-            graphics.renderTooltip(font, lines, mouseX, mouseY);
+            ((GuiGraphicsInvoker) graphics).cfc$renderTooltipInternal(font, components, mouseX, mouseY,
+                    DefaultTooltipPositioner.INSTANCE);
             return;
         }
         int background = ClientConfig.enhancedTooltipBackgroundOpacity() << 24 | BACKGROUND_RGB;
         int frameStart = 0xFF000000 | rgb;
         int frameEnd = 0xFF000000 | Color.mixColors(rgb & 0xFFFFFF, 0x000000, FRAME_END_SHADE);
-        List<ClientTooltipComponent> components = lines.stream().map(ClientTooltipComponent::create).toList();
         renderTooltip(graphics, font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE,
                 background, frameStart, frameEnd);
     }

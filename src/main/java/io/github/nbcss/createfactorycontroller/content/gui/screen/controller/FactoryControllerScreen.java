@@ -575,7 +575,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     CustomComponentTooltip.render(graphics, font, connectionTooltipLines(), hoveredConn.connection.type.color(),
                             mouseX, mouseY);
             } else if (hovered != null)
-                CustomComponentTooltip.render(graphics, font, hovered.getTooltip(menu, selected.contains(hoveredPosition)),
+                CustomComponentTooltip.renderComponents(graphics, font,
+                        hovered.getTooltipComponents(menu, selected.contains(hoveredPosition)),
                         hovered.behaviour().getColor(), mouseX, mouseY);
             else if (menu.hasSignal() && networkSelector.isMouseOver(mouseX, mouseY))
                 graphics.renderTooltip(font, networkSelector.getTooltipLines(), mouseX, mouseY);
@@ -1000,7 +1001,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         UUID selected = networkSelector.getSelectedNetwork();
         if (selected == null) return;
         for (VirtualComponentWidget component : componentWidgets.values())
-            if (component.behaviour() instanceof VirtualGaugeBehaviour g && selected.equals(g.networkId))
+            if (selected.equals(component.behaviour().networkId()))
                 renderTarget(graphics, component.position(), TARGET_BLUE);
     }
 
@@ -1398,7 +1399,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         if (player != null && canTransferItems()) {
             Map<Item, Integer> invCounts = new HashMap<>();
             for (ItemStack stack : player.getInventory().items)
-                if (!stack.isEmpty()) invCounts.merge(stack.getItem(), stack.getCount(), Integer::sum);
+                if (!stack.isEmpty() && !ComponentRegistry.isPreconfigured(stack))
+                    invCounts.merge(stack.getItem(), stack.getCount(), Integer::sum);
             invCounts.forEach((item, count) -> counts.merge(item, count, Integer::sum));
         }
         return counts;

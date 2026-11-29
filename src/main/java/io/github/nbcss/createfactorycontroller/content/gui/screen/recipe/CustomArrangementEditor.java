@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen.recipe;
 
+import io.github.nbcss.createfactorycontroller.content.gui.screen.AmountHelper;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
@@ -272,8 +273,8 @@ class CustomArrangementEditor extends GaugeWorkModeEditor {
         boolean bulk = type.isBulk();
         // Floored at 1 in both branches — clearing is shift-click only.
         int next;
-        if (bulk) {   // fluid/gas cell: mB/GU with bulk steps + cap
-            next = ConfigureRecipeScreen.adjustFluidAmount(rs.count(), dir,
+        if (bulk) {
+            next = AmountHelper.bulkStep(rs.count(), dir,
                 Screen.hasShiftDown(), ctrl, 1, type.bulkIngredientCap);
         } else if (ctrl) {   // ctrl-scroll a solid slot: fine ±1 step, levels every other solid slot to match
             next = Mth.clamp(rs.count() + dir, 1, Math.max(1, ConfigureRecipeScreen.stackSizeOf(ingredient)));

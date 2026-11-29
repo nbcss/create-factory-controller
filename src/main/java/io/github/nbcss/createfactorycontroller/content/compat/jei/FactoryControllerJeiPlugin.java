@@ -5,6 +5,7 @@ import io.github.nbcss.createfactorycontroller.content.component.gauge.GaugeFilt
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ConfigureRedstoneLinkScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.NetworkSettingsScreen;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.RedstoneRequesterSettingsScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.SetItemScreen;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -61,6 +62,7 @@ public class FactoryControllerJeiPlugin implements IModPlugin {
         // Drag an item/fluid/gas from JEI straight onto an empty board gauge to set its filter (no set-item overlay).
         registration.addGhostIngredientHandler(FactoryControllerScreen.class, new FactoryControllerGhostHandler());
         registration.addGhostIngredientHandler(NetworkSettingsScreen.class, new NetworkSettingsGhostHandler());
+        registration.addGhostIngredientHandler(RedstoneRequesterSettingsScreen.class, new RedstoneRequesterGhostHandler());
     }
 
     @Override
@@ -87,6 +89,25 @@ public class FactoryControllerJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeUnavailable() {
         JeiRecipes.setHandler(null);
+    }
+
+    private static class RedstoneRequesterGhostHandler implements IGhostIngredientHandler<RedstoneRequesterSettingsScreen> {
+        @Override
+        public <I> @NotNull List<Target<I>> getTargetsTyped(@NonNull RedstoneRequesterSettingsScreen screen,
+                                                            @NotNull ITypedIngredient<I> ingredient, boolean doStart) {
+            ItemStack key = RedstoneRequesterSettingsScreen.keyFromIngredient(ingredient.getIngredient());
+            if (key.isEmpty()) return List.of();
+            List<Target<I>> targets = new ArrayList<>();
+            List<Rect2i> areas = screen.ghostSlotAreas();
+            for (int i = 0; i < areas.size(); i++) {
+                int slot = i;
+                targets.add(dropTarget(areas.get(i), () -> screen.setGhostFromJei(slot, key)));
+            }
+            return targets;
+        }
+
+        @Override
+        public void onComplete() {}
     }
 
     /** Offers the network-settings icon slot as a JEI drop target (items only — the icon is a plain item). */
