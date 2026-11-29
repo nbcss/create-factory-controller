@@ -34,6 +34,8 @@ public class ProductionPatternRenderer extends BlockEntityWithoutLevelRenderer {
     /** Standalone icon shown when the pattern has no target (also the Stock Keeper tab icon). */
     private static final ResourceLocation ORDER_ICON =
         ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "textures/item/production_order.png");
+    private static final float WORLD_DECAL_OFFSET = 0.04f;
+    private static final float WORLD_DECAL_DEPTH = 0.1f;
 
     public ProductionPatternRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(),
@@ -61,25 +63,29 @@ public class ProductionPatternRenderer extends BlockEntityWithoutLevelRenderer {
 
         if (!hasTarget) return;
 
-        // Flush the background and clear the depth buffer so the item draws cleanly on top instead of z-fighting
-        // the background at the same plane (same idea as the board's flush before layering an overlay).
-        if (buffers instanceof MultiBufferSource.BufferSource bs) bs.endBatch();
-        RenderSystem.clear(256, Minecraft.ON_OSX);   // 256 = GL_DEPTH_BUFFER_BIT
-
-        // Bound target on top, centred (+0.5,+0.5) like the background. A fluid filter draws itself as a wrapper item
-        // (bucket/addon model); render the fluid as a flat front-facing slab instead, so fluid patterns show the fluid.
+        // Bound target on top, centred (+0.5,+0.5) like the background.
+        boolean inGui = context == ItemDisplayContext.GUI;
         pose.pushPose();
-        pose.translate(0.5f, 0.5f, 0f);
+        if (inGui) {
+            if (buffers instanceof MultiBufferSource.BufferSource bs) bs.endBatch();
+            RenderSystem.clear(256, Minecraft.ON_OSX);   // 256 = GL_DEPTH_BUFFER_BIT
+            pose.translate(0.5f, 0.5f, 0f);
+        } else {
+            pose.translate(0.5f, 0.5f, WORLD_DECAL_OFFSET);
+            pose.scale(1f, 1f, WORLD_DECAL_DEPTH);
+        }
+
         FluidStack fluid = FluidCompat.getFilterFluid(display);
         if (!fluid.isEmpty()) {
-            boolean inGui = context == ItemDisplayContext.GUI;
             if (inGui) Lighting.setupForFlatItems();
             NeoForgeCatnipServices.FLUID_RENDERER.renderFluidBox(
                 fluid, -7 / 16f, -7 / 16f, -1 / 32f, 7 / 16f, 7 / 16f, 0f, buffers, pose, LightTexture.FULL_BRIGHT, true, false);
-            if (buffers instanceof MultiBufferSource.BufferSource bs) bs.endBatch();
-            if (inGui) Lighting.setupFor3DItems();
+            if (inGui) {
+                if (buffers instanceof MultiBufferSource.BufferSource bs) bs.endBatch();
+                Lighting.setupFor3DItems();
+            }
         } else {
-            RenderSystem.enableBlend();
+            if (inGui) RenderSystem.enableBlend();
             ItemRenderer ir = Minecraft.getInstance().getItemRenderer();
             ir.renderStatic(display, context, light, overlay, pose, buffers, Minecraft.getInstance().level, 0);
         }

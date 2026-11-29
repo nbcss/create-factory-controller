@@ -16,6 +16,7 @@ Changes:
 
 Bugfixes:
 - Fixed clipboard icon in address editor box is sometime missing, and tooltip render below JEI items.
+- Fixed production pattern item crash game when in table cloth/factory gauge when order too many items.
 
 Compatibility:
 - Gas Factory Gauge from Create: Crafted Beginning can now be placed in factory controller.

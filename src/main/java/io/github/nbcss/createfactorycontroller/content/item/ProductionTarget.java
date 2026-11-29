@@ -6,6 +6,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -17,11 +18,20 @@ import java.util.UUID;
 public record ProductionTarget(UUID network, UUID patternId, ItemStack display, List<ItemStack> ingredients,
                                String address) {
 
+    /** {@link ItemStack#CODEC} caps count at 99 (fails encoding past it); recipe totals and fluid mB exceed that.
+     *  Falls back to the plain stack format for previously saved data. */
+    private static final Codec<ItemStack> AMOUNT_STACK_CODEC = Codec.withAlternative(
+        RecordCodecBuilder.create(i -> i.group(
+            ItemStack.SINGLE_ITEM_CODEC.fieldOf("stack").forGetter(s -> s),
+            ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(ItemStack::getCount)
+        ).apply(i, ItemStack::copyWithCount)),
+        ItemStack.CODEC);
+
     public static final Codec<ProductionTarget> CODEC = RecordCodecBuilder.create(i -> i.group(
         UUIDUtil.CODEC.fieldOf("network").forGetter(ProductionTarget::network),
         UUIDUtil.CODEC.fieldOf("pattern").forGetter(ProductionTarget::patternId),
-        ItemStack.CODEC.fieldOf("display").forGetter(ProductionTarget::display),
-        ItemStack.CODEC.listOf().fieldOf("ingredients").forGetter(ProductionTarget::ingredients),
+        AMOUNT_STACK_CODEC.fieldOf("display").forGetter(ProductionTarget::display),
+        AMOUNT_STACK_CODEC.listOf().fieldOf("ingredients").forGetter(ProductionTarget::ingredients),
         Codec.STRING.fieldOf("address").forGetter(ProductionTarget::address)
     ).apply(i, ProductionTarget::new));
 

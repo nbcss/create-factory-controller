@@ -54,11 +54,11 @@
 - [DONE] Controller can transfer component item from/to nearby container blocks
 - [DONE] More redstone units (timer etc.)
 - [DONE] Save gauge settings without close
+- [DONE] Redstone Requester
 - [TODO] Expand controller settings screen
 - [TODO] New Components
 - Controller IO Link
 - Paper
-- Redstone Requester
 - Selector Gauge
 - [TODO] Component Search
 - [TODO] Add tracker UI to show managed address, gauges, promises
