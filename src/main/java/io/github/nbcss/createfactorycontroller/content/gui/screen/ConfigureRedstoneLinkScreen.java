@@ -74,7 +74,7 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
 
     public ConfigureRedstoneLinkScreen(FactoryControllerScreen controller, VirtualComponentPosition linkPos) {
         super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
-              Component.translatable("createfactorycontroller.gui.redstone_link_settings"));
+              AllBlocks.REDSTONE_LINK.get().getName());
         this.controller = controller;
         this.linkPos = linkPos;
         if (controller.getMenu().componentAt(linkPos) instanceof VirtualRedstoneLinkBehaviour link) {

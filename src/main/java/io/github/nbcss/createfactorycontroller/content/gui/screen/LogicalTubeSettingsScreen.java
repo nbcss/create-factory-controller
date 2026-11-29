@@ -81,7 +81,7 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
 
     public LogicalTubeSettingsScreen(FactoryControllerScreen controller, VirtualComponentPosition tubePos) {
         super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
-              Component.translatable("createfactorycontroller.gui.logical_tube_settings"));
+              Component.translatable("createfactorycontroller.component.logical_tube"));
         this.controller = controller;
         this.tubePos = tubePos;
         ScreenSounds.panelOpen();

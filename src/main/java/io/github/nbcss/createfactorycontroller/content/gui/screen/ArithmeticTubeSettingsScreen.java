@@ -553,7 +553,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
 
     public ArithmeticTubeSettingsScreen(FactoryControllerScreen controller, VirtualComponentPosition tubePos) {
         super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
-                Component.translatable("createfactorycontroller.gui.arithmetic_tube_settings"));
+                Component.translatable("createfactorycontroller.component.arithmetic_tube"));
         this.controller = controller;
         this.tubePos = tubePos;
         ScreenSounds.panelOpen();
