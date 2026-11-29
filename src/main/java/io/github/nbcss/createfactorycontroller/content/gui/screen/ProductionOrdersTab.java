@@ -1,6 +1,5 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
-import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestMenu;
 import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestScreen;
 import io.github.nbcss.createfactorycontroller.registry.CFCItems;
 import net.liukrast.deployer.lib.logistics.packager.screen.KeeperSourceContext;
@@ -15,8 +14,8 @@ import net.minecraft.network.chat.Component;
  */
 public class ProductionOrdersTab extends KeeperTabScreen {
 
-    public ProductionOrdersTab(KeeperSourceContext context, StockKeeperRequestMenu menu) {
-        super(context, menu, Component.translatable("createfactorycontroller.gui.production_orders"),
+    public ProductionOrdersTab(KeeperSourceContext context) {
+        super(context, Component.translatable("createfactorycontroller.gui.production_orders"),
               CFCItems.PRODUCTION_PATTERN.get());
     }
 
@@ -25,7 +24,7 @@ public class ProductionOrdersTab extends KeeperTabScreen {
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.screen instanceof StockKeeperRequestScreen host)) return;   // already swapped away (or not hosted)
         if (selectedOn(host) == this)
-            mc.setScreen(new ProductionOrdersScreen(host, menu));
+            mc.setScreen(new ProductionOrdersScreen(host, host.getMenu()));
     }
 
     /** The tab currently selected in the host's Deployer tab strip, or null. */

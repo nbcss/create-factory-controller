@@ -107,7 +107,7 @@ config="${mod_id}.mixins.json"
     modId="deployer"
     type="optional"
     reason="Adds the Stock Keeper tab system and generic order dispatch this mod's Production Orders feature hooks into. When absent, Production Orders are reached via an in-GUI button instead."
-    versionRange="[${deployer_version},)"
+    versionRange="${deployer_version_range}"
     ordering="AFTER"
     side="BOTH"
 

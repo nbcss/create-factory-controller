@@ -110,7 +110,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 //   -PfluidRuntime=none      (default) → neither (the base runClient stays addon-free)
 //   -PfluidRuntime=cfl                 → CreateFluidLogistic current API jar
 //   -PfluidRuntime=createfluid         → CreateFluid
-//   -PfluidRuntime=repackaged          → Create: Repackaged (+ its required compat_manager from maven)
+//   -PfluidRuntime=repackaged          → Create: Repackaged (needs Deployer on the runtime)
 // The IntelliJ ".run/" folder ships ready-made buttons for the CFL, CreateFluid and Repackaged variants.
 def fluidRuntime = (project.findProperty('fluidRuntime') ?: 'none').toString().toLowerCase()
 
@@ -309,9 +309,8 @@ dependencies {
     } else if (fluidRuntime == 'createfluid') {
         localRuntime "curse.maven:create-fluid-${create_fluid_curse_project}:${create_fluid_curse_file}"
     } else if (fluidRuntime == 'repackaged') {
-        localRuntime "curse.maven:repackaged-${repackaged_curse_project}:${repackaged_curse_file}"
-        // Create: Repackaged hard-depends on Compat Manager (liukrast maven, not bundled).
-        localRuntime("net.liukrast:compat_manager-1.21.1:${compat_manager_version}") { transitive = false }
+        // transitive = false for the same reason as Deployer. Its required Compat Manager comes JiJ'd inside Deployer.
+        localRuntime("net.liukrast:repackaged-1.21.1:${repackaged_version}") { transitive = false }
     }
 }
 
@@ -327,7 +326,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : version,
-            deployer_version       : deployer_version,
+            deployer_version_range : deployer_version_range,
             help_button_doc_languages: help_button_doc_languages,
     ]
     inputs.properties replaceProperties
