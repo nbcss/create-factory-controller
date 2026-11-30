@@ -67,6 +67,9 @@ public class Viewport {
                 (canvas.y() - center.y) * zoom);
     }
 
+    /**
+     * {@link Viewport} with a changed event that is fired on every mutating method.
+     */
     public static class ObservableViewport extends Viewport {
 
         public ObservableViewport() {
@@ -80,7 +83,7 @@ public class Viewport {
 
         public final Set<Consumer<? super ObservableViewport>> changedEvent = new HashSet<>();
 
-        private void onChanged() {
+        protected void onChanged() {
             changedEvent.forEach(handler -> handler.accept(this));
         }
 
