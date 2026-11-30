@@ -101,6 +101,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.RoundingMode;
 import org.joml.Vector2d;
+import org.joml.Vector2dc;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2i;
 import org.lwjgl.glfw.GLFW;
@@ -132,14 +133,12 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     private long lastPanFrameMs = 0;
     /** Movement (pan) keys whose press actually reached this screen */
     private final java.util.Set<Integer> heldPanKeys = new java.util.HashSet<>();
-    private final Vector2d viewCenter = new Vector2d();
-    private int zoomLevel = 0;
+    private final Viewport.ObservableViewport viewport = new Viewport.ObservableViewport();
 
 
     /** Session-only (never serialized) per-controller camera memory: reopening a controller restores its last
      *  pan/zoom. Keyed by dimension + block position (see {@link #viewKey()}); cleared on disconnect / restart. */
-    private record ViewCacheEntry(double x, double y, int zoom) {}
-    private static final Cache<String, ViewCacheEntry> VIEW_CACHE = CacheBuilder.newBuilder()
+    private static final Cache<String, Viewport> VIEW_CACHE = CacheBuilder.newBuilder()
             .maximumSize(64).concurrencyLevel(1).build();
 
     /** Drops all cached camera views — called on disconnect so a different world/server starts clean. */
@@ -264,8 +263,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     public FactoryControllerScreen(FactoryControllerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         // Restore this controller's last-session pan/zoom (clampView in init() re-fits it to the window).
-        ViewCacheEntry saved = VIEW_CACHE.getIfPresent(viewKey());
-        if (saved != null) { viewCenter.set(saved.x(), saved.y()); zoomLevel = saved.zoom(); }
+        viewport.changedEvent.add(this::onViewportChanged);
+        viewport.set(Optional.ofNullable(VIEW_CACHE.getIfPresent(viewKey())).orElseGet(Viewport::new));
         // Play controller UI open SFX when the screen is constructed.
         ScreenSounds.controllerOpen();
     }
@@ -392,7 +391,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
      */
     public void applyTerminalState(Runnable apply, boolean retarget) {
         releaseHeldPress();
-        if (retarget) VIEW_CACHE.put(viewKey(), new ViewCacheEntry(viewCenter.x, viewCenter.y, zoomLevel));
+        if (retarget) VIEW_CACHE.put(viewKey(), new Viewport(viewport));
         apply.run();
 
         clearSelection();
@@ -406,10 +405,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
         if (retarget) {
             // Each controller keeps its own camera, like reopening it would.
-            ViewCacheEntry saved = VIEW_CACHE.getIfPresent(viewKey());
-            viewCenter.set(saved != null ? saved.x() : 0, saved != null ? saved.y() : 0);
-            zoomLevel = saved != null ? saved.zoom() : 0;
-            clampView();
+            viewport.set(Optional.ofNullable(VIEW_CACHE.getIfPresent(viewKey())).orElseGet(Viewport::new));
         }
         if (nameBox != null) {
             nameBox.setFocused(false);
@@ -674,13 +670,13 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         profiler.push("FactoryController_renderBoard");
 
         Rect2i canvas = canvasArea();
-        Vector2i canvasCenter = canvas.topLeft().add(canvas.bottomRight()).div(2);
+        Vector2i canvasCenter = canvasCenter();
 
         // Visible canvas-world pixel bounds
         Rect2i visibleArea = Rect2i.fromBounds(
-                new Vector2d(canvas.topLeft().sub(canvasCenter)).div(getZoomFactor()).add(viewCenter)
+                viewport.screenToCanvas(new Vector2d(canvas.topLeft().sub(canvasCenter)))
                         .get(RoundingMode.FLOOR, new Vector2i()),
-                new Vector2d(canvas.bottomRight().sub(canvasCenter)).div(getZoomFactor()).add(viewCenter)
+                viewport.screenToCanvas(new Vector2d(canvas.bottomRight().sub(canvasCenter)))
                         .get(RoundingMode.CEILING, new Vector2i())
         );
 
@@ -694,11 +690,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         graphics.enableScissor(canvas.minX(), canvas.minY(), canvas.maxX(), canvas.maxY());
         graphics.pose().pushPose();
         graphics.pose().translate(canvasCenter.x, canvasCenter.y, 0);
-        graphics.pose().scale((float) getZoomFactor(), (float) getZoomFactor(), (float) getZoomFactor());
-        graphics.pose().translate((float) -viewCenter.x, (float) -viewCenter.y, 0);
+        graphics.pose().scale((float) viewport.getZoomFactor(), (float) viewport.getZoomFactor(), (float) viewport.getZoomFactor());
+        graphics.pose().translate((float) -viewport.getCenter().x(), (float) -viewport.getCenter().y(), 0);
 
         // Cursor in canvas-world coords (so widgets can hit-test sub-regions).
-        Vector2d worldMouse = worldAt(mouseX, mouseY, canvasCenter.x, canvasCenter.y);
+        Vector2d worldMouse = screenToCanvas(new Vector2d(mouseX, mouseY), new Vector2d(canvasCenter));
 
         // Background tiles rendering
         int backgroundScale = ClientConfig.upscaleBackgroundTexture() ? 2 : 1;
@@ -818,8 +814,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
         // Draw the drag-selection rectangle above board contents but below the frame and top-level controls.
         if (dragSelection != null && dragSelection.hasMoved()) {
-            Vector2d startScreen = screenAt(
-                    dragSelection.startBoardX(), dragSelection.startBoardY(), canvasCenter.x, canvasCenter.y);
+            Vector2d startScreen = canvasToScreen(
+                    new Vector2d(dragSelection.startBoardX(), dragSelection.startBoardY()), new Vector2d(canvasCenter));
             int rx0 = (int) Math.min(startScreen.x, mouseX);
             int ry0 = (int) Math.min(startScreen.y, mouseY);
             int rx1 = (int) Math.max(startScreen.x, mouseX);
@@ -913,7 +909,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         capacityLabelBounds = Rect2i.fromXYWH(labelX, row0Y,
                 capTextX + font.width(capacityStr) - labelX, font.lineHeight);
 
-        double zoom = getZoomFactor() / 2.0;
+        double zoom = viewport.getZoomFactor() / 2.0;
         String zoomStr = String.format(java.util.Locale.ROOT, "%.2f", zoom);
         if (zoomStr.contains(".")) zoomStr = zoomStr.replaceAll("0+$", "").replaceAll("\\.$", "");
         zoomStr = "x" + zoomStr;
@@ -1242,20 +1238,18 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     /** The canvas cell a screen position falls into (computes the board centre itself). */
     private VirtualComponentPosition cellAt(double posX, double posY) {
-        Rect2i canvas = canvasArea();
-        return at(posX, posY,
-                canvas.minX() + canvas.w() / 2,
-                canvas.minY() + canvas.h() / 2);
+        Vector2i center = canvasCenter();
+        return at(posX, posY, center.x, center.y);
     }
 
     private void beginDragSelection(double mouseX, double mouseY, boolean isPreserved) {
-        Vector2d startWorld = worldAt(mouseX, mouseY);
+        Vector2d startWorld = screenToCanvas(new Vector2d(mouseX, mouseY), new Vector2d(canvasCenter()));
         dragSelection = new DragSelectionState(startWorld.x, startWorld.y, isPreserved);
     }
 
     private void updateDragSelectionMovement(double mouseX, double mouseY) {
         if (dragSelection == null) return;
-        Vector2d startScreen = screenAt(dragSelection.startBoardX(), dragSelection.startBoardY());
+        Vector2d startScreen = canvasToScreen(new Vector2d(dragSelection.startBoardX(), dragSelection.startBoardY()), new Vector2d(canvasCenter()));
         dragSelection.updateMovement(startScreen, mouseX, mouseY);
     }
 
@@ -1305,7 +1299,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     private int effectiveSelectedCount(double mouseX, double mouseY) {
         if (dragSelection == null || !dragSelection.hasMoved()) return selected.size();
         return dragSelection.effectiveSelection(
-                selected, componentWidgets.keySet(), worldAt(mouseX, mouseY), CANVAS_COMPONENT_SIZE).size();
+                selected, componentWidgets.keySet(), screenToCanvas(new Vector2d(mouseX, mouseY), new Vector2d(canvasCenter())), CANVAS_COMPONENT_SIZE).size();
     }
 
     private void toggleOrClearAt(double mx, double my) {
@@ -1795,10 +1789,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
         if (isInCanvasArea(mouseX, mouseY)) {
             if (!menu.hasSignal()) return true;
-            Rect2i canvas = canvasArea();
-            int centerX = canvas.minX() + canvas.w() / 2;
-            int centerY = canvas.minY() + canvas.h() / 2;
-            VirtualComponentPosition clicked = at(mouseX, mouseY, centerX, centerY);
+            Vector2i center = canvasCenter();
+            VirtualComponentPosition clicked = at(mouseX, mouseY, center.x, center.y);
             ItemStack carried = heldStack();
             VirtualComponentWidget widget = componentWidgetAt(clicked);
             boolean leftOrRight = button == 0 || button == 1;
@@ -1868,8 +1860,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             if (leftOrRight && widget != null && hoveredConn == null) {
                 if (componentSupplyCursor.isHolding()) return true;   // a phantom never acts on an existing component
 
-                double worldX = viewCenter.x + (mouseX - centerX) / getZoomFactor();
-                double worldY = viewCenter.y + (mouseY - centerY) / getZoomFactor();
+                Vector2d world = screenToCanvas(new Vector2d(mouseX, mouseY), new Vector2d(center));
                 if (hasShiftDown()) {
                     // Check once so a blocked terminal gives one prompt and keeps the selection.
                     if (isRemovalDenied()) return true;
@@ -1888,7 +1879,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     batchMove.begin(widget.position());
                     return true;
                 }
-                return widget.onClick(this, carried, worldX, worldY, button);
+                return widget.onClick(this, carried, world.x, world.y, button);
             }
 
             // Pan-view button → start a drag-pan.
@@ -1913,8 +1904,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             return true;
         if (isDragging && CreateFactoryControllerClient.PAN_VIEW.matchesMouse(button)) {
             if (mouseX != panStartX || mouseY != panStartY) panMoved = true;
-            viewCenter.add(-deltaX / getZoomFactor(), -deltaY / getZoomFactor());
-            clampView();
+            viewport.translate(new Vector2d(-deltaX / viewport.getZoomFactor(), -deltaY / viewport.getZoomFactor()));
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
@@ -1931,7 +1921,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             dragSelection = null;
             if (completed.hasMoved()) {
                 completed.applyTo(
-                        selected, componentWidgets.keySet(), worldAt(mouseX, mouseY), CANVAS_COMPONENT_SIZE);
+                        selected, componentWidgets.keySet(), screenToCanvas(new Vector2d(mouseX, mouseY), new Vector2d(canvasCenter())), CANVAS_COMPONENT_SIZE);
             } else if (completed.isPreserved()) {
                 // A Selection-Mode click toggles the component, or clears on empty.
                 toggleOrClearAt(mouseX, mouseY);
@@ -1972,9 +1962,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         if (networkSelector.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
 
         if (isInCanvasArea(mouseX, mouseY)) {
-            Rect2i canvas = canvasArea();
-            int centerX = canvas.minX() + canvas.w() / 2;
-            int centerY = canvas.minY() + canvas.h() / 2;
+            Vector2i center = canvasCenter();
 
             if (hasShiftDown()) {
                 if (connectionMode.isActive()) {
@@ -2000,19 +1988,22 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 return true;
             }
 
-            double oldZoom = getZoomFactor();
-            zoomLevel = Math.clamp(zoomLevel + (int) Math.signum(scrollY), MIN_ZOOM_LEVEL, MAX_ZOOM_LEVEL);
-            viewCenter.add((mouseX - centerX) * (1.0 / oldZoom - 1.0 / getZoomFactor()),
-                    (mouseY - centerY) * (1.0 / oldZoom - 1.0 / getZoomFactor()));
-            clampView();
+            int level = Math.clamp(viewport.getZoomLevel() + (int) Math.signum(scrollY), MIN_ZOOM_LEVEL, MAX_ZOOM_LEVEL);
+            zoomAt(level, mouseX, mouseY, center.x, center.y);
             return true;
         }
 
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    private double getZoomFactor() {
-        return 2. * Math.pow(2., zoomLevel / 10.);
+    /** Zoom around a screen point, keeping the world point beneath it stationary. */
+    private void zoomAt(int level, double x, double y, double centerX, double centerY) {
+        Viewport next = new Viewport(viewport);
+        double oldZoom = viewport.getZoomFactor();
+        next.setZoomLevel(level);
+        double offset = 1.0 / oldZoom - 1.0 / next.getZoomFactor();
+        next.translate(new Vector2d((x - centerX) * offset, (y - centerY) * offset));
+        viewport.set(next);
     }
 
     /**
@@ -2038,9 +2029,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
         // Seconds since the last frame, clamped so a hitch / paused frame can't fling the view.
         double elapsedSec = Math.min((now - previous) / 1000.0, 0.1);
-        double step = KEY_PAN_SPEED * elapsedSec / getZoomFactor();
-        viewCenter.add(dx * step, dy * step);
-        clampView();
+        double step = KEY_PAN_SPEED * elapsedSec / viewport.getZoomFactor();
+        viewport.translate(new Vector2d(dx * step, dy * step));
     }
 
     /** Whether {@code mapping}'s bound keyboard key is physically held.
@@ -2123,54 +2113,40 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             && keyCode != InputConstants.UNKNOWN.getValue();
     }
 
+    private void onViewportChanged(Viewport.ObservableViewport changed) {
+        clampView();
+        // Cache a snapshot, not the observed instance, so retargeting cannot alter another controller's view.
+        VIEW_CACHE.put(viewKey(), new Viewport(changed));
+    }
+
     /**
      * Clamps the pan so the visible canvas never extends past the finite board. When the viewport is
      * wider than the board on an axis (zoomed far out), that axis is centred on the board instead.
-     * Call after any change to {@link #viewCenter}, the zoom, or the window size.
+     * Call after any change to the viewport or the window size.
      */
     private void clampView() {
-        double zoom = getZoomFactor();
-        double halfViewW = (imageWidth - 2 * CANVAS_SIDE_PADDING) / 2.0 / zoom;
-        double halfViewH = (imageHeight - CANVAS_TOP_PADDING - CANVAS_BOTTOM_PADDING) / 2.0 / zoom;
-        viewCenter.set(clampAxis(viewCenter.x, halfViewW), clampAxis(viewCenter.y, halfViewH));
-        // Remember this controller's camera for the session so reopening it restores the same view.
-        VIEW_CACHE.put(viewKey(), new ViewCacheEntry(viewCenter.x, viewCenter.y, zoomLevel));
-    }
-
-    private static double clampAxis(double view, double halfView) {
-        double lower = BOARD_MIN_PX + halfView;
-        double upper = BOARD_MAX_PX - halfView;
-        if (lower >= upper) return (BOARD_MIN_PX + BOARD_MAX_PX) / 2.0;   // viewport ≥ board → centre
-        return Mth.clamp(view, lower, upper);
+        Vector2d center = new Vector2d(viewport.getCenter());
+        Vector2d halfView = new Vector2d(
+                imageWidth - 2 * CANVAS_SIDE_PADDING,
+                imageHeight - CANVAS_TOP_PADDING - CANVAS_BOTTOM_PADDING)
+                .div(2 * viewport.getZoomFactor());
+        // Collapse bounds to the board midpoint on axes where the viewport is wider than the board.
+        double mid = (BOARD_MIN_PX + BOARD_MAX_PX) / 2.0;
+        Vector2d midpoint = new Vector2d(mid, mid);
+        Vector2d lower = new Vector2d(BOARD_MIN_PX, BOARD_MIN_PX).add(halfView).min(midpoint);
+        Vector2d upper = new Vector2d(BOARD_MAX_PX, BOARD_MAX_PX).sub(halfView).max(midpoint);
+        center.max(lower).min(upper);
+        if (!center.equals(viewport.getCenter())) viewport.setCenter(center);
     }
 
     /** Maps a screen position to canvas-world coordinates. */
-    private Vector2d worldAt(double posX, double posY) {
-        Rect2i canvas = canvasArea();
-        return worldAt(posX, posY,
-                canvas.minX() + canvas.w() / 2,
-                canvas.minY() + canvas.h() / 2);
-    }
-
-    private Vector2d worldAt(double posX, double posY, int centerX, int centerY) {
-        return new Vector2d(
-                viewCenter.x + (posX - centerX) / getZoomFactor(),
-                viewCenter.y + (posY - centerY) / getZoomFactor());
+    private Vector2d screenToCanvas(Vector2dc screen, Vector2dc screenCenter) {
+        return viewport.screenToCanvas(new Vector2d(screen).sub(screenCenter));
     }
 
     /** Maps canvas-world coordinates back to the current screen position. */
-    private Vector2d screenAt(double worldX, double worldY) {
-        Rect2i canvas = canvasArea();
-        return screenAt(worldX, worldY,
-                canvas.minX() + canvas.w() / 2,
-                canvas.minY() + canvas.h() / 2);
-    }
-
-    private Vector2d screenAt(double worldX, double worldY, int centerX, int centerY) {
-        double zoom = getZoomFactor();
-        return new Vector2d(
-                (worldX - viewCenter.x) * zoom + centerX,
-                (worldY - viewCenter.y) * zoom + centerY);
+    private Vector2d canvasToScreen(Vector2dc world, Vector2dc screenCenter) {
+        return viewport.canvasToScreen(world).add(screenCenter);
     }
 
     private static VirtualComponentPosition cellAtWorld(double worldX, double worldY) {
@@ -2181,7 +2157,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     /** Maps a screen position to the canvas cell it falls into. */
     private VirtualComponentPosition at(double posX, double posY, int centerX, int centerY) {
-        Vector2d world = worldAt(posX, posY, centerX, centerY);
+        Vector2d world = screenToCanvas(new Vector2d(posX, posY), new Vector2d(centerX, centerY));
         return cellAtWorld(world.x, world.y);
     }
 
@@ -2199,13 +2175,13 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     /** Screen rect of the gauge's central drop area, inverting {@link #at}: {@code screen = (world − view)·zoom + center},
      *  where the world span is the middle {@link #GHOST_TARGET_SIZE} of the cell. */
     private net.minecraft.client.renderer.Rect2i cellScreenRect(VirtualComponentPosition pos) {
-        Rect2i canvas = canvasArea();
-        int centerX = canvas.minX() + canvas.w() / 2;
-        int centerY = canvas.minY() + canvas.h() / 2;
-        double zoom = getZoomFactor();
+        Vector2i center = canvasCenter();
+        double zoom = viewport.getZoomFactor();
         double margin = (CANVAS_COMPONENT_SIZE - GHOST_TARGET_SIZE) / 2.0;   // centre the 8×8 area in the 16 cell
-        int sx = (int) Math.round((pos.x() * (double) CANVAS_COMPONENT_SIZE + margin - viewCenter.x) * zoom) + centerX;
-        int sy = (int) Math.round((pos.y() * (double) CANVAS_COMPONENT_SIZE + margin - viewCenter.y) * zoom) + centerY;
+        Vector2d screen = viewport.canvasToScreen(new Vector2d(pos.x() * (double) CANVAS_COMPONENT_SIZE + margin,
+                pos.y() * (double) CANVAS_COMPONENT_SIZE + margin));
+        int sx = (int) Math.round(screen.x) + center.x;
+        int sy = (int) Math.round(screen.y) + center.y;
         int size = (int) Math.ceil(GHOST_TARGET_SIZE * zoom);
         return new net.minecraft.client.renderer.Rect2i(sx, sy, size, size);
     }
@@ -2236,6 +2212,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         return Rect2i.fromXYWH(leftPos + CANVAS_SIDE_PADDING, topPos + CANVAS_TOP_PADDING,
                 imageWidth - 2 * CANVAS_SIDE_PADDING,
                 imageHeight - CANVAS_TOP_PADDING - CANVAS_BOTTOM_PADDING);
+    }
+
+    private Vector2i canvasCenter() {
+        Rect2i canvas = canvasArea();
+        return canvas.topLeft().add(canvas.bottomRight()).div(2);
     }
 
     private boolean isInCanvasArea(double x, double y) {
