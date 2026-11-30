@@ -2043,8 +2043,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         clampView();
     }
 
-    /** Whether {@code mapping}'s bound keyboard key is physically held */
-    /** Matches the binding's key and modifier; extra held modifiers are ignored when it has none (Shift-Place). */
+    /** Whether {@code mapping}'s bound keyboard key is physically held.
+      * Matches the binding's key and modifier; extra held modifiers are ignored when it has none (Shift-Place). */
     private static boolean keyMatches(KeyMapping mapping, InputConstants.Key key) {
         return mapping.getKey().equals(key) && mapping.getKeyModifier().isActive(null);
     }
@@ -2448,8 +2448,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         return toCycle.isEmpty() ? null : toCycle.getFirst().arrowBendMode;
     }
 
-    /** Builds a {@link ConnectionWidget} for every visible incoming connection this frame. */
-    /** Board cells holding a component — the obstacle set connection paths route around (endpoints excepted). */
+    /** Builds a {@link ConnectionWidget} for every visible incoming connection this frame.
+      * Board cells holding a component — the obstacle set connection paths route around (endpoints excepted). */
     private Set<VirtualComponentPosition> occupiedCells() {
         Set<VirtualComponentPosition> occupied = new java.util.HashSet<>();
         for (VirtualComponentWidget w : componentWidgets.values()) occupied.add(w.position());
