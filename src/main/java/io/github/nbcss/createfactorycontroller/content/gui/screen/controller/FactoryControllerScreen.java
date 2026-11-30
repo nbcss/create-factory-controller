@@ -216,7 +216,6 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     private final TargetAnimationState targetAnimations = new TargetAnimationState();
 
     private final Map<VirtualComponentPosition, VirtualComponentWidget> componentWidgets = new LinkedHashMap<>();
-    private final List<VirtualComponentWidget> visibleComponents = new ArrayList<>();
 
     private final ConnectionModeState connectionMode = new ConnectionModeState();
     @Nullable private VirtualComponentPosition pendingRelocateTarget = null;
@@ -716,14 +715,15 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         graphics.pose().popPose();
 
         profiler.push("cull");
-        updateVisibleComponents(visibleArea);
+        Map<String, List<VirtualComponentWidget>> visibleComponents = getVisibleComponents(visibleArea);
         List<ConnectionWidget> connWidgets = buildConnectionWidgets(visibleArea);
         componentRenderingHelper.setOccupiedCells(occupiedCells());
 
         profiler.popPush("back");
         // Cull components and connections that fall outside the visible canvas rectangle
-        for (VirtualComponentWidget component : visibleComponents)
+        visibleComponents.values().stream().flatMap(List::stream).forEach(component -> {
             component.renderBack(componentRenderingHelper.params(graphics, worldMouse, component.position().equals(hoveredPosition)));
+        });
         componentRenderingHelper.flushBuffers(graphics);
 
         profiler.popPush("connection");
@@ -758,8 +758,9 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         }
 
         profiler.popPush("front");
-        for (VirtualComponentWidget component : visibleComponents)
+        visibleComponents.values().stream().flatMap(List::stream).forEach(component -> {
             component.renderFront(componentRenderingHelper.params(graphics, worldMouse, component.position().equals(hoveredPosition)));
+        });
         componentRenderingHelper.flushBuffers(graphics);
 
         profiler.pop();
@@ -797,9 +798,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 }
             }
         }
-        for (VirtualComponentWidget component : visibleComponents)
+        visibleComponents.values().stream().flatMap(List::stream).forEach(component -> {
             component.renderOverlay(componentRenderingHelper.params(
                     graphics, worldMouse, alwaysShowLabel || shouldShowLabel.contains(component.position())));
+        });
         componentRenderingHelper.flushBuffers(graphics);
 
         profiler.pop();
@@ -1165,8 +1167,9 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         return movePreview;
     }
 
-    private void updateVisibleComponents(Rect2i visibleArea) {
-        visibleComponents.clear();
+    private Map<String, List<VirtualComponentWidget>> getVisibleComponents(Rect2i visibleArea) {
+        Map<String, List<VirtualComponentWidget>> visibleComponents = new HashMap<>();
+
         for (VirtualComponentWidget component : componentWidgets.values()) {
             VirtualComponentPosition cell = component.position();
             if (Rect2i.fromBounds(
@@ -1174,8 +1177,14 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     cell.y() * CANVAS_COMPONENT_SIZE - CANVAS_COMPONENT_SIZE,
                     (cell.x() + 1) * CANVAS_COMPONENT_SIZE + CANVAS_COMPONENT_SIZE,
                     (cell.y() + 1) * CANVAS_COMPONENT_SIZE + CANVAS_COMPONENT_SIZE
-            ).intersects(visibleArea, Rect2i.Boundary.EXCLUSIVE)) visibleComponents.add(component);
+            ).intersects(visibleArea, Rect2i.Boundary.EXCLUSIVE)) {
+                String type = component.behaviour().typeId();
+                List<VirtualComponentWidget> list = visibleComponents.computeIfAbsent(type, k -> new ArrayList<>());
+                list.add(component);
+            }
         }
+
+        return visibleComponents;
     }
 
     /** Blits the 16×16 {@code target} sprite tinted {@code rgb}, filling the cell exactly. */
