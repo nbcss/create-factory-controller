@@ -115,6 +115,7 @@ jobs:
           RAKE_ARGS+=(
             "display_branch[$DISPLAY_BRANCH]"
             "canonical_url_base[https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/manual$([ "$DISPLAY_BRANCH" == main ] || echo ":$DISPLAY_BRANCH")]"
+            "pagefind[pagefind_extended]"
             build)
 
           echo "DISPLAY_BRANCH=$DISPLAY_BRANCH" | tee -a "$GITHUB_ENV"

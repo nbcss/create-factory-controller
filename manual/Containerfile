@@ -6,9 +6,19 @@ WORKDIR /work/manual
 
 RUN apk add --no-cache git icu-libs icu-data-full po4a perl-yaml-tiny
 
+ARG PAGEFIND_VERSION=1.6.0
+RUN <<END
+set -euo pipefail
+url="https://github.com/Pagefind/pagefind/releases/download/v${PAGEFIND_VERSION}/pagefind_extended-v${PAGEFIND_VERSION}-$(uname -m)-unknown-linux-musl.tar.gz"
+apk add --no-cache --virtual .pagefind-download curl
+curl -fsSL "$url" | tar -xvz -C /usr/local/bin pagefind_extended
+apk del --no-cache .pagefind-download
+END
+
 ADD Gemfile Gemfile.lock ./
 
 RUN <<END
+set -e
 apk add --no-cache build-base
 bundle install
 apk del --no-cache build-base

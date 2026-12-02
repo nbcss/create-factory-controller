@@ -89,6 +89,9 @@
                     <span class="toc-menu-title"><%= h t 'site-nav-manual' %></span>
                     <span class="toc-menu-home"><%= h t 'site-nav-manual-home' %></span>
                   </a></li>
+                  <% if pagefind %>
+                  <li class="toc-menu-search" style="display: none"><a role="button" href=""></a></li>
+                  <% end %>
                   <%= manual_toc %>
                 </ol>
               </div>
@@ -126,7 +129,7 @@
 
     <main>
       <% if document %>
-      <article>
+      <article data-pagefind-body>
         <h1><%= h title %></h1>
         <%= content %>
       </article>
@@ -146,5 +149,24 @@
         <div><a href="https://weblate.fiveyellowmice.com/engage/create-factory-controller/"><%= h t 'site-nav-help-translate' %></a></div>
       </div>
     </footer>
+
+    <% if pagefind %>
+    <pagefind-modal></pagefind-modal>
+    <link href="../pagefind/pagefind-component-ui.css" rel="stylesheet">
+    <script src="../pagefind/pagefind-component-ui.js" type="module"></script>
+    <script type="module">
+    PagefindComponents.configureInstance('default', {
+        baseUrl: new URL("../", location).toString(),
+        bundlePath: "../pagefind/",
+    });
+    const searchButton = document.querySelector('.toc-menu-search');
+    searchButton.querySelector('a').innerText = PagefindComponents.getInstanceManager().getInstance('default').translate('placeholder');
+    searchButton.style.display = null;
+    searchButton.querySelector('a').addEventListener('click', (event) => {
+      event.preventDefault();
+      document.querySelector('pagefind-modal').open();
+    });
+    </script>
+    <% end %>
   </body>
 </html>

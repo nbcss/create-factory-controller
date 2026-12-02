@@ -13,7 +13,7 @@ class ERBContext
     mod_version
     manual_toc page_toc
     url_path output_path
-    display_branch noindex canonical_url_base
+    display_branch noindex canonical_url_base pagefind
   )
 
   attr_writer :title, :content

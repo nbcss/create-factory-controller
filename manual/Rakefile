@@ -33,6 +33,10 @@ canonical_url_base = nil
 desc 'Set the site canonical URL base'
 task :canonical_url_base, [:value] do |_, args| canonical_url_base = args.value end
 
+pagefind = nil
+desc 'Enable Pagefind and provide its executable'
+task :pagefind, [:value] do |_, args| pagefind = args.value end
+
 
 task default: :build
 desc "Build HTML for all languages"
@@ -100,6 +104,7 @@ task :build => [:assets, 'po4a:translate'] do
           display_branch: display_branch,
           noindex: noindex,
           canonical_url_base: canonical_url_base,
+          pagefind: pagefind,
         )
         verbose(false) { mkdir_p File.dirname(output_path) }
         File.write output_path, layout.result(context.binding)
@@ -119,6 +124,7 @@ task :build => [:assets, 'po4a:translate'] do
           display_branch: display_branch,
           noindex: noindex,
           canonical_url_base: canonical_url_base,
+          pagefind: pagefind,
         )
         template = ERB.new File.read 'src/template/translation-missing.erb'
         context.content = template.result context.binding
@@ -134,6 +140,10 @@ task :build => [:assets, 'po4a:translate'] do
     context = ERBContext.new(languages: LANGS, output_path: output_path)
     template = ERB.new File.read "src/template/#{name}.erb"
     File.write output_path, template.result(context.binding)
+  end
+
+  if pagefind
+    sh *%W(#{pagefind} --site build)
   end
 end
 

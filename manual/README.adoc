@@ -50,6 +50,15 @@ Alternatively, use a Docker container:
 docker run --rm -v ..:/work ghcr.io/nbcss/create-factory-controller/manual-builder:latest rake build
 ----
 
+=== Site Search
+
+To generate with site search capability, download https://pagefind.app/docs/installation/#downloading-a-precompiled-binary[Pagefind]. Add `pagefind[$path_to_pagefind_executable]` before `build` when running the above commands, for example:
+
+[source,sh]
+----
+rake pagefind[./vendor/pagefind_extended] build
+----
+
 == Writing Source Documents
 
 Update translation files after making changes: `bundle exec rake po4a:update && git restore "l10n/*.po"`

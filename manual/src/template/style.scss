@@ -308,6 +308,12 @@ header nav {
       font-weight: 700;
     }
   }
+
+  .toc-menu-search a::before {
+    content: "\f002";
+    font-family: "Font Awesome 6 Solid";
+    margin-right: 0.5em;
+  }
 }
 
 .nav-page-toc {
