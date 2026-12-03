@@ -55,12 +55,22 @@
 - [DONE] More redstone units (timer etc.)
 - [DONE] Save gauge settings without close
 - [DONE] Redstone Requester
+- [DONE] Component Search
 - [TODO] Expand controller settings screen
+- [TODO] Visual variant (rotate) of components
+- [TODO] GUI for button/lever component
+- [TODO] Shift summary for arithmetic tube
+- [TODO] Keybinding hint for relocate/connect buttons
+- [TODO] Scroll to change gauge request mode, change redstone link button form
+- [TBC] hold middle button in custom arrangement UI
 - [TODO] New Components
-- Controller IO Link
-- Paper
-- Selector Gauge
-- [TODO] Component Search
+  - Controller IO Link
+  - Paper
+  - Selector Gauge
+  - Ranged value provider
+  - Bulb
+- [TODO] Display link variable collecting
+- [TODO] Hide Connections
 - [TODO] Add tracker UI to show managed address, gauges, promises
 - [TODO] Rework production order system to Production Requester
 - [TODO] Repackager Split/Merge mode of request multiplier
@@ -72,7 +82,6 @@
 - [TODO] >9 items production order entry
 - [TODO] Address Hint
 - [TODO] L-Tab toggle inventory/supply panel on/off
-- [TODO] Visual variant (rotate) of components
 - [TODO] Middle-Click to type amount
 
 # Roadmap

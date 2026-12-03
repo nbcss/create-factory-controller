@@ -318,6 +318,11 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         return filter.isEmpty() ? ItemStack.EMPTY.getHoverName() : FluidCompat.filterName(filter);
     }
 
+    @Override
+    public List<ItemStack> searchItems() {
+        return filter.isEmpty() ? List.of() : List.of(filter);
+    }
+
     /** Info line: the monitored filter item (omitted when no filter is set). */
     @Override
     public List<Component> infoTooltip() {

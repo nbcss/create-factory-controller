@@ -93,6 +93,13 @@ repositories {
             includeGroup "curse.maven"
         }
     }
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 base {
@@ -294,6 +301,10 @@ dependencies {
     // Inventory Profiles Next (optional): annotation API only. IPN reads @IPNIgnore reflectively when installed;
     // keeping the dependency compile-only avoids bundling or requiring IPN at runtime.
     compileOnly("org.anti_ad.mc:InventoryProfilesNext-neoforge-1.21.1:${ipn_version}") { transitive = false }
+
+    // Just Enough Characters (optional): pinyin-aware board search via its Match.contains. Compile-only; every use
+    // is guarded by ModList.isLoaded("jecharacters").
+    compileOnly("maven.modrinth:justenoughcharacters:${jecharacters_version}") { transitive = false }
 
     // Fluid-logistics addons (optional/soft): CreateFluidLogistic (modid "fluidlogistics") and CreateFluid
     // (modid "fluid"), consumed from CurseMaven. We COMPILE against both so both

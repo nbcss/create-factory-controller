@@ -10,6 +10,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -18,6 +19,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -143,6 +145,13 @@ public class CreateFactoryControllerClient {
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         TerminalHoverTip.INSTANCE.tick();
+    }
+
+    //For JEI server key overwrite
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    static void onScreenKeyPressed(ScreenEvent.KeyPressed.Pre event) {
+        if (event.getScreen() instanceof FactoryControllerScreen screen && screen.onKeyPressedPre(event.getKeyCode()))
+            event.setCanceled(true);
     }
 
     @SubscribeEvent

@@ -35,6 +35,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.blueprint.Blue
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.states.BatchMoveState;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.states.ConnectionModeState;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.states.DragSelectionState;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.states.SearchState;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.states.TargetAnimationState;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.CollapsiblePlayerInventory;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.ComponentWidgetRegistry;
@@ -257,7 +258,15 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     @Nullable private Rect2i nameAreaBounds = null;
 
     private static final int NAME_COLOR = 0x582424;
+    /** {@link #search}'s box. JEI finds a screen's text fields by reflection over its EditBox fields: without this one it
+     *  takes search typing as hotkeys, and when its own search blurs it focuses the first such field, so declared first. */
+    @Nullable private EditBox searchBox;
     @Nullable private EditBox nameBox;
+
+    private final SearchState search = new SearchState(componentWidgets::values, componentWidgets::get, this::centreOn, box -> {
+        if (nameBox != null && nameBox.isFocused()) commitName();
+        setFocused(box);
+    }, () -> new Vector2d(viewport.getCenter()).div(CANVAS_COMPONENT_SIZE));
 
     public FactoryControllerScreen(FactoryControllerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -267,6 +276,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         // Play controller UI open SFX when the screen is constructed.
         ScreenSounds.controllerOpen();
     }
+
+    /** No keyboard initial focus: after the last input was a key (e.g. typing in JEI's search, then opening its
+     *  config screen), vanilla would Tab-focus the first child on every rebuild, which is the search box. */
+    @Override
+    protected void setInitialFocus() {}
 
     @Override
     protected void init() {
@@ -339,6 +353,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         nameBox.setValue(currentName);
         if (wasFocused) nameBox.setFocused(true);
         addWidget(nameBox);
+
+        // Centred on the settings sprite's body (its bottom 2 rows are drop shadow).
+        searchBox = search.layout(font, settingsButtonX() - 2, settingsButtonY());
+        addWidget(searchBox);
 
         if (helpButton != null) removeWidget(helpButton);
         helpButton = new HelpButton(leftPos + imageWidth - HelpButton.WIDTH - 5, topPos + 3,
@@ -424,6 +442,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             nameBox.visible = nameBox.active = signal;
             if (!signal) nameBox.setFocused(false);
         }
+        search.setAvailable(signal);
         if (!signal) {
             heldPanKeys.clear();
             isDragging = false;
@@ -554,6 +573,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         super.render(graphics, mouseX, mouseY, partialTick);
         if (playerInventory != null) playerInventory.renderComponentSupplyItems(graphics, mouseX, mouseY);
         renderComponentSupplyPhantom(graphics, mouseX, mouseY);
+        search.renderSuggestions(graphics, font, mouseX, mouseY);
 
         List<FormattedCharSequence> panelTooltip = playerInventory != null && heldStack().isEmpty()
                 ? playerInventory.tooltipAt(mouseX, mouseY) : null;
@@ -573,6 +593,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 CustomComponentTooltip.renderComponents(graphics, font,
                         hovered.getTooltipComponents(menu, selected.contains(hoveredPosition)),
                         hovered.behaviour().getColor(), mouseX, mouseY);
+            else if (search.isOverHelpIcon(mouseX, mouseY))
+                graphics.renderComponentTooltip(font, search.helpLines(), mouseX, mouseY);
             else if (menu.hasSignal() && networkSelector.isMouseOver(mouseX, mouseY))
                 graphics.renderTooltip(font, networkSelector.getTooltipLines(), mouseX, mouseY);
             else if (menu.hasSignal() && indicatorColumn.isMouseOver(mouseX, mouseY))
@@ -763,6 +785,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         });
         componentRenderingHelper.flushBuffers(graphics);
 
+        Set<VirtualComponentPosition> searchMatches = search.matches();
+        if (searchMatches != null)
+            search.renderVeil(graphics, visibleArea,
+                    visibleComponents.values().stream().flatMap(List::stream).toList(), searchMatches, CANVAS_COMPONENT_SIZE);
+
         profiler.pop();
         targetAnimations.beginFrame(Util.getMillis());
         renderSelectedNetworkMask(graphics);
@@ -786,7 +813,9 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         } else {
             shouldShowLabel = new HashSet<>();
             shouldShowLabel.add(hoveredPosition);
-            if (!alwaysShowLabel && hoveredConn == null && pendingPlacement == null
+            boolean connectedLabels = !alwaysShowLabel
+                    || searchMatches != null && ClientConfig.renderConnectedComponentOutlines();
+            if (connectedLabels && hoveredConn == null && pendingPlacement == null
                     && !connectionMode.isActive() && pendingRelocateTarget == null && heldStack().isEmpty()
                     && dragSelection == null && !batchMove.isActive()) {
                 VirtualComponentBehaviour hovered = componentAt(hoveredPosition);
@@ -798,10 +827,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 }
             }
         }
-        visibleComponents.values().stream().flatMap(List::stream).forEach(component -> {
-            component.renderOverlay(componentRenderingHelper.params(
-                    graphics, worldMouse, alwaysShowLabel || shouldShowLabel.contains(component.position())));
-        });
+        // While searching, always-on labels are limited to matches; hover labels still show on any component.
+        visibleComponents.values().stream().flatMap(List::stream).forEach(component ->
+                component.renderOverlay(componentRenderingHelper.params(graphics, worldMouse,
+                        shouldShowLabel.contains(component.position()) || alwaysShowLabel
+                                && (searchMatches == null || searchMatches.contains(component.position())))));
         componentRenderingHelper.flushBuffers(graphics);
 
         profiler.pop();
@@ -876,6 +906,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         if (settingsButton != null) settingsButton.render(graphics, mouseX, mouseY, partialTick);
         if (blueprintLoadButton != null) blueprintLoadButton.render(graphics, mouseX, mouseY, partialTick);
         if (blueprintSaveButton != null) blueprintSaveButton.render(graphics, mouseX, mouseY, partialTick);
+        search.renderBar(graphics, font, mouseX, mouseY, partialTick);
 
         if (helpButton != null && !inOverlay) helpButton.render(graphics, mouseX, mouseY, partialTick);
 
@@ -905,17 +936,21 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         String capacityStr = count + "/" + max;
         int capacityColor = count >= max ? 0xFFFF5555 : 0xFFE2E2E2;
         int capTextX = labelX + CAPACITY_ICON_SIZE + 3;
+        double zoom = viewport.getZoomFactor() / 2.0;
+        String zoomStr = String.format(java.util.Locale.ROOT, "%.2f", zoom);
+        if (zoomStr.contains(".")) zoomStr = zoomStr.replaceAll("0+$", "").replaceAll("\\.$", "");
+        zoomStr = "x" + zoomStr;
+        int zoomTextX = labelX + ZOOM_ICON_SIZE + 1;
+        if (search.coversLabels(Math.max(capTextX + font.width(capacityStr), zoomTextX + font.width(zoomStr)))) {
+            capacityLabelBounds = zoomLabelBounds = null;
+            return;
+        }
         graphics.blitSprite(CAPACITY_ICON, labelX, row0Y + (font.lineHeight - CAPACITY_ICON_SIZE) / 2,
                 CAPACITY_ICON_SIZE, CAPACITY_ICON_SIZE);
         graphics.drawString(font, capacityStr, capTextX, row0Y, capacityColor, true);
         capacityLabelBounds = Rect2i.fromXYWH(labelX, row0Y,
                 capTextX + font.width(capacityStr) - labelX, font.lineHeight);
 
-        double zoom = viewport.getZoomFactor() / 2.0;
-        String zoomStr = String.format(java.util.Locale.ROOT, "%.2f", zoom);
-        if (zoomStr.contains(".")) zoomStr = zoomStr.replaceAll("0+$", "").replaceAll("\\.$", "");
-        zoomStr = "x" + zoomStr;
-        int zoomTextX = labelX + ZOOM_ICON_SIZE + 1;
         graphics.blitSprite(ZOOM_ICON, labelX, row1Y + (font.lineHeight - ZOOM_ICON_SIZE) / 2,
                 ZOOM_ICON_SIZE, ZOOM_ICON_SIZE);
         graphics.drawString(font, zoomStr, zoomTextX, row1Y, 0xFFE2E2E2, true);
@@ -1772,6 +1807,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             return true;
         }
 
+        if (search.mouseClicked(mouseX, mouseY, button)) return true;
+
         if (nameBox != null) {
             boolean inNameBar = nameAreaBounds != null && nameAreaBounds.contains(
                     (int) mouseX, (int) mouseY, Rect2i.Boundary.HALF_OPEN);
@@ -1969,6 +2006,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!menu.hasSignal()) return false;
         if (networkSelector.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
+        if (search.mouseScrolled(mouseX, mouseY, scrollY)) return true;
 
         if (isInCanvasArea(mouseX, mouseY)) {
             Vector2i center = canvasCenter();
@@ -2027,7 +2065,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         lastPanFrameMs = now;
         if (previous == 0) return;
 
-        if (nameBox != null && nameBox.isFocused()) return;
+        if (nameBox != null && nameBox.isFocused() || search.isFocused()) return;
         Minecraft mc = Minecraft.getInstance();
         double dx = 0, dy = 0;
         if (panActive(mc.options.keyLeft))  dx -= 1;
@@ -2148,6 +2186,12 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         if (!center.equals(viewport.getCenter())) viewport.setCenter(center);
     }
 
+    /** Pans so {@code pos}'s cell is at the canvas centre (as near as the board edge allows); zoom unchanged. */
+    private void centreOn(VirtualComponentPosition pos) {
+        viewport.setCenter(new Vector2d(pos.x() + 0.5, pos.y() + 0.5).mul(CANVAS_COMPONENT_SIZE));
+        clampView();
+    }
+
     /** Maps a screen position to canvas-world coordinates. */
     private Vector2d screenToCanvas(Vector2dc screen, Vector2dc screenCenter) {
         return viewport.screenToCanvas(new Vector2d(screen).sub(screenCenter));
@@ -2241,6 +2285,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 && y >= settingsButtonY() && y < settingsButtonY() + SETTINGS_BTN_H) return false;
         if (x >= settingsButtonX() && x < settingsButtonX() + SETTINGS_BTN_W
                 && y >= blueprintButtonY() && y < blueprintButtonY() + SETTINGS_BTN_H) return false;
+        if (search.isMouseOver(x, y)) return false;
 
         return true;
     }
@@ -2250,6 +2295,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         return this;
     }
 
+    /** Return true if cancel the key pressed */
+    public boolean onKeyPressedPre(int keyCode) {
+        return search.focusShortcut(keyCode);
+    }
     /** Called by SyncPanelStatePacket after menu.gauges/knownNetworks are refreshed. */
     @Override
     public void onPanelSync() {
@@ -2292,6 +2341,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 return true;
         }
 
+        if (search.keyPressed(keyCode, scanCode, modifiers)) return true;
+
         if (!menu.hasSignal()) return super.keyPressed(keyCode, scanCode, modifiers);
 
         if (componentSupplyCursor.isHolding() && keyCode == GLFW.GLFW_KEY_ESCAPE) {
@@ -2326,6 +2377,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             batchMove.cancel();
             return true;
         }
+
+        if (search.shortcutPressed(keyCode)) return true;
 
         if (pendingPlacement == null && playerInventory != null) {
             if (playerInventory.componentSupplyKeyPressed(keyCode, scanCode)) return true;
@@ -2466,10 +2519,17 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         movePreviewKey = null;
         Map<VirtualComponentPosition, VirtualComponentWidget> previousWidgets = new LinkedHashMap<>(componentWidgets);
         componentWidgets.clear();
+        // Cells whose component is new or a fresh instance (full upsert), then the ones left empty; STATE deltas
+        // mutate existing instances, so those cells don't count.
+        Set<VirtualComponentPosition> changed = new HashSet<>();
         for (VirtualComponentBehaviour b : menu.components) {
-            VirtualComponentWidget widget = ComponentWidgetRegistry.create(b, previousWidgets.get(b.position()));
+            VirtualComponentWidget previous = previousWidgets.remove(b.position());
+            if (previous == null || previous.behaviour() != b) changed.add(b.position());
+            VirtualComponentWidget widget = ComponentWidgetRegistry.create(b, previous);
             if (widget != null) componentWidgets.put(b.position(), widget);
         }
+        changed.addAll(previousWidgets.keySet());
+        search.componentsChanged(changed);
         batchMove.reconcile(componentWidgets.keySet()).ifPresent(reconciled -> {
             selected.clear();
             selected.addAll(reconciled);
