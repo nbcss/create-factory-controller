@@ -300,6 +300,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     Minecraft.getInstance().setScreen(new ControllerSettingScreen(this));
                     return true;
                 })
+                .enableClickSound(true)
                 .addGraphic(GraphicButton.DISPLAY_NORMAL, SETTINGS_BTN_SPRITE)
                 .addGraphic(GraphicButton.DISPLAY_HOVER | GraphicButton.DISPLAY_PRESS, SETTINGS_BTN_HOVER_SPRITE)
                 .addTooltip(Component.translatable("createfactorycontroller.gui.controller_settings"));
@@ -311,6 +312,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     Minecraft.getInstance().setScreen(new BlueprintLibraryScreen(this));
                     return true;
                 })
+                .enableClickSound(true)
                 .addGraphic(GraphicButton.DISPLAY_NORMAL, BP_OPEN_BTN_SPRITE)
                 .addGraphic(GraphicButton.DISPLAY_HOVER | GraphicButton.DISPLAY_PRESS, BP_OPEN_BTN_HOVER_SPRITE)
                 .addTooltip(Component.translatable("createfactorycontroller.gui.blueprint.load_blueprint"));
@@ -322,6 +324,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     Minecraft.getInstance().setScreen(new BlueprintSaveScreen(this, new LinkedHashSet<>(selected)));
                     return true;
                 })
+                .enableClickSound(true)
                 .addGraphic(GraphicButton.DISPLAY_NORMAL, BP_SAVE_BTN_SPRITE)
                 .addGraphic(GraphicButton.DISPLAY_HOVER | GraphicButton.DISPLAY_PRESS, BP_SAVE_BTN_HOVER_SPRITE)
                 .addTooltip(Component.translatable("createfactorycontroller.gui.blueprint.save_blueprint"));

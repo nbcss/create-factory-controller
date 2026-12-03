@@ -33,6 +33,7 @@ public class GraphicButton extends AbstractWidget {
     public static final int DISPLAY_NORMAL = 0b001;
     public static final int DISPLAY_HOVER = 0b010;
     public static final int DISPLAY_PRESS = 0b100;
+    public static final int DISPLAY_ALL = 0b111;
 
     private record GraphicLayer(
             int displayedState,
@@ -41,6 +42,7 @@ public class GraphicButton extends AbstractWidget {
 
     private final ArrayList<GraphicLayer> graphicLayers = new ArrayList<>();
     private final Supplier<Boolean> onClick;
+    private boolean clickSoundEnabled;
     protected final TooltipBuilder tooltip;
 
     public GraphicButton(int x, int y, int width, int height, Supplier<Boolean> onClick) {
@@ -98,6 +100,11 @@ public class GraphicButton extends AbstractWidget {
         return addGraphic(displayedState, null, color, 0, 0, this.width, this.height);
     }
 
+    public GraphicButton enableClickSound(boolean enabled) {
+        clickSoundEnabled = enabled;
+        return this;
+    }
+
     private int wrapOpaqueColor(int color) {
         return color < (1 << 24) ? (0xFF << 24) | color : color;
     }
@@ -123,7 +130,7 @@ public class GraphicButton extends AbstractWidget {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!isValidClickButton(button) || !clicked(mouseX, mouseY)) return false;
         boolean handled = onClick.get();
-        if (handled) playDownSound(Minecraft.getInstance().getSoundManager());
+        if (handled && clickSoundEnabled) playDownSound(Minecraft.getInstance().getSoundManager());
         return handled;
     }
 

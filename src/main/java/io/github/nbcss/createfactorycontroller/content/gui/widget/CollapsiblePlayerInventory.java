@@ -10,6 +10,7 @@ import io.github.nbcss.createfactorycontroller.content.supply.ComponentSupplyEnt
 import io.github.nbcss.createfactorycontroller.content.supply.ComponentSupplyHotbar;
 import io.github.nbcss.createfactorycontroller.content.render.SpriteNumbersRender;
 import io.github.nbcss.createfactorycontroller.content.render.BatchedBlitter;
+import io.github.nbcss.createfactorycontroller.content.render.TinyButtonHelper;
 import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
 import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
@@ -30,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class CollapsiblePlayerInventory extends AbstractWidget {
     private static final int BOTTOM_MARGIN = 28;
@@ -57,7 +59,6 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
     private static final ResourceLocation FRAME_SPRITE = sprite("factory_controller/inventory/frame");
     private static final ResourceLocation FRAME_POINTER_SPRITE = sprite("factory_controller/inventory/frame_pointer");
     private static final ResourceLocation SLOT_SPRITE = sprite("common/slot");
-    private static final ResourceLocation BUTTON_BASE_SPRITE = sprite("tiny_button/base_general");
     private static final ResourceLocation EXPAND_SPRITE = sprite("tiny_button/expand");
     private static final ResourceLocation COLLAPSE_SPRITE = sprite("tiny_button/collapse");
     private static final ResourceLocation CONTAINER_SPRITE = sprite("tiny_button/container");
@@ -81,6 +82,8 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
     private final Font font;
     private final Component title;
     private final FactoryControllerScreen screen;
+    private final GraphicButton expandButton;
+    private final GraphicButton adjacentContainersButton;
     private int menuLeft;
     private int menuTop;
     private int slotOriginX;
@@ -99,6 +102,36 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
         this.title = title;
         this.screen = screen;
         this.componentSupply = componentSupply;
+        expandButton = createTinyButton(() -> {
+            expanded = !expanded;
+            reposition();
+            return true;
+        }, () -> expanded ? COLLAPSE_SPRITE : EXPAND_SPRITE, () -> -1);
+        adjacentContainersButton = createTinyButton(() -> {
+            screen.setUseAdjacentContainers(!screen.useAdjacentContainers());
+            return true;
+        }, () -> CONTAINER_SPRITE, () -> screen.useAdjacentContainers() ? ADJACENT_CONTAINERS_ON : -1);
+    }
+
+    private static GraphicButton createTinyButton(Supplier<Boolean> onClick, Supplier<ResourceLocation> icon,
+                                                   Supplier<Integer> activeRgb) {
+        GraphicButton button = new GraphicButton(0, 0, BUTTON_SIZE, BUTTON_SIZE, onClick).enableClickSound(true);
+        ResourceLocation base = TinyButtonHelper.getBaseSprite("general");
+        button.addGraphic(GraphicButton.DISPLAY_NORMAL | GraphicButton.DISPLAY_HOVER, base);
+        button.addGraphic(GraphicButton.DISPLAY_PRESS, base, BUTTON_SIZE, BUTTON_SIZE, -BUTTON_SIZE, -BUTTON_SIZE);
+        button.addGraphic(GraphicButton.DISPLAY_HOVER, 0x44FFFFFF, 1, 1, 7, 7);
+        button.addGraphic(GraphicButton.DISPLAY_ALL,
+                (graphics, mouseX, mouseY, partialTick) -> {
+                    var palette = TinyButtonHelper.getColorPalette("general");
+                    int color = activeRgb.get();
+                    if (color < 0) color = button.isMouseOver(mouseX, mouseY)
+                            ? palette.fgHoverColor() : palette.fgColor();
+                    graphics.setColor((color >> 16 & 0xFF) / 255f, (color >> 8 & 0xFF) / 255f,
+                            (color & 0xFF) / 255f, 1f);
+                    graphics.blitSprite(icon.get(), button.getX() + 2, button.getY() + 2, 5, 5);
+                    graphics.setColor(1f, 1f, 1f, 1f);
+                });
+        return button;
     }
 
     public void layout(int menuLeft, int menuTop, int menuWidth, int screenHeight) {
@@ -156,6 +189,12 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
         setX(menuLeft + slotOriginX - SLOT_LEFT);
         setY(slotY() - TITLE_HEIGHT - upperHeight());
         height = panelBottom() + POINTER_HEIGHT - POINTER_OVERLAP - getY();
+        expandButton.setX(expandButtonX());
+        expandButton.setY(buttonY());
+        expandButton.visible = expandButton.active = !hidden;
+        adjacentContainersButton.setX(adjacentContainersButtonX());
+        adjacentContainersButton.setY(buttonY());
+        adjacentContainersButton.visible = adjacentContainersButton.active = !hidden && componentSupply;
         if (hidden || componentSupply) menu.hideSlots();
         else menu.repositionSlots(slotOriginX, hotbarY, expanded);
     }
@@ -169,16 +208,11 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
     }
 
     private boolean isAdjacentContainersButtonHovered(double mouseX, double mouseY) {
-        return !hidden && componentSupply && isButtonHovered(adjacentContainersButtonX(), mouseX, mouseY);
+        return adjacentContainersButton.isMouseOver(mouseX, mouseY);
     }
 
     private int buttonY() {
         return slotY() - upperHeight() - BUTTON_SIZE - 3;
-    }
-
-    private boolean isButtonHovered(int buttonX, double mouseX, double mouseY) {
-        return mouseX >= buttonX && mouseX < buttonX + BUTTON_SIZE
-                && mouseY >= buttonY() && mouseY < buttonY() + BUTTON_SIZE;
     }
 
     private int slotX(int column) {
@@ -264,12 +298,8 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
         graphics.drawString(font, panelTitle, getX() + 8, getY() + 6, 0x404040, false);
 
         renderTab(graphics, componentSupply);
-        renderTinyButton(graphics, expandButtonX(), expanded ? COLLAPSE_SPRITE : EXPAND_SPRITE,
-                isButtonHovered(expandButtonX(), mouseX, mouseY), -1);
-        if (componentSupply)
-            renderTinyButton(graphics, adjacentContainersButtonX(), CONTAINER_SPRITE,
-                    isAdjacentContainersButtonHovered(mouseX, mouseY),
-                    screen.useAdjacentContainers() ? ADJACENT_CONTAINERS_ON : -1);
+        expandButton.render(graphics, mouseX, mouseY, partialTick);
+        adjacentContainersButton.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void renderSlotRow(GuiGraphics graphics, int itemY) {
@@ -292,22 +322,6 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
         float shade = selected ? TAB_ICON_SHADE : 1f;
         graphics.setColor(shade, shade, shade, 1f);
         graphics.blitSprite(supplyTab ? COMPONENT_SUPPLY_ICON : INVENTORY_ICON, x + 2, y + 2, 16, 16);
-        graphics.setColor(1f, 1f, 1f, 1f);
-    }
-
-    /** {@code activeRgb} >= 0 tints the icon for an enabled toggle; -1 uses the plain grey/white-on-hover icon. */
-    private void renderTinyButton(GuiGraphics graphics, int x, ResourceLocation icon, boolean hovered, int activeRgb) {
-        int y = buttonY();
-        graphics.blitSprite(BUTTON_BASE_SPRITE, x, y, BUTTON_SIZE, BUTTON_SIZE);
-        if (hovered)
-            graphics.fill(x + 1, y + 1, x + 8, y + 8, 0x44FFFFFF);
-        if (activeRgb >= 0) {
-            graphics.setColor((activeRgb >> 16 & 0xFF) / 255f, (activeRgb >> 8 & 0xFF) / 255f, (activeRgb & 0xFF) / 255f, 1f);
-        } else {
-            float shade = hovered ? 1f : 0x55 / 255f;
-            graphics.setColor(shade, shade, shade, 1f);
-        }
-        graphics.blitSprite(icon, x + 2, y + 2, 5, 5);
         graphics.setColor(1f, 1f, 1f, 1f);
     }
 
@@ -479,18 +493,8 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
             playDownSound(Minecraft.getInstance().getSoundManager());
             return true;
         }
-        if (isAdjacentContainersButtonHovered(mouseX, mouseY)) {
-            screen.setUseAdjacentContainers(!screen.useAdjacentContainers());
-            playDownSound(Minecraft.getInstance().getSoundManager());
-            return true;
-        }
-        if (isButtonHovered(expandButtonX(), mouseX, mouseY)) {
-            expanded = !expanded;
-            reposition();
-            playDownSound(Minecraft.getInstance().getSoundManager());
-            return true;
-        }
-        return false;
+        return adjacentContainersButton.mouseClicked(mouseX, mouseY, button)
+                || expandButton.mouseClicked(mouseX, mouseY, button);
     }
 
     /** Collapsed, a slot only takes or puts back; expanded it is also edited. False lets an empty slot fall through. */

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.api.registry.CreateRegistries;
 import io.github.nbcss.createfactorycontroller.content.component.ComponentRegistry;
-import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import io.github.nbcss.createfactorycontroller.content.helper.ArrangementUnpackingHandler;
 import io.github.nbcss.createfactorycontroller.content.helper.ConfigDataFixer;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
@@ -22,6 +21,7 @@ import io.github.nbcss.createfactorycontroller.content.packet.NetworkHandler;
 import io.github.nbcss.createfactorycontroller.content.production.OrderableGaugeRegistry;
 import io.github.nbcss.createfactorycontroller.content.production.ProductionOrderManager;
 import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
+import io.github.nbcss.createfactorycontroller.content.render.TinyButtonHelper;
 import io.github.nbcss.createfactorycontroller.registry.CFCBlocks;
 import io.github.nbcss.createfactorycontroller.registry.CFCBlockEntityTypes;
 import io.github.nbcss.createfactorycontroller.registry.CFCCreativeModeTabs;
@@ -176,6 +176,6 @@ public class CreateFactoryController {
     }
 
     private void registerClientReloadListener(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(HelpButton::reloadClientResources);
+        event.registerReloadListener(TinyButtonHelper::reloadClientResources);
     }
 }
