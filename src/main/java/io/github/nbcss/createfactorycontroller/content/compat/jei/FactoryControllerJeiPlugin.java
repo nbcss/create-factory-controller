@@ -130,8 +130,8 @@ public class FactoryControllerJeiPlugin implements IModPlugin {
 
     /**
      * Offers every empty board gauge whose resolver converts the dragged ingredient into a filter it accepts.
-     * JEI queries targets only when the hovered list ingredient changes and once at drag start, then keeps them for
-     * the whole drag, so zooming the board mid-drag leaves the highlighted rects where they were.
+     * JEI queries targets only when the hovered list ingredient changes and once at drag start. The screen moves
+     * the returned areas in place, so the highlights follow pan and zoom.
      */
     private static class FactoryControllerGhostHandler implements IGhostIngredientHandler<FactoryControllerScreen> {
 

@@ -466,6 +466,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         Minecraft.getInstance().getProfiler().push("FactoryControllerScreen");
 
         tickKeyboardPan();   // pan from held movement keys before the board is drawn this frame
+        placeGhostAreas();   // JEI draws its drop highlights after this screen
         updateDragSelectionMovement(mouseX, mouseY);
         batchMove.update(cellAt(mouseX, mouseY));   // keep the batch-move ghost tracking the cursor across pans
         // Keep a cycled wire pinned only while the cursor remains where it was when the key was pressed.
@@ -2023,32 +2024,45 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
      *  gauge body), not the whole {@link #CANVAS_COMPONENT_SIZE} cell — so a drop only registers over the gauge itself. */
     private static final int GHOST_TARGET_SIZE = 8;
 
-    /** Screen rect of the gauge's central drop area, inverting {@link #at}: {@code screen = (world − view)·zoom + center},
-     *  where the world span is the middle {@link #GHOST_TARGET_SIZE} of the cell. */
-    private net.minecraft.client.renderer.Rect2i cellScreenRect(VirtualComponentPosition pos) {
-        Vector2i center = canvasCenter();
-        double zoom = viewport.getZoomFactor();
-        double margin = (CANVAS_COMPONENT_SIZE - GHOST_TARGET_SIZE) / 2.0;   // centre the 8×8 area in the 16 cell
-        Vector2d screen = viewport.canvasToScreen(new Vector2d(pos.x() * (double) CANVAS_COMPONENT_SIZE + margin,
-                pos.y() * (double) CANVAS_COMPONENT_SIZE + margin));
-        int sx = (int) Math.round(screen.x) + center.x;
-        int sy = (int) Math.round(screen.y) + center.y;
-        int size = (int) Math.ceil(GHOST_TARGET_SIZE * zoom);
-        return new net.minecraft.client.renderer.Rect2i(sx, sy, size, size);
-    }
+    /** JEI drop areas of empty gauges. JEI copies the target list but keeps these instances (for the hover highlight
+     *  and the drag), so {@link #placeGhostAreas} moves them in place every frame to follow pan and zoom. */
+    private final Map<VirtualComponentPosition, net.minecraft.client.renderer.Rect2i> ghostAreas = new HashMap<>();
 
-    /** Every empty, on-screen gauge, as a JEI drop target. Only empty gauges (setting a filter), and only those whose
-     *  cell centre lies in the canvas (so off-board / panel-covered gauges get no stray target). */
+    /** Every empty gauge as a JEI drop target, including off-screen ones (their area is 0×0 until panned into view). */
     public List<GhostGaugeTarget> ghostGaugeTargets() {
         List<GhostGaugeTarget> out = new ArrayList<>();
         for (VirtualComponentWidget w : componentWidgets.values()) {
             if (!(w.behaviour() instanceof VirtualGaugeBehaviour g) || !g.filter.isEmpty()) continue;
-            net.minecraft.client.renderer.Rect2i area = cellScreenRect(w.position());
-            if (!isInCanvasArea(area.getX() + area.getWidth() / 2.0,
-                    area.getY() + area.getHeight() / 2.0)) continue;
+            net.minecraft.client.renderer.Rect2i area = ghostAreas.computeIfAbsent(w.position(),
+                    p -> new net.minecraft.client.renderer.Rect2i(0, 0, 0, 0));
+            placeGhostArea(w.position(), area);
             out.add(new GhostGaugeTarget(area, w.position(), g.filterResolver()));
         }
         return out;
+    }
+
+    private void placeGhostAreas() {
+        ghostAreas.forEach(this::placeGhostArea);
+    }
+
+    /** Moves {@code area} onto the gauge's central drop square, inverting {@link #at}:
+     *  {@code screen = (world − view)·zoom + center}. It collapses to 0×0 while the gauge is no longer empty or its
+     *  centre is off the board or under chrome. */
+    private void placeGhostArea(VirtualComponentPosition pos, net.minecraft.client.renderer.Rect2i area) {
+        area.setWidth(0);
+        area.setHeight(0);
+        if (!(componentAt(pos) instanceof VirtualGaugeBehaviour g) || !g.filter.isEmpty()) return;
+        Vector2i center = canvasCenter();
+        double margin = (CANVAS_COMPONENT_SIZE - GHOST_TARGET_SIZE) / 2.0;   // centre the 8×8 area in the 16 cell
+        Vector2d screen = viewport.canvasToScreen(new Vector2d(pos.x() * (double) CANVAS_COMPONENT_SIZE + margin,
+                pos.y() * (double) CANVAS_COMPONENT_SIZE + margin));
+        int x = (int) Math.round(screen.x) + center.x;
+        int y = (int) Math.round(screen.y) + center.y;
+        int size = (int) Math.ceil(GHOST_TARGET_SIZE * viewport.getZoomFactor());
+        if (!isInCanvasArea(x + size / 2.0, y + size / 2.0)) return;
+        area.setPosition(x, y);
+        area.setWidth(size);
+        area.setHeight(size);
     }
 
     /** JEI drop of a filter built by the gauge's {@link GaugeFilterResolver#fromIngredient} onto {@code pos}: set it

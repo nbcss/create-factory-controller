@@ -12,17 +12,19 @@ Features:
 - Gauge Recipe Screen can now click output slot to open recipe page when JEI is installed.
 
 Changes:
-- Increase address length limit in gauge and requester to 100 characters.
+- Increase address length limit in gauge and redstone requester to 100 characters.
 - Removed "Settings" GUI title suffix for all non-gauge components.
 - Adjust toolbar button sizes.
 
 Bugfixes:
 - Fixed clipboard icon in address editor box is sometime missing, and tooltip render below JEI items.
 - Fixed production pattern item crash game when in table cloth/factory gauge when order too many items.
+- Fixed JEI highlight box may not correctly move by controller screen.
 
 Compatibility:
 - Gas Factory Gauge from Create: Crafted Beginning can now be placed in factory controller.
 - External gauge is now using their UI texture & package model.
+- Deployer API dependency require >=1.0.0 now
 
 Internal:
 - Sprite directories `factory_controller/{arithmetic_tube,logical_tube,diodes,factory_gauge,fluid_gauge,redstone_link}` have been moved to `components/`.
