@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Invisible layout container for the controller's vertically stacked 21x13 indicator tabs. */
-public class IndicatorColumnWidget extends AbstractWidget {
+public class IndicatorColumnWidget extends AbstractWidget implements ControllerScreenElement {
     private static final int INDICATOR_GAP = 2;
 
     private final FactoryControllerMenu menu;
@@ -46,13 +46,14 @@ public class IndicatorColumnWidget extends AbstractWidget {
         visible = !indicators.isEmpty();
     }
 
-    public List<FormattedCharSequence> getTooltipLines(double mouseX, double mouseY) {
+    @Override
+    public List<FormattedCharSequence> tooltipAt(double mouseX, double mouseY) {
         ControllerIndicator indicator = indicatorAt(mouseX, mouseY);
         return indicator == null ? List.of() : indicator.tooltip();
     }
 
     private ControllerIndicator indicatorAt(double mouseX, double mouseY) {
-        if (!visible || mouseX < getX() || mouseX >= getX() + ControllerIndicator.WIDTH
+        if (!visible || !menu.hasSignal() || mouseX < getX() || mouseX >= getX() + ControllerIndicator.WIDTH
                 || mouseY < getY() || mouseY >= getY() + height) return null;
         int relativeY = (int) (mouseY - getY());
         int stride = ControllerIndicator.HEIGHT + INDICATOR_GAP;
@@ -64,6 +65,19 @@ public class IndicatorColumnWidget extends AbstractWidget {
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return indicatorAt(mouseX, mouseY) != null;
+    }
+
+    /** The whole column, gaps between tabs included. */
+    @Override
+    public boolean blocksCanvas(double mouseX, double mouseY) {
+        return visible && menu.hasSignal() && mouseX >= getX() && mouseX < getX() + ControllerIndicator.WIDTH
+                && mouseY >= getY() && mouseY < getY() + height;
+    }
+
+    /** Indicators are informational: their clicks stop here. */
+    @Override
+    public boolean clickAt(double mouseX, double mouseY, int button) {
+        return isMouseOver(mouseX, mouseY);
     }
 
     @Override

@@ -8,6 +8,7 @@ import io.github.nbcss.createfactorycontroller.content.component.SearchQuery;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.requester.RedstoneRequesterBehaviour;
+import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerScreenElement;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.VirtualComponentWidget;
 import io.github.nbcss.createfactorycontroller.content.helper.Rect2i;
 import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
@@ -39,7 +40,7 @@ import java.util.function.Supplier;
 /**
  * Board search: the search bar, the cached match set, and the veil that darkens every visible cell except matches.
  */
-public final class SearchState {
+public final class SearchState implements ControllerScreenElement {
     private static final ResourceLocation FRAME = sprite("frame");
     private static final ResourceLocation ICON = sprite("search_icon");
     private static final ResourceLocation COUNTER = sprite("result_count");
@@ -165,14 +166,14 @@ public final class SearchState {
         return box != null && box.isFocused();
     }
 
+    @Override
+    /** Everything drawn: the frame with its shadow, the result row from the counter on (gaps included), and the
+     *  open dropdown. */
     public boolean isMouseOver(double x, double y) {
-        return isOverBar(x, y) || buttonAt(x, y) >= 0 || isOverCounter(x, y) || isFocused() && suggestions.isMouseOver(x, y);
-    }
-
-    /** The counter plate plus 1 px right of it: no hover of its own, but it blocks the board beneath. */
-    private boolean isOverCounter(double x, double y) {
-        return y >= buttonY() && y < buttonY() + BUTTON_H && x >= counterX && x < buttonX(PREVIOUS) - 1
-                && matches() != null;
+        if (box == null || !box.visible) return false;
+        boolean frame = x >= frameX() && x < barRight && y >= barY && y < barY + FRAME_H;
+        boolean row = y >= buttonY() && y < buttonY() + BUTTON_H && x >= counterX && x < barRight && matches() != null;
+        return frame || row || isFocused() && suggestions.isMouseOver(x, y);
     }
 
     private int frameWidth() {
@@ -190,18 +191,20 @@ public final class SearchState {
     }
 
     /** Over the magnifier while expanded, where it shows the syntax help. */
-    public boolean isOverHelpIcon(double x, double y) {
+    private boolean isOverHelpIcon(double x, double y) {
         int iconX = frameX() + 2, iconY = barY + 2;
         return progress == 1 && isOverBar(x, y) && x >= iconX && x < iconX + ICON_SIZE && y >= iconY && y < iconY + ICON_SIZE;
     }
 
-    public List<Component> helpLines() {
-        List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("createfactorycontroller.gui.search.help"));
+    @Override
+    public List<FormattedCharSequence> tooltipAt(double x, double y) {
+        if (!isOverHelpIcon(x, y)) return List.of();
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        lines.add(Component.translatable("createfactorycontroller.gui.search.help").getVisualOrderText());
         for (String[] entry : HELP)
             lines.add(Component.literal(entry[0]).withStyle(ChatFormatting.GRAY).append(" ")
                     .append(Component.translatable("createfactorycontroller.gui.search.help." + entry[1])
-                            .withStyle(ChatFormatting.DARK_GRAY)));
+                            .withStyle(ChatFormatting.DARK_GRAY)).getVisualOrderText());
         return lines;
     }
 
@@ -229,7 +232,8 @@ public final class SearchState {
 
     /** Clicking the bar focuses it (right-click also clears it). Next/previous focus the bar too (so the counter keeps
      *  its place) and step through the matches. Clear empties and blurs it. Any other click blurs it. Returns whether the click was consumed. */
-    public boolean mouseClicked(double x, double y, int button) {
+    @Override
+    public boolean clickAt(double x, double y, int button) {
         if (box == null || !box.visible) return false;
         if (isFocused() && suggestions.mouseClicked(box, x, y)) return true;
         int pressed = buttonAt(x, y);
@@ -421,7 +425,8 @@ public final class SearchState {
         return addresses;
     }
 
-    public boolean mouseScrolled(double x, double y, double delta) {
+    @Override
+    public boolean scrollAt(double x, double y, double delta) {
         return isFocused() && suggestions.mouseScrolled(x, y, delta);
     }
 

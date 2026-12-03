@@ -23,7 +23,7 @@ import java.util.function.Supplier;
  * Each layer on top of previous layers.
  */
 @OnlyIn(Dist.CLIENT)
-public class GraphicButton extends AbstractWidget {
+public class GraphicButton extends AbstractWidget implements ControllerScreenElement {
 
     public static final int DISPLAY_NORMAL = 0b01;
     public static final int DISPLAY_HOVER = 0b10;
@@ -50,7 +50,8 @@ public class GraphicButton extends AbstractWidget {
         return this;
     }
 
-    public List<FormattedCharSequence> getTooltipText() {
+    @Override
+    public List<FormattedCharSequence> tooltipAt(double x, double y) {
         return tooltip.build();
     }
 

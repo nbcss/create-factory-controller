@@ -129,7 +129,7 @@ public class HelpButton extends GraphicButton {
 
     public void renderTooltip(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
         if (isMouseOver(mouseX, mouseY))
-            graphics.renderTooltip(font, getTooltipText(), mouseX, mouseY);
+            graphics.renderTooltip(font, tooltipAt(mouseX, mouseY), mouseX, mouseY);
     }
 
     private static final String DOC_URL_BASE = "https://nbcss.github.io/create-factory-controller/manual/";

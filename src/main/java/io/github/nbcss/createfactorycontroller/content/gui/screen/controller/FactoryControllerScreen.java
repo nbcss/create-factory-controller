@@ -7,7 +7,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
-import com.simibubi.create.content.trains.station.NoShadowFontWrapper;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.GaugeFilterResolver;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
@@ -37,6 +36,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.sta
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.states.DragSelectionState;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.states.SearchState;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.states.TargetAnimationState;
+import io.github.nbcss.createfactorycontroller.content.gui.widget.BoardStatusLabels;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.CollapsiblePlayerInventory;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.ComponentWidgetRegistry;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.ConnectedTargetRole;
@@ -44,10 +44,9 @@ import io.github.nbcss.createfactorycontroller.content.gui.widget.ConnectionWidg
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.IndicatorColumnWidget;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.NetworkSelectorWidget;
-import io.github.nbcss.createfactorycontroller.content.gui.widget.GraphicButton;
+import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerScreenElement;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.VirtualComponentWidget;
 import io.github.nbcss.createfactorycontroller.content.helper.Rect2i;
-import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.content.packet.CycleArrowModePacket;
 import io.github.nbcss.createfactorycontroller.content.packet.CycleConnectionArrowModePacket;
 import io.github.nbcss.createfactorycontroller.content.packet.CycleOperationModePacket;
@@ -67,7 +66,6 @@ import io.github.nbcss.createfactorycontroller.content.packet.GaugeSetItemPacket
 import io.github.nbcss.createfactorycontroller.content.packet.BatchMoveComponentPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.MoveComponentPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.RemoveConnectionPacket;
-import io.github.nbcss.createfactorycontroller.content.packet.RenameControllerPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.SetAdjacentContainersPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.RetuneCarriedPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.RemoveComponentPacket;
@@ -162,24 +160,6 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     /** Count tint for a held phantom with no stock to place (ChatFormatting.RED). */
     private static final int UNAVAILABLE_COUNT_COLOR = 0xFFFF5555;
 
-    // Settings button (top-right of the board); opens the client-side background-picker overlay.
-    private static final int SETTINGS_BTN_W = 23;
-    private static final int SETTINGS_BTN_H = 24;
-    private static final ResourceLocation SETTINGS_BTN_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/tool_bar/settings");
-    private static final ResourceLocation SETTINGS_BTN_HOVER_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/tool_bar/settings_hover");
-    private static final ResourceLocation BP_OPEN_BTN_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/tool_bar/bp_open");
-    private static final ResourceLocation BP_OPEN_BTN_HOVER_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/tool_bar/bp_open_hover");
-    private static final ResourceLocation BP_SAVE_BTN_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/tool_bar/bp_save");
-    private static final ResourceLocation BP_SAVE_BTN_HOVER_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/tool_bar/bp_save_hover");
-    @Nullable private GraphicButton settingsButton = null;
-    @Nullable private GraphicButton blueprintLoadButton = null;
-    @Nullable private GraphicButton blueprintSaveButton = null;
     @Nullable private HelpButton helpButton = null;
     /** Left-edge controller tabs; non-null only for a terminal (hidden while it has no links). */
     @Nullable private TerminalTabStrip tabStrip = null;
@@ -193,14 +173,6 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     private static final ResourceLocation TARGET_SPRITE = ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/target/regular");
     private static final ResourceLocation TARGET_HALF_1_SPRITE = ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/target/half_1");
     private static final ResourceLocation TARGET_HALF_2_SPRITE = ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/target/half_2");
-    // Edit-name cue drawn after the controller name when idle (indicator only). 9×9 sprite.
-    private static final ResourceLocation RENAME_BUTTON_SPRITE = ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/rename_button");
-    private static final int RENAME_BUTTON_SIZE = 9;
-    // Top-left status icons: capacity (count/max) and zoom (xN), drawn right of the network selector.
-    private static final ResourceLocation CAPACITY_ICON = ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/capacity_icon");
-    private static final int CAPACITY_ICON_SIZE = 8;
-    private static final ResourceLocation ZOOM_ICON = ResourceLocation.fromNamespaceAndPath("createfactorycontroller", "factory_controller/zoom_icon");
-    private static final int ZOOM_ICON_SIZE = 10;
     // Interaction state
     @Nullable private VirtualComponentPosition hoveredPosition = null;
     @Nullable private ConnectionWidget hoveredConn = null;
@@ -253,20 +225,26 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     private NetworkSelectorWidget networkSelector;
     private IndicatorColumnWidget indicatorColumn;
 
-    @Nullable private Rect2i capacityLabelBounds = null;
-    @Nullable private Rect2i zoomLabelBounds = null;
-    @Nullable private Rect2i nameAreaBounds = null;
-
-    private static final int NAME_COLOR = 0x582424;
     /** {@link #search}'s box. JEI finds a screen's text fields by reflection over its EditBox fields: without this one it
      *  takes search typing as hotkeys, and when its own search blurs it focuses the first such field, so declared first. */
     @Nullable private EditBox searchBox;
+    /** {@link #nameBar}'s box, a field for the same reason. */
     @Nullable private EditBox nameBox;
+    private final ControllerNameBar nameBar = new ControllerNameBar(menu, this::setFocused);
 
     private final SearchState search = new SearchState(componentWidgets::values, componentWidgets::get, this::centreOn, box -> {
-        if (nameBox != null && nameBox.isFocused()) commitName();
+        if (nameBar.isFocused()) nameBar.commit();
         setFocused(box);
     }, () -> new Vector2d(viewport.getCenter()).div(CANVAS_COMPONENT_SIZE));
+    private final ControllerToolbar toolbar = new ControllerToolbar(() -> {
+        clearSelection();   // entering an overlay clears the selection
+        Minecraft.getInstance().setScreen(new ControllerSettingScreen(this));
+    }, () -> Minecraft.getInstance().setScreen(new BlueprintLibraryScreen(this)),
+            () -> Minecraft.getInstance().setScreen(new BlueprintSaveScreen(this, new LinkedHashSet<>(selected))));
+    private final BoardStatusLabels statusLabels = new BoardStatusLabels(menu, viewport::getZoomFactor,
+            search::coversLabels);
+    /** Chrome over the board, top-most first: the tooltip, canvas-blocking and click order. Rebuilt in {@link #init()}. */
+    private final List<ControllerScreenElement> elements = new ArrayList<>();
 
     public FactoryControllerScreen(FactoryControllerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -307,55 +285,14 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         returnRealCarriedInComponentSupply();   // e.g. a stack picked up in a sub-screen that shows the real inventory
         addWidget(playerInventory);
 
-        if (settingsButton != null) removeWidget(settingsButton);
-        settingsButton = new GraphicButton(settingsButtonX(), settingsButtonY(), SETTINGS_BTN_W, SETTINGS_BTN_H,
-                () -> {
-                    clearSelection();   // entering an overlay clears the selection
-                    Minecraft.getInstance().setScreen(new ControllerSettingScreen(this));
-                    return true;
-                })
-                .addGraphic(GraphicButton.DISPLAY_NORMAL, SETTINGS_BTN_SPRITE)
-                .addGraphic(GraphicButton.DISPLAY_HOVER, SETTINGS_BTN_HOVER_SPRITE)
-                .addTooltip(Component.translatable("createfactorycontroller.gui.controller_settings"));
-        addWidget(settingsButton);
+        toolbar.layout(leftPos + imageWidth - CANVAS_SIDE_PADDING - 8, topPos + CANVAS_TOP_PADDING + 8);
+        toolbar.buttons().forEach(this::addWidget);
 
-        if (blueprintLoadButton != null) removeWidget(blueprintLoadButton);
-        blueprintLoadButton = new GraphicButton(settingsButtonX(), blueprintButtonY(), SETTINGS_BTN_W, SETTINGS_BTN_H,
-                () -> {
-                    Minecraft.getInstance().setScreen(new BlueprintLibraryScreen(this));
-                    return true;
-                })
-                .addGraphic(GraphicButton.DISPLAY_NORMAL, BP_OPEN_BTN_SPRITE)
-                .addGraphic(GraphicButton.DISPLAY_HOVER, BP_OPEN_BTN_HOVER_SPRITE)
-                .addTooltip(Component.translatable("createfactorycontroller.gui.blueprint.load_blueprint"));
-        addWidget(blueprintLoadButton);
-
-        if (blueprintSaveButton != null) removeWidget(blueprintSaveButton);
-        blueprintSaveButton = new GraphicButton(settingsButtonX(), blueprintButtonY(), SETTINGS_BTN_W, SETTINGS_BTN_H,
-                () -> {
-                    Minecraft.getInstance().setScreen(new BlueprintSaveScreen(this, new LinkedHashSet<>(selected)));
-                    return true;
-                })
-                .addGraphic(GraphicButton.DISPLAY_NORMAL, BP_SAVE_BTN_SPRITE)
-                .addGraphic(GraphicButton.DISPLAY_HOVER, BP_SAVE_BTN_HOVER_SPRITE)
-                .addTooltip(Component.translatable("createfactorycontroller.gui.blueprint.save_blueprint"));
-        addWidget(blueprintSaveButton);
-        updateBlueprintButtonVisibility();
-
-        // Rebuild the rename field at the new layout, preserving any in-progress edit across resize.
-        String currentName = nameBox != null ? nameBox.getValue() : menu.controllerName;
-        boolean wasFocused = nameBox != null && nameBox.isFocused();
-        nameBox = new EditBox(new NoShadowFontWrapper(font),
-                leftPos + 10, topPos + 4, imageWidth - 20, 10, Component.empty());
-        nameBox.setMaxLength(FactoryControllerBlockEntity.MAX_NAME_LENGTH);
-        nameBox.setBordered(false);
-        nameBox.setTextColor(NAME_COLOR);
-        nameBox.setValue(currentName);
-        if (wasFocused) nameBox.setFocused(true);
+        nameBox = nameBar.layout(font, leftPos, topPos, imageWidth);
         addWidget(nameBox);
 
         // Centred on the settings sprite's body (its bottom 2 rows are drop shadow).
-        searchBox = search.layout(font, settingsButtonX() - 2, settingsButtonY());
+        searchBox = search.layout(font, toolbar.x() - 2, toolbar.y());
         addWidget(searchBox);
 
         if (helpButton != null) removeWidget(helpButton);
@@ -367,7 +304,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         int selectorY = topPos + CANVAS_TOP_PADDING + 6;
         if (networkSelector == null)
             networkSelector = new NetworkSelectorWidget(selectorX, selectorY, menu, this::heldStack,
-                    this::componentSupplyTuneOptions, this::retuneCarried, this::onNetworkSelected);
+                    this::componentSupplyTuneOptions, this::retuneCarried, this::onNetworkSelected, network -> {
+                        clearSelection();
+                        Minecraft.getInstance().setScreen(new NetworkSettingsScreen(this, network));
+                    });
         else
             networkSelector.setPosition(selectorX, selectorY);
         if (indicatorColumn == null)
@@ -390,6 +330,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             refreshTabStrip();
             addWidget(tabStrip);
         }
+
+        elements.clear();
+        elements.addAll(List.of(search, nameBar, playerInventory, networkSelector, indicatorColumn, statusLabels,
+                toolbar, helpButton));
+        if (tabStrip != null) elements.add(tabStrip);
 
         lastPanFrameMs = 0;
         heldPanKeys.clear();
@@ -424,10 +369,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             // Each controller keeps its own camera, like reopening it would.
             viewport.set(Optional.ofNullable(VIEW_CACHE.getIfPresent(viewKey())).orElseGet(Viewport::new));
         }
-        if (nameBox != null) {
-            nameBox.setFocused(false);
-            nameBox.setValue(menu.controllerName);
-        }
+        nameBar.reset();
         refreshTabStrip();
         applySignalState();
         onPanelSync();
@@ -438,10 +380,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     private void applySignalState() {
         boolean signal = menu.hasSignal();
         if (playerInventory != null) playerInventory.setHidden(!signal);
-        if (nameBox != null) {
-            nameBox.visible = nameBox.active = signal;
-            if (!signal) nameBox.setFocused(false);
-        }
+        nameBar.setAvailable(signal);
         search.setAvailable(signal);
         if (!signal) {
             heldPanKeys.clear();
@@ -449,23 +388,6 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             componentSupplyCursor.release();
             if (!menu.getCarried().isEmpty()) PacketDistributor.sendToServer(ReturnCarriedPacket.DROP_OVERFLOW);
         }
-    }
-
-    /** Sends the edited controller name to the server (if changed) and leaves edit mode. */
-    private void commitName() {
-        if (nameBox == null) return;
-        nameBox.setFocused(false);
-        collapseNameSelection();
-        String value = nameBox.getValue().strip();
-        if (value.equals(menu.controllerName)) return;
-        menu.controllerName = value;
-        PacketDistributor.sendToServer(new RenameControllerPacket(menu.controllerPos, value));
-    }
-
-    private void collapseNameSelection() {
-        if (nameBox == null) return;
-        nameBox.setCursorPosition(nameBox.getValue().length());
-        nameBox.setHighlightPos(nameBox.getCursorPosition());
     }
 
     private void onNetworkSelected(@Nullable UUID network) {
@@ -489,26 +411,9 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     @Override
     public void onClose() {
-        commitName();   // persist any pending rename before the screen goes away
+        nameBar.commit();   // persist any pending rename before the screen goes away
         ScreenSounds.controllerClose();
         super.onClose();
-    }
-
-    private int settingsButtonX() {
-        return leftPos + imageWidth - CANVAS_SIDE_PADDING - SETTINGS_BTN_W - 8;
-    }
-
-    private int settingsButtonY() {
-        return topPos + CANVAS_TOP_PADDING + 8;
-    }
-
-    private int blueprintButtonY() {
-        return settingsButtonY() + SETTINGS_BTN_H;
-    }
-
-    private void updateBlueprintButtonVisibility() {
-        if (blueprintLoadButton != null) blueprintLoadButton.visible = selected.isEmpty();
-        if (blueprintSaveButton != null) blueprintSaveButton.visible = !selected.isEmpty();
     }
 
     @Override
@@ -521,8 +426,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (nameBox != null && !nameBox.isFocused())
-            collapseNameSelection();
+        nameBar.tick();
         if (heldPress != null && GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(),
                 GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS)
             releaseHeldPress();
@@ -568,23 +472,19 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         if (connArrowLocked && (mouseX != lastMouseX || mouseY != lastMouseY)) connArrowLocked = false;
         lastMouseX = mouseX;
         lastMouseY = mouseY;
-        updateBlueprintButtonVisibility();
+        toolbar.setSelecting(!selected.isEmpty());
 
         super.render(graphics, mouseX, mouseY, partialTick);
         if (playerInventory != null) playerInventory.renderComponentSupplyItems(graphics, mouseX, mouseY);
         renderComponentSupplyPhantom(graphics, mouseX, mouseY);
         search.renderSuggestions(graphics, font, mouseX, mouseY);
 
-        List<FormattedCharSequence> panelTooltip = playerInventory != null && heldStack().isEmpty()
-                ? playerInventory.tooltipAt(mouseX, mouseY) : null;
         VirtualComponentWidget hovered = hoveredConn == null ? componentWidgetAt(hoveredPosition) : null;
         // No hover tooltips while a drag selection or batch relocate is in progress.
         boolean selectionDragging = dragSelection != null || batchMove.isActive();
         if (!connectionMode.isActive() && pendingRelocateTarget == null && pendingPlacement == null
                 && !selectionDragging) {
-            if (panelTooltip != null)
-                graphics.renderTooltip(font, panelTooltip, mouseX, mouseY);
-            else if (hoveredConn != null) {
+            if (hoveredConn != null) {
                 // Connection hover suppresses component hover; show its tooltip once the hover passes the delay.
                 if (Util.getMillis() >= connTooltipShowAtMs)
                     CustomComponentTooltip.render(graphics, font, connectionTooltipLines(), hoveredConn.connection.type.color(),
@@ -593,30 +493,9 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 CustomComponentTooltip.renderComponents(graphics, font,
                         hovered.getTooltipComponents(menu, selected.contains(hoveredPosition)),
                         hovered.behaviour().getColor(), mouseX, mouseY);
-            else if (search.isOverHelpIcon(mouseX, mouseY))
-                graphics.renderComponentTooltip(font, search.helpLines(), mouseX, mouseY);
-            else if (menu.hasSignal() && networkSelector.isMouseOver(mouseX, mouseY))
-                graphics.renderTooltip(font, networkSelector.getTooltipLines(), mouseX, mouseY);
-            else if (menu.hasSignal() && indicatorColumn.isMouseOver(mouseX, mouseY))
-                graphics.renderTooltip(font, indicatorColumn.getTooltipLines(mouseX, mouseY), mouseX, mouseY);
-            else if (capacityLabelBounds != null
-                    && capacityLabelBounds.contains(mouseX, mouseY, Rect2i.Boundary.HALF_OPEN))
-                graphics.renderTooltip(font, TooltipBuilder.of(font)
-                        .line(Component.translatable("createfactorycontroller.gui.capacity")).build(), mouseX, mouseY);
-            else if (zoomLabelBounds != null
-                    && zoomLabelBounds.contains(mouseX, mouseY, Rect2i.Boundary.HALF_OPEN))
-                graphics.renderTooltip(font, TooltipBuilder.of(font)
-                        .line(Component.translatable("createfactorycontroller.gui.zoom")).build(), mouseX, mouseY);
-            else if (settingsButton != null && settingsButton.isMouseOver(mouseX, mouseY))
-                graphics.renderTooltip(font, settingsButton.getTooltipText(), mouseX, mouseY);
-            else if (blueprintLoadButton != null && blueprintLoadButton.isMouseOver(mouseX, mouseY))
-                graphics.renderTooltip(font, blueprintLoadButton.getTooltipText(), mouseX, mouseY);
-            else if (blueprintSaveButton != null && blueprintSaveButton.isMouseOver(mouseX, mouseY))
-                graphics.renderTooltip(font, blueprintSaveButton.getTooltipText(), mouseX, mouseY);
-            else if (helpButton != null && helpButton.isMouseOver(mouseX, mouseY))
-                graphics.renderTooltip(font, helpButton.getTooltipText(), mouseX, mouseY);
-            else if (tabStrip != null && tabStrip.tabAt(mouseX, mouseY) >= 0)
-                graphics.renderComponentTooltip(font, tabStrip.tooltipAt(mouseX, mouseY), mouseX, mouseY);
+            else
+                elements.stream().filter(e -> e.isMouseOver(mouseX, mouseY)).findFirst()
+                        .ifPresent(e -> graphics.renderTooltip(font, e.tooltipAt(mouseX, mouseY), mouseX, mouseY));
         }
 
         Minecraft.getInstance().getProfiler().pop();
@@ -870,42 +749,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         TiledSpriteRenderer.create(FRAME_SPRITE).render(graphics, leftPos, topPos, imageWidth, imageHeight);
         RenderSystem.disableBlend();
 
-        // Title
-        if (!menu.hasSignal()) {
-            nameAreaBounds = null;
-            Component title = Component.translatable("item.createfactorycontroller.controller_remote");
-            graphics.drawString(font, title, leftPos + imageWidth / 2 - font.width(title) / 2, topPos + 4,
-                    NAME_COLOR, false);
-        } else if (nameBox != null) {
-            boolean blank = nameBox.getValue().isBlank();
-            String shownStr = !nameBox.isFocused() && blank
-                    ? menu.controllerDisplayName().getString()
-                    : nameBox.getValue();
-            int textW = font.width(shownStr);
-            int x = leftPos + imageWidth / 2 - (textW + 10) / 2;
-            nameBox.setX(x);
-            nameBox.setWidth(Math.max(textW + (nameBox.isFocused() ? 6 : 0), 1));
-            nameAreaBounds = Rect2i.fromXYWH(x, topPos, textW + 5 + RENAME_BUTTON_SIZE, 14);
-            if (!nameBox.isFocused()) nameBox.moveCursorToStart(false);
-            nameBox.render(graphics, mouseX, mouseY, partialTick);
-            if (!nameBox.isFocused()) {
-                if (blank)
-                    graphics.drawString(font, menu.controllerDisplayName(), x, nameBox.getY(), NAME_COLOR, false);
-                // Edit-name icon after the text — indicator-only cue, vertically centred on the text.
-                if (!inOverlay)
-                    graphics.blitSprite(RENAME_BUTTON_SPRITE,
-                            x + font.width(shownStr) + 5,
-                            nameBox.getY() + (font.lineHeight - RENAME_BUTTON_SIZE) / 2 - 1,
-                            RENAME_BUTTON_SIZE, RENAME_BUTTON_SIZE);
-            }
-        }
+        nameBar.render(graphics, font, leftPos, topPos, imageWidth, mouseX, mouseY, partialTick, inOverlay);
 
         if (menu.hasSignal()) renderBoardStatus(graphics, mouseX, mouseY, partialTick);
-        else capacityLabelBounds = zoomLabelBounds = null;
 
-        if (settingsButton != null) settingsButton.render(graphics, mouseX, mouseY, partialTick);
-        if (blueprintLoadButton != null) blueprintLoadButton.render(graphics, mouseX, mouseY, partialTick);
-        if (blueprintSaveButton != null) blueprintSaveButton.render(graphics, mouseX, mouseY, partialTick);
+        toolbar.render(graphics, mouseX, mouseY, partialTick);
         search.renderBar(graphics, font, mouseX, mouseY, partialTick);
 
         if (helpButton != null && !inOverlay) helpButton.render(graphics, mouseX, mouseY, partialTick);
@@ -927,35 +775,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         networkSelector.render(graphics, mouseX, mouseY, partialTick);
         indicatorColumn.render(graphics, mouseX, mouseY, partialTick);
 
-        int labelX = networkSelector.getX() + networkSelector.getWidth() + 3;
-        int row0Y = networkSelector.getY() + 2;
-        int row1Y = row0Y + font.lineHeight + 2;
-
-        int count = menu.components.size();
-        int max = FactoryControllerBlockEntity.maxComponents();   // server config value (synced to client)
-        String capacityStr = count + "/" + max;
-        int capacityColor = count >= max ? 0xFFFF5555 : 0xFFE2E2E2;
-        int capTextX = labelX + CAPACITY_ICON_SIZE + 3;
-        double zoom = viewport.getZoomFactor() / 2.0;
-        String zoomStr = String.format(java.util.Locale.ROOT, "%.2f", zoom);
-        if (zoomStr.contains(".")) zoomStr = zoomStr.replaceAll("0+$", "").replaceAll("\\.$", "");
-        zoomStr = "x" + zoomStr;
-        int zoomTextX = labelX + ZOOM_ICON_SIZE + 1;
-        if (search.coversLabels(Math.max(capTextX + font.width(capacityStr), zoomTextX + font.width(zoomStr)))) {
-            capacityLabelBounds = zoomLabelBounds = null;
-            return;
-        }
-        graphics.blitSprite(CAPACITY_ICON, labelX, row0Y + (font.lineHeight - CAPACITY_ICON_SIZE) / 2,
-                CAPACITY_ICON_SIZE, CAPACITY_ICON_SIZE);
-        graphics.drawString(font, capacityStr, capTextX, row0Y, capacityColor, true);
-        capacityLabelBounds = Rect2i.fromXYWH(labelX, row0Y,
-                capTextX + font.width(capacityStr) - labelX, font.lineHeight);
-
-        graphics.blitSprite(ZOOM_ICON, labelX, row1Y + (font.lineHeight - ZOOM_ICON_SIZE) / 2,
-                ZOOM_ICON_SIZE, ZOOM_ICON_SIZE);
-        graphics.drawString(font, zoomStr, zoomTextX, row1Y, 0xFFE2E2E2, true);
-        zoomLabelBounds = Rect2i.fromXYWH(labelX, row1Y,
-                zoomTextX + font.width(zoomStr) - labelX, font.lineHeight);
+        statusLabels.render(graphics, font, networkSelector.getX() + networkSelector.getWidth() + 3,
+                networkSelector.getY() + 2);
     }
 
     /** Terminal "no signal" board: a dimmed canvas with two centered lines. */
@@ -1807,31 +1628,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             return true;
         }
 
-        if (search.mouseClicked(mouseX, mouseY, button)) return true;
-
-        if (nameBox != null) {
-            boolean inNameBar = nameAreaBounds != null && nameAreaBounds.contains(
-                    (int) mouseX, (int) mouseY, Rect2i.Boundary.HALF_OPEN);
-            if (!nameBox.isFocused() && inNameBar && menu.hasSignal()) {
-                nameBox.setFocused(true);
-                nameBox.setCursorPosition(nameBox.getValue().length());
-                nameBox.setHighlightPos(0);   // select all
-                setFocused(nameBox);
-                return true;
-            }
-            if (nameBox.isFocused() && !inNameBar)
-                commitName();
-        }
-
-        if (menu.hasSignal() && heldStack().isEmpty() && networkSelector.isMouseOver(mouseX, mouseY)) {
-            UUID net = networkSelector.getSelectedNetwork();
-            if (net != null && menu.knownNetworks.contains(net)) {
-                clearSelection();
-                Minecraft.getInstance().setScreen(new NetworkSettingsScreen(this, net));
-                return true;
-            }
-        }
-        if (menu.hasSignal() && indicatorColumn.isMouseOver(mouseX, mouseY)) return true;
+        for (ControllerScreenElement element : elements)
+            if (element.clickAt(mouseX, mouseY, button)) return true;
 
         if (isInCanvasArea(mouseX, mouseY)) {
             if (!menu.hasSignal()) return true;
@@ -2005,8 +1803,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!menu.hasSignal()) return false;
-        if (networkSelector.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
-        if (search.mouseScrolled(mouseX, mouseY, scrollY)) return true;
+        for (ControllerScreenElement element : elements)
+            if (element.scrollAt(mouseX, mouseY, scrollY)) return true;
 
         if (isInCanvasArea(mouseX, mouseY)) {
             Vector2i center = canvasCenter();
@@ -2065,7 +1863,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         lastPanFrameMs = now;
         if (previous == 0) return;
 
-        if (nameBox != null && nameBox.isFocused() || search.isFocused()) return;
+        if (nameBar.isFocused() || search.isFocused()) return;
         Minecraft mc = Minecraft.getInstance();
         double dx = 0, dy = 0;
         if (panActive(mc.options.keyLeft))  dx -= 1;
@@ -2273,21 +2071,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     }
 
     private boolean isInCanvasArea(double x, double y) {
-        if (!canvasArea().contains((int) x, (int) y, Rect2i.Boundary.HALF_OPEN)) return false;
-
-        if (playerInventory != null && playerInventory.blocksCanvas(x, y)) return false;
-
-        if (networkSelector.isMouseOver(x, y)) return false;
-        if (indicatorColumn.isMouseOver(x, y)) return false;
-
-        // Settings button — let its click reach the widget (via super.mouseClicked) instead of panning.
-        if (settingsButton != null && x >= settingsButtonX() && x < settingsButtonX() + SETTINGS_BTN_W
-                && y >= settingsButtonY() && y < settingsButtonY() + SETTINGS_BTN_H) return false;
-        if (x >= settingsButtonX() && x < settingsButtonX() + SETTINGS_BTN_W
-                && y >= blueprintButtonY() && y < blueprintButtonY() + SETTINGS_BTN_H) return false;
-        if (search.isMouseOver(x, y)) return false;
-
-        return true;
+        return canvasArea().contains((int) x, (int) y, Rect2i.Boundary.HALF_OPEN)
+                && elements.stream().noneMatch(e -> e.blocksCanvas(x, y));
     }
 
     @Override
@@ -2325,21 +2110,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (nameBox != null && nameBox.isFocused()) {
-            if (keyCode == GLFW.GLFW_KEY_ENTER
-                    || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
-                commitName();
-                return true;
-            }
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-                nameBox.setValue(menu.controllerName);
-                nameBox.setFocused(false);
-                collapseNameSelection();
-                return true;
-            }
-            if (nameBox.keyPressed(keyCode, scanCode, modifiers) || nameBox.canConsumeInput())
-                return true;
-        }
+        if (nameBar.keyPressed(keyCode, scanCode, modifiers)) return true;
 
         if (search.keyPressed(keyCode, scanCode, modifiers)) return true;
 
