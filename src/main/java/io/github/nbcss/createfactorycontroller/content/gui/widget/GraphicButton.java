@@ -2,9 +2,11 @@ package io.github.nbcss.createfactorycontroller.content.gui.widget;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
+import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -13,6 +15,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -33,8 +36,7 @@ public class GraphicButton extends AbstractWidget {
 
     private record GraphicLayer(
             int displayedState,
-            @Nullable ResourceLocation resource, int color,
-            int x, int y, int w, int h
+            Renderable renderable
     ) {}
 
     private final ArrayList<GraphicLayer> graphicLayers = new ArrayList<>();
@@ -56,17 +58,35 @@ public class GraphicButton extends AbstractWidget {
         return tooltip.build();
     }
 
-    public GraphicButton addGraphic(int displayedState, ResourceLocation resource, int color, int x, int y, int w, int h) {
-        graphicLayers.add(new GraphicLayer(displayedState, resource, wrapOpaqueColor(color), x, y, w, h));
+    public GraphicButton addGraphic(int displayedState, Renderable renderable) {
+        graphicLayers.add(new GraphicLayer(displayedState, renderable));
         return this;
+    }
+
+    public GraphicButton addGraphic(int displayedState, ResourceLocation resource, int color, int x, int y, int w, int h) {
+        int wrappedColor = wrapOpaqueColor(color);
+        return addGraphic(displayedState, (@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) -> {
+            if (wrappedColor != 0xFFFFFFFF)
+                gfx.setColor(
+                        ((wrappedColor >> 16) & 0xFF) / 255f,
+                        ((wrappedColor >> 8) & 0xFF) / 255f,
+                        (wrappedColor & 0xFF) / 255f,
+                        ((wrappedColor >> 24) & 0xFF) / 255f);
+            gfx.blitSprite(resource, this.getX() + x, this.getY() + y, w, h);
+            gfx.setColor(1f, 1f, 1f, 1f);
+        });
     }
     public GraphicButton addGraphic(int displayedState, ResourceLocation resource, int x, int y, int w, int h) {
-        graphicLayers.add(new GraphicLayer(displayedState, resource, 0xFFFFFFFF, x, y, w, h));
-        return this;
+        return addGraphic(displayedState, resource, 0xFFFFFFFF, x, y, w, h);
     }
     public GraphicButton addGraphic(int displayedState, int color, int x, int y, int w, int h) {
-        graphicLayers.add(new GraphicLayer(displayedState, null, wrapOpaqueColor(color), x, y, w, h));
-        return this;
+        int wrappedColor = wrapOpaqueColor(color);
+        return addGraphic(displayedState, (@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) -> {
+            gfx.fill(
+                    this.getX() + x, this.getY() + y,
+                    this.getX() + x + w, this.getY() + y + h,
+                    wrappedColor);
+        });
     }
     public GraphicButton addGraphic(int displayedState, ResourceLocation resource, int color) {
         return addGraphic(displayedState, resource, color, 0, 0, this.width, this.height);
@@ -93,21 +113,8 @@ public class GraphicButton extends AbstractWidget {
                 isHovered() ? DISPLAY_HOVER : DISPLAY_NORMAL;
         RenderSystem.enableBlend();
         for (var layer : graphicLayers) {
-            if ((layer.displayedState & currentState) == 0) continue;
-            if (layer.resource != null) {
-                if (layer.color != 0xFFFFFFFF)
-                    gfx.setColor(
-                            ((layer.color >> 16) & 0xFF) / 255f,
-                            ((layer.color >> 8) & 0xFF) / 255f,
-                            (layer.color & 0xFF) / 255f,
-                            ((layer.color >> 24) & 0xFF) / 255f);
-                gfx.blitSprite(layer.resource, this.getX() + layer.x, this.getY() + layer.y, layer.w, layer.h);
-                gfx.setColor(1f, 1f, 1f, 1f);
-            } else {
-                gfx.fill(
-                        this.getX() + layer.x, this.getY() + layer.y,
-                        this.getX() + layer.x + layer.w, this.getY() + layer.y + layer.h,
-                        layer.color);
+            if ((layer.displayedState & currentState) != 0) {
+                layer.renderable.render(gfx, mouseX, mouseY, partialTick);
             }
         }
     }
