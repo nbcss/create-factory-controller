@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.function.Supplier;
 
-public class CollapsiblePlayerInventory extends AbstractWidget {
+public class CollapsiblePlayerInventory extends AbstractWidget implements ControllerScreenElement {
     private static final int BOTTOM_MARGIN = 28;
     private static final int HOTBAR_HEIGHT = 18;
     private static final int MAIN_INVENTORY_ROWS = 3;
@@ -153,6 +153,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
         return componentSupply;
     }
 
+    @Override
     public boolean blocksCanvas(double mouseX, double mouseY) {
         if (hidden) return false;
         if (tabAt(mouseX, mouseY) != null) return true;
@@ -411,10 +412,10 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
         return false;
     }
 
-    /** Tooltip for the panel's tabs and Component Supply slots under the mouse, or {@code null}. */
-    @Nullable
+    /** Tooltip for the panel's tabs and Component Supply slots under the mouse; none while an item is held. */
+    @Override
     public List<FormattedCharSequence> tooltipAt(double mouseX, double mouseY) {
-        if (hidden) return null;
+        if (hidden || !screen.heldStack().isEmpty()) return List.of();
         TooltipBuilder tooltip = TooltipBuilder.of(font);
         Boolean tab = tabAt(mouseX, mouseY);
         if (tab != null) return tooltip.line(tab ? COMPONENT_SUPPLY_TITLE : title).build();
@@ -423,7 +424,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget {
         if (slot >= 0 && expanded) return hotbarSlotTooltip(tooltip, slot);
         ComponentSupplyEntry entry = slot >= 0 ? ComponentSupplyHotbar.get(slot)
                 : catalogEntry(catalogIndexAt(mouseX, mouseY));
-        if (entry == null) return null;
+        if (entry == null) return List.of();
         // With adjacent containers off there is no count to show, which "-" tells apart from an empty container.
         Component adjacent = screen.useAdjacentContainers()
                 ? Component.literal(String.valueOf(screen.adjacentStock(entry))).withStyle(ChatFormatting.WHITE)

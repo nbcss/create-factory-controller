@@ -116,6 +116,11 @@ public interface VirtualComponentBehaviour {
         return new ItemStack(getItem()).getHoverName();
     }
 
+    /** Items the board search matches against (names, mod, tags, id), besides the component name. */
+    default List<ItemStack> searchItems() {
+        return List.of();
+    }
+
     /** Extra info lines describing this component's current config (a gauge's monitored item, a link's frequencies +
      *  mode, a tube's mode). Shown under the component name in tooltips (e.g. the Logical Tube screen's connection
      *  slots). Empty by default. */

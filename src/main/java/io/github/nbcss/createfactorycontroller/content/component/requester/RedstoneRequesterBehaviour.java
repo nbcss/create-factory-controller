@@ -171,6 +171,11 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
     }
 
     @Override
+    public List<ItemStack> searchItems() {
+        return request.stream().map(big -> big.stack).toList();
+    }
+
+    @Override
     public List<Component> infoTooltip() {
         if (address.isBlank()) return List.of();
         return List.of(Component.translatable("createfactorycontroller.gui.info.address",

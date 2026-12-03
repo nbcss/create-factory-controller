@@ -3,6 +3,7 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen.controller;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.nbcss.createfactorycontroller.content.item.terminal.RemoteControllerLink;
 import io.github.nbcss.createfactorycontroller.content.item.FactoryControllerTerminalItem;
+import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerScreenElement;
 import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
 import io.github.nbcss.createfactorycontroller.registry.CFCItems;
 import net.minecraft.ChatFormatting;
@@ -14,15 +15,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
-public class TerminalTabStrip extends AbstractWidget {
+public class TerminalTabStrip extends AbstractWidget implements ControllerScreenElement {
     private static final int TAB_W = 32;
     private static final int TAB_H = 28;
 
@@ -71,14 +72,13 @@ public class TerminalTabStrip extends AbstractWidget {
         return index >= 0 && index < links.size() ? index : -1;
     }
 
-    /** Tooltip for the hovered tab (the controller's name), or null when no tab is hovered. */
-    @Nullable
     /** Tooltip of the hovered tab: the controller's name and the unlink hint (empty when no tab is hovered). */
-    public List<Component> tooltipAt(double mouseX, double mouseY) {
+    @Override
+    public List<FormattedCharSequence> tooltipAt(double mouseX, double mouseY) {
         int tab = tabAt(mouseX, mouseY);
         if (tab < 0) return List.of();
-        return List.of(nameOf(tab),
-                Component.translatable("createfactorycontroller.terminal.tab.remove").withStyle(ChatFormatting.DARK_GRAY));
+        return List.of(nameOf(tab).getVisualOrderText(), Component.translatable("createfactorycontroller.terminal.tab.remove")
+                .withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
     }
 
     private Component nameOf(int tab) {

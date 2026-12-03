@@ -1,6 +1,7 @@
 package io.github.nbcss.createfactorycontroller;
 
 import io.github.nbcss.createfactorycontroller.content.ComponentTooltipStyle;
+import io.github.nbcss.createfactorycontroller.content.SearchHighlightMode;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -24,6 +25,8 @@ public final class ClientConfig {
     public static final ModConfigSpec.EnumValue<ComponentTooltipStyle> COMPONENT_TOOLTIP_STYLE;
     public static final ModConfigSpec.IntValue ENHANCED_TOOLTIP_BACKGROUND_OPACITY;
     public static final ModConfigSpec.IntValue CONTROLLER_SCREEN_SIDE_MARGIN;
+    public static final ModConfigSpec.IntValue SEARCH_VEIL_OPACITY;
+    public static final ModConfigSpec.EnumValue<SearchHighlightMode> SEARCH_HIGHLIGHT_MODE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -91,6 +94,14 @@ public final class ClientConfig {
                 .comment("Horizontal margin (in pixels) kept on each side of the Controller screen.")
                 .translation("createfactorycontroller.config.controller_screen_side_margin")
                 .defineInRange("controllerScreenSideMargin", 160, 40, 200);
+        SEARCH_VEIL_OPACITY = builder
+                .comment("Opacity of the shade over non-matching board while searching.")
+                .translation("createfactorycontroller.config.search_veil_opacity")
+                .defineInRange("searchVeilOpacity", 160, 0, 255);
+        SEARCH_HIGHLIGHT_MODE = builder
+                .comment("Render highlight outline in which search results.")
+                .translation("createfactorycontroller.config.search_highlight_mode")
+                .defineEnum("searchHighlightMode", SearchHighlightMode.FOCUS_ONLY);
         SPEC = builder.build();
     }
 
@@ -150,6 +161,14 @@ public final class ClientConfig {
 
     public static int controllerScreenSideMargin() {
         return CONTROLLER_SCREEN_SIDE_MARGIN.get();
+    }
+
+    public static int searchVeilOpacity() {
+        return SEARCH_VEIL_OPACITY.get();
+    }
+
+    public static SearchHighlightMode searchHighlightMode() {
+        return SEARCH_HIGHLIGHT_MODE.get();
     }
 
     public static String getControllerBackground() {

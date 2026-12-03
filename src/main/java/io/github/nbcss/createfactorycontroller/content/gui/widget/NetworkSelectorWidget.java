@@ -51,7 +51,7 @@ import java.util.function.Supplier;
  * (last 6 hex digits of the UUID), and the component-count (or "+") label.</p>
  */
 @OnlyIn(Dist.CLIENT)
-public class NetworkSelectorWidget extends AbstractWidget {
+public class NetworkSelectorWidget extends AbstractWidget implements ControllerScreenElement {
 
     private static final int NEW_PLUS_COLOR = 0xFF55FF55;   // green "+"
     /** Neutral slot fill for the "no network" entry (its icon carries no per-network colour). */
@@ -89,6 +89,7 @@ public class NetworkSelectorWidget extends AbstractWidget {
     /** Networks outside the controller the held component may also be tuned to (in order). */
     private final Supplier<Collection<UUID>> extraNetworks;
     private final Consumer<UUID> onSelect;   // notified (network or null) when the selection changes
+    private final Consumer<UUID> openSettings;
 
     // Persistent selection (used when not holding a component; mirrored from the held item otherwise).
     private Type selectType = Type.NO_NETWORK;
@@ -97,13 +98,14 @@ public class NetworkSelectorWidget extends AbstractWidget {
 
     public NetworkSelectorWidget(int x, int y, FactoryControllerMenu menu, Supplier<ItemStack> held,
                                  Supplier<Collection<UUID>> extraNetworks,
-                                 RetuneHandler retune, Consumer<UUID> onSelect) {
+                                 RetuneHandler retune, Consumer<UUID> onSelect, Consumer<UUID> openSettings) {
         super(x, y, 0, 0, Component.empty());   // width/height are set from the frame sprite each render
         this.menu = menu;
         this.held = held;
         this.extraNetworks = extraNetworks;
         this.retune = retune;
         this.onSelect = onSelect;
+        this.openSettings = openSettings;
     }
 
     public void setPosition(int x, int y) { setX(x); setY(y); }
@@ -204,7 +206,8 @@ public class NetworkSelectorWidget extends AbstractWidget {
      * Create's scroll-to-select hint.
      *
      */
-    public List<FormattedCharSequence> getTooltipLines() {
+    @Override
+    public List<FormattedCharSequence> tooltipAt(double mouseX, double mouseY) {
         syncSelection();
         List<Entry> entries = buildEntries();
         int state = selectedIndex(entries);
@@ -251,12 +254,22 @@ public class NetworkSelectorWidget extends AbstractWidget {
 
     @Override
     public boolean isMouseOver(double mx, double my) {
-        return visible && mx >= getX() && mx < getX() + spriteW(SELECTION_FRAME)
+        return visible && menu.hasSignal() && mx >= getX() && mx < getX() + spriteW(SELECTION_FRAME)
                 && my >= getY() && my < getY() + spriteH(SELECTION_FRAME);
     }
 
+    /** Clicking the selector with an empty hand opens the selected network's settings. */
     @Override
-    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+    public boolean clickAt(double mx, double my, int button) {
+        if (!isMouseOver(mx, my) || !held.get().isEmpty()) return false;
+        UUID network = getSelectedNetwork();
+        if (network == null || !menu.knownNetworks.contains(network)) return false;
+        openSettings.accept(network);
+        return true;
+    }
+
+    @Override
+    public boolean scrollAt(double mx, double my, double scrollY) {
         if (!isMouseOver(mx, my)) return false;
         scrollSelection(scrollY);
         return true;

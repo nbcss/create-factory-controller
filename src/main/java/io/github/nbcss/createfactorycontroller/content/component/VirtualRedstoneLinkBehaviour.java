@@ -32,6 +32,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * A Redstone Link placed on the controller board. It carries two frequency keys (Red/Blue, like Create's
@@ -148,6 +149,11 @@ public class VirtualRedstoneLinkBehaviour extends AbstractVirtualComponent imple
     @Override public ResourceLocation getTexture() { return TEXTURE; }
 
     @Override public int getColor() { return TYPE.color(); }
+
+    @Override
+    public List<ItemStack> searchItems() {
+        return Stream.of(redFreq, blueFreq).filter(stack -> !stack.isEmpty()).toList();
+    }
 
     /** Info lines: the two type frequencies and the current Send/Receive mode. */
     @Override
