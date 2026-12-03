@@ -13,10 +13,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 /**
  * A button with custom graphics: Each graphic layer a sprite or a solid color, drawn on normal state or hover.
@@ -25,9 +27,9 @@ import java.util.function.Supplier;
 @OnlyIn(Dist.CLIENT)
 public class GraphicButton extends AbstractWidget {
 
-    public static final int DISPLAY_NORMAL = 0b01;
-    public static final int DISPLAY_HOVER = 0b10;
-    public static final int DISPLAY_BOTH = 0b11;
+    public static final int DISPLAY_NORMAL = 0b001;
+    public static final int DISPLAY_HOVER = 0b010;
+    public static final int DISPLAY_PRESS = 0b100;
 
     private record GraphicLayer(
             int displayedState,
@@ -82,8 +84,14 @@ public class GraphicButton extends AbstractWidget {
 
     @Override
     protected void renderWidget(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+        var window = Minecraft.getInstance().getWindow().getWindow();
+        boolean mousePressed = IntStream.rangeClosed(0, GLFW.GLFW_MOUSE_BUTTON_LAST)
+                .filter(this::isValidClickButton)
+                .anyMatch(button -> GLFW.glfwGetMouseButton(window, button) == GLFW.GLFW_PRESS);
+        int currentState =
+                mousePressed && clicked(mouseX, mouseY) ? DISPLAY_PRESS :
+                isHovered() ? DISPLAY_HOVER : DISPLAY_NORMAL;
         RenderSystem.enableBlend();
-        final int currentState = isHovered() ? DISPLAY_HOVER : DISPLAY_NORMAL;
         for (var layer : graphicLayers) {
             if ((layer.displayedState & currentState) == 0) continue;
             if (layer.resource != null) {

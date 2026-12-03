@@ -112,10 +112,11 @@ public class HelpButton extends GraphicButton {
 
         ColorPalette colorPalette = colorPalettes.getOrDefault(colorPaletteName, ColorPalette.DEFAULT);
 
-        addGraphic(DISPLAY_BOTH, baseSpritePrefix.withSuffix(colorPaletteName));
+        addGraphic(DISPLAY_NORMAL | DISPLAY_HOVER, baseSpritePrefix.withSuffix(colorPaletteName));
+        addGraphic(DISPLAY_PRESS, baseSpritePrefix.withSuffix(colorPaletteName), WIDTH, HEIGHT, -WIDTH, -HEIGHT);
         addGraphic(DISPLAY_HOVER, 0x44FFFFFF, 1, 1, 7, 7);
         addGraphic(DISPLAY_NORMAL, iconSprite, colorPalette.fgColor, 2, 2, 5, 5);
-        addGraphic(DISPLAY_HOVER, iconSprite, colorPalette.fgHoverColor, 2, 2, 5, 5);
+        addGraphic(DISPLAY_HOVER | DISPLAY_PRESS, iconSprite, colorPalette.fgHoverColor, 2, 2, 5, 5);
 
         addTooltip(Component.translatable("createfactorycontroller.gui.help.open_wiki"));
         addTooltip(Component.literal(getDocUrl(docPath)).withStyle(ChatFormatting.BLUE));

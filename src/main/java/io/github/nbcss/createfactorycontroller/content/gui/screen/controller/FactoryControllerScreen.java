@@ -301,7 +301,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     return true;
                 })
                 .addGraphic(GraphicButton.DISPLAY_NORMAL, SETTINGS_BTN_SPRITE)
-                .addGraphic(GraphicButton.DISPLAY_HOVER, SETTINGS_BTN_HOVER_SPRITE)
+                .addGraphic(GraphicButton.DISPLAY_HOVER | GraphicButton.DISPLAY_PRESS, SETTINGS_BTN_HOVER_SPRITE)
                 .addTooltip(Component.translatable("createfactorycontroller.gui.controller_settings"));
         addWidget(settingsButton);
 
@@ -312,7 +312,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     return true;
                 })
                 .addGraphic(GraphicButton.DISPLAY_NORMAL, BP_OPEN_BTN_SPRITE)
-                .addGraphic(GraphicButton.DISPLAY_HOVER, BP_OPEN_BTN_HOVER_SPRITE)
+                .addGraphic(GraphicButton.DISPLAY_HOVER | GraphicButton.DISPLAY_PRESS, BP_OPEN_BTN_HOVER_SPRITE)
                 .addTooltip(Component.translatable("createfactorycontroller.gui.blueprint.load_blueprint"));
         addWidget(blueprintLoadButton);
 
@@ -323,7 +323,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     return true;
                 })
                 .addGraphic(GraphicButton.DISPLAY_NORMAL, BP_SAVE_BTN_SPRITE)
-                .addGraphic(GraphicButton.DISPLAY_HOVER, BP_SAVE_BTN_HOVER_SPRITE)
+                .addGraphic(GraphicButton.DISPLAY_HOVER | GraphicButton.DISPLAY_PRESS, BP_SAVE_BTN_HOVER_SPRITE)
                 .addTooltip(Component.translatable("createfactorycontroller.gui.blueprint.save_blueprint"));
         addWidget(blueprintSaveButton);
         updateBlueprintButtonVisibility();
