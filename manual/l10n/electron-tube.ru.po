@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-07-26 07:22+1000\n"
+"POT-Creation-Date: 2026-12-04 18:00+1100\n"
 "PO-Revision-Date: 2026-09-04 12:27+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Russian <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/electron-tube/ru/>\n"
@@ -120,7 +120,7 @@ msgstr ""
 
 #. type: #configuration
 #: ../src/electron-tube.adoc:40
-msgid "❶ Inputs:: Displays the components connected as inputs to this tube. Click a component to switch it to an output, shift-click to disconnect."
+msgid "❶ Inputs:: Displays the components connected as inputs to this tube. Click a component to switch it to an output, kbd:[Shift]-click to disconnect."
 msgstr ""
 
 #. type: #configuration
@@ -130,7 +130,7 @@ msgstr ""
 
 #. type: #configuration
 #: ../src/electron-tube.adoc:46
-msgid "❸ Outputs:: Displays the components connected as outputs to this tube. Click a component to switch it to an input, shift-click to disconnect."
+msgid "❸ Outputs:: Displays the components connected as outputs to this tube. Click a component to switch it to an input, kbd:[Shift]-click to disconnect."
 msgstr ""
 
 #. type: #configuration

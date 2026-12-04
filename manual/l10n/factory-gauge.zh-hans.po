@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-10-19 22:14+1100\n"
+"POT-Creation-Date: 2026-12-04 18:00+1100\n"
 "PO-Revision-Date: 2026-10-20 06:35+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/factory-gauge/zh_Hans/>\n"
@@ -191,7 +191,9 @@ msgstr "除了监测库存外，工厂仪表最基础的用途是表示一条物
 
 #. type: #basic-production
 #: ../src/factory-gauge.adoc:87
-msgid "Click \"add connection\" (<<figure-iron-smelting-recipe>> ❹) and then the ingredient gauge to connect to it. Each ingredient is shown as an item icon in ❷, on which clicking while holding shift disconnects the ingredient gauge."
+#, fuzzy
+#| msgid "Click \"add connection\" (<<figure-iron-smelting-recipe>> ❹) and then the ingredient gauge to connect to it. Each ingredient is shown as an item icon in ❷, on which clicking while holding shift disconnects the ingredient gauge."
+msgid "Click \"add connection\" (<<figure-iron-smelting-recipe>> ❹) and then the ingredient gauge to connect to it. Each ingredient is shown as an item icon in ❷, on which clicking while holding kbd:[Shift] disconnects the ingredient gauge."
 msgstr "点击“添加连接”（<<figure-iron-smelting-recipe>> ❹），然后点击材料仪表即可与其连接。每种材料都以物品图标的形式显示在 ❷ 中，按住 Shift 键并点击该图标即可断开此材料仪表的连接。"
 
 #. type: Block title
@@ -275,7 +277,9 @@ msgstr "合成 1 把铁剑"
 
 #. type: #figure-crafting-1
 #: ../src/factory-gauge.adoc:123
-msgid "The crafting recipe may be at most 10×10 in size. However, when it is larger than 3×3, ❷ no longer previews the pattern. Instead, hold ctrl while hovering to reveal a preview tooltip. Factory gauges that ignore NBT data may not be used as ingredients for crafting recipes larger than 3×3. If the ingredients of a large crafting recipe cannot be packed within 9 stacks, ❶ is not shown."
+#, fuzzy
+#| msgid "The crafting recipe may be at most 10×10 in size. However, when it is larger than 3×3, ❷ no longer previews the pattern. Instead, hold ctrl while hovering to reveal a preview tooltip. Factory gauges that ignore NBT data may not be used as ingredients for crafting recipes larger than 3×3. If the ingredients of a large crafting recipe cannot be packed within 9 stacks, ❶ is not shown."
+msgid "The crafting recipe may be at most 10×10 in size. However, when it is larger than 3×3, ❷ no longer previews the pattern. Instead, hold kbd:[Ctrl] while hovering to reveal a preview tooltip. Factory gauges that ignore NBT data may not be used as ingredients for crafting recipes larger than 3×3. If the ingredients of a large crafting recipe cannot be packed within 9 stacks, ❶ is not shown."
 msgstr "动力合成配方最大可为 10×10。但当配方大于 3×3 时，❷ 将不再预览具体布局。此时可以按住 Ctrl 键并将鼠标悬停在配方上以预览布局。忽略 NBT 数据的工厂仪表不能在大于 3×3 的配方中作为原材料。如果较大的合成配方的材料无法打包在 9 组以内，❶ 则不会显示。"
 
 #. type: Block title
@@ -286,7 +290,9 @@ msgstr "合成粉碎轮"
 
 #. type: #figure-crafting-1
 #: ../src/factory-gauge.adoc:128
-msgid "The mechanical crafters must be connected using a wrench and arranged in a square grid between 3×3 and 10×10 in size. Smaller recipes may be sent to larger mechanical crafter arrangements. Hold ctrl and scroll on the ingredients to adjust the crafting grid size to match the crafter arrangement they will be sent to."
+#, fuzzy
+#| msgid "The mechanical crafters must be connected using a wrench and arranged in a square grid between 3×3 and 10×10 in size. Smaller recipes may be sent to larger mechanical crafter arrangements. Hold ctrl and scroll on the ingredients to adjust the crafting grid size to match the crafter arrangement they will be sent to."
+msgid "The mechanical crafters must be connected using a wrench and arranged in a square grid between 3×3 and 10×10 in size. Smaller recipes may be sent to larger mechanical crafter arrangements. Hold kbd:[Ctrl] and scroll on the ingredients to adjust the crafting grid size to match the crafter arrangement they will be sent to."
 msgstr "动力合成器必须使用扳手互相连接，并排列为 3×3 至 10×10 的正方形网格。较小配方可以发送到更大的动力合成器阵列：按住 Ctrl 并在原材料上滚动，可调整合成网格大小，使其与目标合成器大小相同。"
 
 #. type: #figure-crafting-1
@@ -595,7 +601,9 @@ msgstr "当配方被修改时，允许的最大请求倍率可能会减少，此
 
 #. type: Plain text
 #: ../src/factory-gauge.adoc:247
-msgid "To exclude an ingredient from multiplication, hold ctrl and click on it."
+#, fuzzy
+#| msgid "To exclude an ingredient from multiplication, hold ctrl and click on it."
+msgid "To exclude an ingredient from multiplication, hold kbd:[Ctrl] and click on it."
 msgstr "要将某个材料从倍增中排除，可按住 Ctrl 键点击它。"
 
 #. type: Title ==
@@ -816,7 +824,9 @@ msgstr "流体不包含 NBT 数据，因此在监测流体时，“忽略 NBT”
 
 #. type: Plain text
 #: ../src/factory-gauge.adoc:337
-msgid "When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold shift while scrolling to adjust by 10 mB, or hold ctrl while scrolling to adjust by 1 mB. The output is limited to 64 B per batch."
+#, fuzzy
+#| msgid "When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold shift while scrolling to adjust by 10 mB, or hold ctrl while scrolling to adjust by 1 mB. The output is limited to 64 B per batch."
+msgid "When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold kbd:[Shift] while scrolling to adjust by 10 mB, or hold kbd:[Ctrl] while scrolling to adjust by 1 mB. The output is limited to 64 B per batch."
 msgstr "将流体作为原材料或产物时，在对应槽位上滚动默认以 1 B 为单位调整，按住 Shift 滚动以 10 mB 为单位调整，按住 Ctrl 滚动以 1 mB 为单位调整。每批产物流体最多为 64 B。"
 
 #. type: Title ==

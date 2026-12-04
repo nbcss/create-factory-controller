@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-07-26 07:22+1000\n"
+"POT-Creation-Date: 2026-12-04 18:00+1100\n"
 "PO-Revision-Date: 2026-09-04 12:27+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/electron-tube/zh_Hans/>\n"
@@ -120,7 +120,9 @@ msgstr "逻辑管设置界面"
 
 #. type: #configuration
 #: ../src/electron-tube.adoc:40
-msgid "❶ Inputs:: Displays the components connected as inputs to this tube. Click a component to switch it to an output, shift-click to disconnect."
+#, fuzzy
+#| msgid "❶ Inputs:: Displays the components connected as inputs to this tube. Click a component to switch it to an output, shift-click to disconnect."
+msgid "❶ Inputs:: Displays the components connected as inputs to this tube. Click a component to switch it to an output, kbd:[Shift]-click to disconnect."
 msgstr "❶ 输入:: 显示作为此逻辑管输入的组件。点击组件可将其切换为输出，按住 Shift 点击以断开连接。"
 
 #. type: #configuration
@@ -130,7 +132,9 @@ msgstr "❷ 运算符:: 显示当前选择的逻辑运算。"
 
 #. type: #configuration
 #: ../src/electron-tube.adoc:46
-msgid "❸ Outputs:: Displays the components connected as outputs to this tube. Click a component to switch it to an input, shift-click to disconnect."
+#, fuzzy
+#| msgid "❸ Outputs:: Displays the components connected as outputs to this tube. Click a component to switch it to an input, shift-click to disconnect."
+msgid "❸ Outputs:: Displays the components connected as outputs to this tube. Click a component to switch it to an input, kbd:[Shift]-click to disconnect."
 msgstr "❸ 输出:: 显示作为此逻辑管输出的组件。点击组件可将其切换为输入，按住 Shift 点击以断开连接。"
 
 #. type: #configuration
