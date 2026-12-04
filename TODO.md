@@ -56,12 +56,13 @@
 - [DONE] Save gauge settings without close
 - [DONE] Redstone Requester
 - [DONE] Component Search
+- [DONE] Scroll to change gauge request mode, change redstone link button form
 - [TODO] Expand controller settings screen
 - [TODO] Visual variant (rotate) of components
 - [TODO] GUI for button/lever component
 - [TODO] Shift summary for arithmetic tube
 - [TODO] Keybinding hint for relocate/connect buttons
-- [TODO] Scroll to change gauge request mode, change redstone link button form
+- [TODO] API to register new logistics gauge
 - [TBC] hold middle button in custom arrangement UI
 - [TODO] New Components
   - Controller IO Link

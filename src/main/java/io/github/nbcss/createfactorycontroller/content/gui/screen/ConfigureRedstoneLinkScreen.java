@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
@@ -19,7 +18,6 @@ import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.content.packet.ConfigureRedstoneLinkPacket;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.PlayerInventoryWidget;
 import net.createmod.catnip.gui.element.GuiGameElement;
-import net.createmod.catnip.gui.element.ScreenElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -68,7 +66,7 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
 
     private int panelX, panelY;
     private PlayerInventoryWidget inventoryPanel;
-    private TooltipIconButton relocateButton, addConnectionButton, modeButton, confirmButton;
+    private TooltipIconButton relocateButton, addConnectionButton, sendButton, receiveButton, confirmButton;
     private HelpButton helpButton;
     private InteractiveAreaWidget redArea, blueArea;
 
@@ -120,11 +118,8 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
         addConnectionButton.setToolTip(CreateLang.translate("gui.factory_panel.connect_input").component());
         addWidget(addConnectionButton);
 
-        ScreenElement modeIcon = (gfx, x, y) -> gfx.blitSprite(receive ? WIRELESS_RECEIVE : WIRELESS_TRANSMIT, x, y, 16, 16);
-        modeButton = new TooltipIconButton(panelX + 138, panelY + 79, modeIcon);
-        modeButton.withCallback(() -> receive = !receive);   // staged; icon lambda reads it live
-        modeButton.withTooltip(this::modeButtonTooltip);
-        addWidget(modeButton);
+        sendButton = modeButton(panelX + 120, false, WIRELESS_TRANSMIT, "createfactorycontroller.gui.redstone_link.send_mode");
+        receiveButton = modeButton(panelX + 138, true, WIRELESS_RECEIVE, "createfactorycontroller.gui.redstone_link.receive_mode");
 
         confirmButton = new TooltipIconButton(panelX + 167, panelY + 79, AllIcons.I_CONFIRM);
         confirmButton.withCallback(() -> Minecraft.getInstance().setScreen(controller));
@@ -157,15 +152,16 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
                 }));
     }
 
-    private List<FormattedCharSequence> modeButtonTooltip() {
-        return TooltipBuilder.of(font)
-                .line(Component.translatable("createfactorycontroller.gui.redstone_link.mode")
-                        .withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(ScrollInput.HEADER_RGB.getRGB())))
-                .selector(Component.translatable("createfactorycontroller.gui.redstone_link.mode.receive"), receive)
-                .selector(Component.translatable("createfactorycontroller.gui.redstone_link.mode.send"), !receive)
-                .line(Component.translatable("createfactorycontroller.gui.request_mode.change_tip")
-                        .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC))
-                .build();
+    private TooltipIconButton modeButton(int x, boolean receiveMode, ResourceLocation sprite, String tooltipKey) {
+        TooltipIconButton button = new TooltipIconButton(x, panelY + 79,
+                (gfx, ix, iy) -> gfx.blitSprite(sprite, ix, iy, 16, 16));
+        button.withCallback(() -> {
+            receive = receiveMode;   // staged
+            ScreenSounds.click();
+        });
+        button.setToolTip(Component.translatable(tooltipKey).withStyle(ChatFormatting.WHITE));
+        addWidget(button);
+        return button;
     }
 
     @Override
@@ -227,7 +223,10 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
 
         relocateButton.render(gfx, mouseX, mouseY, partialTick);
         addConnectionButton.render(gfx, mouseX, mouseY, partialTick);
-        modeButton.render(gfx, mouseX, mouseY, partialTick);
+        sendButton.green = !receive;
+        receiveButton.green = receive;
+        sendButton.render(gfx, mouseX, mouseY, partialTick);
+        receiveButton.render(gfx, mouseX, mouseY, partialTick);
         confirmButton.render(gfx, mouseX, mouseY, partialTick);
         helpButton.render(gfx, mouseX, mouseY, partialTick);
     }

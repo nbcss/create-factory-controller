@@ -326,7 +326,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
         // Request-mode cycle button
         requestModeButton = new TooltipIconButton(panelX + REQUEST_MODE_BTN_X, panelY + THRESH_TOP - 1, iconFor(requestMode));
-        requestModeButton.withCallback(this::cycleRequestMode);
+        requestModeButton.withCallback(() -> cycleRequestMode(1));
         requestModeButton.withTooltip(this::requestModeButtonTooltip);
         addWidget(requestModeButton);
 
@@ -1547,6 +1547,10 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (addressBox.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
+        if (requestModeButton != null && requestModeButton.isMouseOver(mouseX, mouseY) && scrollY != 0) {
+            cycleRequestMode(-(int) Math.signum(scrollY));
+            return true;
+        }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
@@ -1603,8 +1607,8 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         ScreenSounds.scroll();
     }
 
-    private void cycleRequestMode() {
-        requestMode = RequestMode.byOrdinal(requestMode.ordinal() + 1);
+    private void cycleRequestMode(int step) {
+        requestMode = RequestMode.byOrdinal(requestMode.ordinal() + step);
         dirty = true;
         if (requestModeButton != null) requestModeButton.setIcon(iconFor(requestMode));
         ScreenSounds.click();
