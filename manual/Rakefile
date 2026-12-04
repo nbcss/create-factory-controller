@@ -57,7 +57,10 @@ task :build => [:assets, 'po4a:translate'] do
       backend: 'html5s',
       parse: true,
       standalone: false,
-      attributes: {'imagesdir' => '../images'}.merge(attributes.map{|k, v| ["#{k}@", v]}.to_h),
+      attributes: {
+        'imagesdir' => '../images',
+        'experimental' => true,
+      }.merge(attributes.map{|k, v| ["#{k}@", v]}.to_h),
     }
 
     # Load index.adoc for the TOC and version
