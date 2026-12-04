@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-04 18:00+1100\n"
-"PO-Revision-Date: 2026-10-20 06:35+0000\n"
+"PO-Revision-Date: 2026-12-04 07:52+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/factory-gauge/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.7.1\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title ===
 #: ../src/arithmetic-tube.adoc:139 ../src/factory-controller.adoc:19
@@ -828,7 +828,7 @@ msgstr "忽略物品 NBT 数据"
 #. type: #ignore-data
 #: ../src/factory-gauge.adoc:342
 msgid "A factory gauge may be configured in the <<figure-set-item,\"set item\" screen>> to ignore the NBT data of its <<term-monitored-item,monitored item>>. When it is ignored, all items of the same type as the monitored item are counted towards the <<term-storage-amount,storage amount>>, regardless of their NBT data."
-msgstr "在“设置物品”界面中可以配置工厂仪表，使其忽略<<term-monitored-item,被监测物品>>的 NBT 数据。忽略后，所有与被监测物品类型相同的物品都会计入<<term-storage-amount,库存>>，而不管它们的 NBT 数据如何。"
+msgstr "在<<figure-set-item,“设置物品”界面>>中可以配置工厂仪表，使其忽略<<term-monitored-item,被监测物品>>的 NBT 数据。忽略后，所有与被监测物品类型相同的物品都会计入<<term-storage-amount,库存>>，而不管它们的 NBT 数据如何。"
 
 #. type: #ignore-data
 #: ../src/factory-gauge.adoc:344

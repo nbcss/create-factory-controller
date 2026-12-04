@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-08-20 11:30+1000\n"
-"PO-Revision-Date: 2026-09-04 12:27+0000\n"
+"PO-Revision-Date: 2026-12-04 09:05+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/blueprint/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.7.1\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title =
 #: ../src/blueprint.adoc:1
@@ -98,12 +98,12 @@ msgstr "蓝图中的网络"
 #. type: #network-mapping
 #: ../src/blueprint.adoc:44
 msgid "Blueprints do not save the networks the components are tuned to. Instead, the networks are tallied into a list (<<figure-blueprint-new>> ❹), where each network is mapped to an index within the list (1, 2, ...). Each component within the blueprint remembers only the index (e.g. whether it is connected to the 1st, 2nd, ... network). When <<place,placing>>, you will then be asked to fill in each index with an actual network."
-msgstr "蓝图不会保存组件所连接的网络，而是会将其统计到一个列表中（<<figure-blueprint-new>> ❹），每个网络都映射到列表中的一个序号（1、2、……）。蓝图中的每个组件仅记住该序号（例如，它是连接到的是第一、第二、……个网络）。在<<place,放置>>蓝图时，你将需要每个序号填写一个实际的网络。"
+msgstr "蓝图不会保存组件所连接的网络，而是会将其统计到一个列表中（<<figure-blueprint-new>> ❹），每个网络都映射到列表中的一个序号（1、2、……）。蓝图中的每个组件仅记住该序号（例如，它是连接到的是第一、第二、……个网络）。在<<place,放置>>蓝图时，你将需要为每个序号填写一个实际的网络。"
 
 #. type: #network-mapping
 #: ../src/blueprint.adoc:46
 msgid "This design allows blueprints to be shared across game saves, where the networks you want to use the components on are different."
-msgstr "这种设计使蓝图能够在不同的游戏存档之间共享，因为这些组件将在不同的网络中使用。"
+msgstr "这种设计使蓝图能够在不同的游戏存档之间共享，因为此时这些组件需要使用不同的网络。"
 
 #. type: Title ==
 #: ../src/blueprint.adoc:48
@@ -161,7 +161,7 @@ msgstr "❻ 打开文件夹按钮:: 点击以使用操作系统的文件管理�
 #. type: #figure-blueprint-library
 #: ../src/blueprint.adoc:79
 msgid "Blueprints are stored as `.nbt` files in the `controller_blueprints` directory of your Minecraft client. You may copy and rename the files with the system file manager, they will be recognized by the blueprint library upon closing and re-opening. Deletion is only possible through the system file manager."
-msgstr "蓝图以 `.nbt` 文件存储在 Minecraft 客户端的 `controller_blueprints` 目录中。你可以使用系统文件管理器复制或重命名这些文件。关闭并重新打开客户端后，蓝图库将能够识别这些改动。删除文件只能通过系统文件管理器进行。"
+msgstr "蓝图以 `.nbt` 文件存储在 Minecraft 客户端的 `controller_blueprints` 目录中。你可以使用系统文件管理器复制或重命名这些文件。关闭并重新打开界面后，蓝图库将能够识别这些改动。删除文件只能通过系统文件管理器进行。"
 
 #. type: Title ===
 #: ../src/blueprint.adoc:81
