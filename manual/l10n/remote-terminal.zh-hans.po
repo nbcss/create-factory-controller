@@ -61,10 +61,8 @@ msgstr "链接"
 
 #. type: #obtaining
 #: ../src/remote-terminal.adoc:19
-#, fuzzy
-#| msgid "Each remote controller terminal can link to 1-4 factory controllers. While holding a terminal, hold shift and right-click on a factory controller to link the factory controller, If it already linked, doing so unlinks the factory controller."
 msgid "Each remote controller terminal can link to 1-4 factory controllers. While holding a terminal, hold kbd:[Shift] and right-click on a factory controller to link the factory controller, If it already linked, doing so unlinks the factory controller."
-msgstr "每个远程控制台终端可以绑定至 1-4 个工厂控制台。手持终端时，按住 Shift 键并右键点击一台工厂控制台可绑定此控制台。如果此工厂控制台已被绑定，此操作则会解除绑定。"
+msgstr "每个远程控制台终端可以绑定至 1-4 个工厂控制台。手持终端时，按住 kbd:[Shift] 键并右键点击一台工厂控制台可绑定此控制台。如果此工厂控制台已被绑定，此操作则会解除绑定。"
 
 #. type: #obtaining
 #: ../src/remote-terminal.adoc:21
@@ -79,10 +77,8 @@ msgstr "使用方法"
 
 #. type: #obtaining
 #: ../src/remote-terminal.adoc:25
-#, fuzzy
-#| msgid "Right-click with a remote controller terminal to open its UI. This shows the xref:dashboard.adoc[dashboard] of a factory controller it is linked to. Tabs on the left (❶) are used to switch between multiple linked factory controllers. Hold shift and click a tab to unlink a factory controller."
 msgid "Right-click with a remote controller terminal to open its UI. This shows the xref:dashboard.adoc[dashboard] of a factory controller it is linked to. Tabs on the left (❶) are used to switch between multiple linked factory controllers. Hold kbd:[Shift] and click a tab to unlink a factory controller."
-msgstr "手持远程控制台终端右键单击即可打开其界面，这将显示与其绑定的xref:dashboard.adoc[工厂控制台的界面]。左侧的标签页（❶）用于在多个绑定的工厂控制器之间切换。按住 Shift 键并单击标签页可解除此绑定。"
+msgstr "手持远程控制台终端右键单击即可打开其界面，这将显示与其绑定的xref:dashboard.adoc[工厂控制台的界面]。左侧的标签页（❶）用于在多个绑定的工厂控制器之间切换。按住 kbd:[Shift] 键并单击标签页可解除此绑定。"
 
 #. type: Block title
 #: ../src/remote-terminal.adoc:26
