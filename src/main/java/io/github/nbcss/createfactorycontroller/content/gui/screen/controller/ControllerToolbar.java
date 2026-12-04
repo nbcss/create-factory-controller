@@ -19,6 +19,7 @@ public class ControllerToolbar implements ControllerScreenElement {
     private static final ResourceLocation BASE_SPRITE = ResourceLocation.fromNamespaceAndPath(
             "createfactorycontroller", "factory_controller/tool_bar/button_base");
     private static final ResourceLocation BASE_SPRITE_HOVERED = BASE_SPRITE.withSuffix("_hovered");
+    private static final ResourceLocation BASE_SPRITE_PRESSED = BASE_SPRITE.withSuffix("_pressed");
 
     private final GraphicButton settings, load, save;
     private final List<GraphicButton> buttons;
@@ -40,8 +41,10 @@ public class ControllerToolbar implements ControllerScreenElement {
                 .enableClickSound(true)
                 .addGraphic(DISPLAY_NORMAL, (gfx, mouseX, mouseY, partialTick) ->
                         TiledSpriteRenderer.create(BASE_SPRITE).render(gfx, 0, 0, BUTTON_W, BUTTON_H))
-                .addGraphic(DISPLAY_HOVER | DISPLAY_PRESS, (gfx, mouseX, mouseY, partialTick) ->
+                .addGraphic(DISPLAY_HOVER, (gfx, mouseX, mouseY, partialTick) ->
                         TiledSpriteRenderer.create(BASE_SPRITE_HOVERED).render(gfx, 0, 0, BUTTON_W, BUTTON_H))
+                .addGraphic(DISPLAY_PRESS, (gfx, mouseX, mouseY, partialTick) ->
+                        TiledSpriteRenderer.create(BASE_SPRITE_PRESSED).render(gfx, 0, 0, BUTTON_W, BUTTON_H))
                 .addGraphic(DISPLAY_NORMAL, icon, 2, 2, 16, 16)
                 .addGraphic(DISPLAY_HOVER | DISPLAY_PRESS, icon.withSuffix("_hovered"), 2, 2, 16, 16)
                 .addTooltip(Component.translatable(tooltip));

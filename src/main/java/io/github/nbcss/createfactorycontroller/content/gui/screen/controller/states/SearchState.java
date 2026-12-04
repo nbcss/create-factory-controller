@@ -46,6 +46,7 @@ public final class SearchState implements ControllerScreenElement {
     private static final ResourceLocation COUNTER = sprite("result_count");
     private static final ResourceLocation BUTTON = sprite("button_base");
     private static final ResourceLocation BUTTON_HOVERED = sprite("button_base_hovered");
+    private static final ResourceLocation BUTTON_PRESSED = sprite("button_base_pressed");
     /** Glyphs right to left from the bar's right end, normal then hovered: clear, next, previous. */
     private static final ResourceLocation[][] GLYPHS = {
             {sprite("button_clear"), sprite("button_clear_hovered")},
@@ -494,9 +495,13 @@ public final class SearchState implements ControllerScreenElement {
         if (matches() != null) {
             RenderSystem.enableBlend();   // the box's text flush (render type clear state) turned it off again
             int y = buttonY(), hovered = buttonAt(mouseX, mouseY);
+            boolean pressed = hovered >= 0 && GLFW.glfwGetMouseButton(
+                    Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
             for (int button = 0; button < GLYPHS.length; button++) {
                 int x = buttonX(button), on = button == hovered ? 1 : 0;
-                TiledSpriteRenderer.create(on == 1 ? BUTTON_HOVERED : BUTTON).render(graphics, x, y, BUTTON_W, BUTTON_H);
+                boolean down = pressed && on == 1;
+                TiledSpriteRenderer.create(down ? BUTTON_PRESSED : on == 1 ? BUTTON_HOVERED : BUTTON)
+                        .render(graphics, x, y, BUTTON_W, BUTTON_H);
                 graphics.blitSprite(GLYPHS[button][on], x + 5, y + 4, GLYPH_SIZE, GLYPH_SIZE);
             }
             String counter = cursor + "/" + order.size();
