@@ -292,7 +292,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         addWidget(nameBox);
 
         // Centred on the settings sprite's body (its bottom 2 rows are drop shadow).
-        searchBox = search.layout(font, toolbar.x() - 2, toolbar.y());
+        searchBox = search.layout(font, toolbar.x() - 1, toolbar.y());
         addWidget(searchBox);
 
         if (helpButton != null) removeWidget(helpButton);

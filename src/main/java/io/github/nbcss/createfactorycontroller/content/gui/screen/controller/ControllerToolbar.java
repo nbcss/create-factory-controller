@@ -2,15 +2,23 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen.controller;
 
 import io.github.nbcss.createfactorycontroller.content.gui.widget.GraphicButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerScreenElement;
+import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+import static io.github.nbcss.createfactorycontroller.content.gui.widget.GraphicButton.*;
+
 public class ControllerToolbar implements ControllerScreenElement {
-    private static final int BUTTON_W = 23, BUTTON_H = 24;
+    private static final int BUTTON_W = 21, BUTTON_H = 22;
+
+    private static final ResourceLocation BASE_SPRITE = ResourceLocation.fromNamespaceAndPath(
+            "createfactorycontroller", "factory_controller/tool_bar/button_base");
+    private static final ResourceLocation BASE_SPRITE_HOVERED = BASE_SPRITE.withSuffix("_hovered");
 
     private final GraphicButton settings, load, save;
     private final List<GraphicButton> buttons;
@@ -23,15 +31,19 @@ public class ControllerToolbar implements ControllerScreenElement {
     }
 
     private static GraphicButton button(String sprite, String tooltip, Runnable action) {
-        ResourceLocation normal = ResourceLocation.fromNamespaceAndPath("createfactorycontroller",
-                "factory_controller/tool_bar/" + sprite);
+        ResourceLocation icon = ResourceLocation.fromNamespaceAndPath(
+                "createfactorycontroller", "factory_controller/tool_bar/" + sprite);
         return new GraphicButton(0, 0, BUTTON_W, BUTTON_H, () -> {
             action.run();
             return true;
         })
                 .enableClickSound(true)
-                .addGraphic(GraphicButton.DISPLAY_NORMAL, normal)
-                .addGraphic(GraphicButton.DISPLAY_HOVER | GraphicButton.DISPLAY_PRESS, normal.withSuffix("_hover"))
+                .addGraphic(DISPLAY_NORMAL, (gfx, mouseX, mouseY, partialTick) ->
+                        TiledSpriteRenderer.create(BASE_SPRITE).render(gfx, 0, 0, BUTTON_W, BUTTON_H))
+                .addGraphic(DISPLAY_HOVER | DISPLAY_PRESS, (gfx, mouseX, mouseY, partialTick) ->
+                        TiledSpriteRenderer.create(BASE_SPRITE_HOVERED).render(gfx, 0, 0, BUTTON_W, BUTTON_H))
+                .addGraphic(DISPLAY_NORMAL, icon, 2, 2, 16, 16)
+                .addGraphic(DISPLAY_HOVER | DISPLAY_PRESS, icon.withSuffix("_hovered"), 2, 2, 16, 16)
                 .addTooltip(Component.translatable(tooltip));
     }
 

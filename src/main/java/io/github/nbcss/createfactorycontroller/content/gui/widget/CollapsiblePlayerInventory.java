@@ -128,7 +128,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
                             ? palette.fgHoverColor() : palette.fgColor();
                     graphics.setColor((color >> 16 & 0xFF) / 255f, (color >> 8 & 0xFF) / 255f,
                             (color & 0xFF) / 255f, 1f);
-                    graphics.blitSprite(icon.get(), button.getX() + 2, button.getY() + 2, 5, 5);
+                    graphics.blitSprite(icon.get(), 2, 2, 5, 5);
                     graphics.setColor(1f, 1f, 1f, 1f);
                 });
         return button;

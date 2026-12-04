@@ -75,7 +75,7 @@ public class GraphicButton extends AbstractWidget implements ControllerScreenEle
                         ((wrappedColor >> 8) & 0xFF) / 255f,
                         (wrappedColor & 0xFF) / 255f,
                         ((wrappedColor >> 24) & 0xFF) / 255f);
-            gfx.blitSprite(resource, this.getX() + x, this.getY() + y, w, h);
+            gfx.blitSprite(resource, x, y, w, h);
             gfx.setColor(1f, 1f, 1f, 1f);
         });
     }
@@ -86,8 +86,8 @@ public class GraphicButton extends AbstractWidget implements ControllerScreenEle
         int wrappedColor = wrapOpaqueColor(color);
         return addGraphic(displayedState, (@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) -> {
             gfx.fill(
-                    this.getX() + x, this.getY() + y,
-                    this.getX() + x + w, this.getY() + y + h,
+                    x, y,
+                    x + w, y + h,
                     wrappedColor);
         });
     }
@@ -121,9 +121,12 @@ public class GraphicButton extends AbstractWidget implements ControllerScreenEle
                 isHovered() ? DISPLAY_HOVER : DISPLAY_NORMAL;
         RenderSystem.enableBlend();
         for (var layer : graphicLayers) {
+            gfx.pose().pushPose();
+            gfx.pose().translate(getX(), getY(), 0);
             if ((layer.displayedState & currentState) != 0) {
                 layer.renderable.render(gfx, mouseX, mouseY, partialTick);
             }
+            gfx.pose().popPose();
         }
     }
 
