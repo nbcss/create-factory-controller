@@ -36,13 +36,13 @@ Clicking on the placed logical tube opens its settings screen.
 image::logical-tube-settings.png[ ,386,205]
 
 ❶ Inputs::
-Displays the components connected as inputs to this tube. Click a component to switch it to an output, shift-click to disconnect.
+Displays the components connected as inputs to this tube. Click a component to switch it to an output, kbd:[Shift]-click to disconnect.
 
 ❷ Operator::
 Displays the currently selected operator.
 
 ❸ Outputs::
-Displays the components connected as outputs to this tube. Click a component to switch it to an input, shift-click to disconnect.
+Displays the components connected as outputs to this tube. Click a component to switch it to an input, kbd:[Shift]-click to disconnect.
 
 ❹ Relocate button::
 Click to move the location of this logical tube on the virtual board.

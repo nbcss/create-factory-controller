@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-10-19 22:37+1100\n"
+"POT-Creation-Date: 2026-12-04 18:00+1100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -67,8 +67,8 @@ msgstr ""
 #: ../src/remote-terminal.adoc:19
 msgid ""
 "Each remote controller terminal can link to 1-4 factory controllers. While "
-"holding a terminal, hold shift and right-click on a factory controller to "
-"link the factory controller, If it already linked, doing so unlinks the "
+"holding a terminal, hold kbd:[Shift] and right-click on a factory controller "
+"to link the factory controller, If it already linked, doing so unlinks the "
 "factory controller."
 msgstr ""
 
@@ -93,7 +93,7 @@ msgid ""
 "Right-click with a remote controller terminal to open its UI. This shows the "
 "xref:dashboard.adoc[dashboard] of a factory controller it is linked to. Tabs "
 "on the left (❶) are used to switch between multiple linked factory "
-"controllers. Hold shift and click a tab to unlink a factory controller."
+"controllers. Hold kbd:[Shift] and click a tab to unlink a factory controller."
 msgstr ""
 
 #. type: Block title

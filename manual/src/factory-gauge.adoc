@@ -83,7 +83,7 @@ Click to confirm the configurations, and close this screen.
 
 Beyond monitoring storage, the most basic usage of a factory gauge is to represent a recipe to produce an item, for example, smelting 1 raw iron into 1 iron ingot. The type of the output is the same as its <<term-monitored-item,monitored item>>. To define an ingredient, connect this gauge with another factory gauge monitoring some item, referred to as an [#term-ingredient-gauge]_ingredient gauge_ of this [#term-consumer-gauge]_consumer gauge_.
 
-Click "add connection" (<<figure-iron-smelting-recipe>> ❹) and then the ingredient gauge to connect to it. Each ingredient is shown as an item icon in ❷, on which clicking while holding shift disconnects the ingredient gauge.
+Click "add connection" (<<figure-iron-smelting-recipe>> ❹) and then the ingredient gauge to connect to it. Each ingredient is shown as an item icon in ❷, on which clicking while holding kbd:[Shift] disconnects the ingredient gauge.
 
 .A gauge monitoring raw iron is connected to a gauge set to produce iron ingots
 image::gauge-ingredient-connection.png[ ,200,68]
@@ -119,12 +119,12 @@ When the configured recipe in a factory gauge matches the item types of a mechan
 .Crafting 1 iron sword
 image::gauge-crafting-iron-sword.svg[ ,340,154]
 
-The crafting recipe may be at most 10×10 in size. However, when it is larger than 3×3, ❷ no longer previews the pattern. Instead, hold ctrl while hovering to reveal a preview tooltip. Factory gauges that ignore NBT data may not be used as ingredients for crafting recipes larger than 3×3. If the ingredients of a large crafting recipe cannot be packed within 9 stacks, ❶ is not shown.
+The crafting recipe may be at most 10×10 in size. However, when it is larger than 3×3, ❷ no longer previews the pattern. Instead, hold kbd:[Ctrl] while hovering to reveal a preview tooltip. Factory gauges that ignore NBT data may not be used as ingredients for crafting recipes larger than 3×3. If the ingredients of a large crafting recipe cannot be packed within 9 stacks, ❶ is not shown.
 
 .Crafting crushing wheels
 image::gauge-crafting-crushing-wheels.png[ ,340,154]
 
-The mechanical crafters must be connected using a wrench and arranged in a square grid between 3×3 and 10×10 in size. Smaller recipes may be sent to larger mechanical crafter arrangements. Hold ctrl and scroll on the ingredients to adjust the crafting grid size to match the crafter arrangement they will be sent to.
+The mechanical crafters must be connected using a wrench and arranged in a square grid between 3×3 and 10×10 in size. Smaller recipes may be sent to larger mechanical crafter arrangements. Hold kbd:[Ctrl] and scroll on the ingredients to adjust the crafting grid size to match the crafter arrangement they will be sent to.
 
 It is recommended to use a repackager before unpacking onto mechanical crafters, see the in-game ponder on repackagers.
 
@@ -243,7 +243,7 @@ image:gauge-multiplier-limit-arrange-multiplied.png[,340,154]
 
 When the recipe is modified, the limit of the maximum request multiplier may decrease. The maximum request multiplier automatically adjusts in response.
 
-To exclude an ingredient from multiplication, hold ctrl and click on it.
+To exclude an ingredient from multiplication, hold kbd:[Ctrl] and click on it.
 
 [#request-interval]
 == Request Interval
@@ -333,7 +333,7 @@ When using mods that add fluid capability to regular factory gauges, they can th
 
 Fluids do not contain NBT data, therefore when monitoring a fluid, the option to ignore NBT data disappears.
 
-When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold shift while scrolling to adjust by 10 mB, or hold ctrl while scrolling to adjust by 1 mB. The output is limited to 64 B per batch.
+When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold kbd:[Shift] while scrolling to adjust by 10 mB, or hold kbd:[Ctrl] while scrolling to adjust by 1 mB. The output is limited to 64 B per batch.
 
 [#ignore-data]
 == Ignore Item NBT Data
