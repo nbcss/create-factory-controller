@@ -146,8 +146,7 @@ if (withFactoryLogistics && withDeployer)
 
 neoForge {
     // Specify the version of NeoForge to use.
-    // Run with -Pneo_run_version=... to override at runtime.
-    version = findProperty('neo_run_version') ?: findProperty('neo_version')
+    version = neo_version
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
@@ -170,6 +169,8 @@ neoForge {
             // empty — FL, Create and CFC all come from the classpath. Drop FL-compatible test mods into run-fl/mods.
             if (cleanRuntime) gameDirectory = project.file('run-clean')
             else if (withFactoryLogistics) gameDirectory = project.file('run-fl')
+
+
 
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
@@ -235,6 +236,9 @@ configurations {
 }
 
 dependencies {
+    // Run with a newer NeoForge to accommodate dependencies with higher requirements
+    localRuntime "net.neoforged:neoforge:${neo_run_version}"
+
     // Create mod (compile + dev runtime; Flywheel/Registrate/Ponder come in transitively)
     compileOnly "com.simibubi.create:create-1.21.1:${create_version}"
     localRuntime "com.simibubi.create:create-1.21.1:${create_version}"
