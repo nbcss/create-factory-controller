@@ -5,6 +5,7 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
+import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
@@ -150,8 +151,10 @@ public final class IngredientDemandResolver {
 
             for (Connection c : source.incomingConnections()) {
                 if (!(c instanceof LogisticsConnection conn)) continue;   // ingredient wires only
+                ItemStack ingredient = controller.components.get(c.from) instanceof LogisticsSource s
+                    ? s.logisticsItem() : ItemStack.EMPTY;
+                // Only a gauge source can itself be producible; any other source is a leaf.
                 VirtualGaugeBehaviour src = controller.components.get(c.from) instanceof VirtualGaugeBehaviour gg ? gg : null;
-                ItemStack ingredient = src == null ? ItemStack.EMPTY : src.filter;
                 if (ingredient.isEmpty()) continue;
                 int childId = intern(ingredient);
                 if (childId == id) continue;   // a self-loop (item requires itself) must not add a self-cycle

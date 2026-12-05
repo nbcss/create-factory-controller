@@ -26,6 +26,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Conn
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionKey;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionResolver;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
+import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ConnectionPathResolver;
 import io.github.nbcss.createfactorycontroller.content.helper.ControllerAccessor;
 import io.github.nbcss.createfactorycontroller.content.helper.ControllerDataFixer;
@@ -339,8 +340,8 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         List<ItemStack> ingredients = new ArrayList<>();
         for (Connection c : g.incomingConnections()) {
             if (!(c instanceof LogisticsConnection conn)) continue;
-            if (!(components.get(c.from) instanceof VirtualGaugeBehaviour source)) continue;
-            ItemStack item = source.filter;
+            if (!(components.get(c.from) instanceof LogisticsSource source)) continue;
+            ItemStack item = source.logisticsItem();
             if (item.isEmpty()) continue;
             int amount = conn.amount() * batch;
             boolean merged = false;

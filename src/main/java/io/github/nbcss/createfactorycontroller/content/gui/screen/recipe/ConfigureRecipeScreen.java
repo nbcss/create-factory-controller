@@ -27,6 +27,7 @@ import io.github.nbcss.createfactorycontroller.content.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.ThresholdUnit;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeSlot;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
+import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
@@ -645,7 +646,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     }
 
     ItemStack ingredientOf(VirtualComponentPosition pos) {
-        return menu.componentAt(pos) instanceof VirtualGaugeBehaviour g ? g.filter : ItemStack.EMPTY;
+        return menu.componentAt(pos) instanceof LogisticsSource s ? s.logisticsItem() : ItemStack.EMPTY;
     }
 
     /** What input connection {@code c}'s ingredient measures */
@@ -1124,7 +1125,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
      *  ingredient per request (see the server-side pinning). */
     boolean craftingUsesIgnoreData() {
         for (VirtualComponentPosition pos : inputConnections)
-            if (menu.componentAt(pos) instanceof VirtualGaugeBehaviour s && s.ignoreData) return true;
+            if (menu.componentAt(pos) instanceof LogisticsSource s && s.logisticsIgnoreData()) return true;
         return false;
     }
 
@@ -1134,9 +1135,9 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     boolean craftingCellIgnoresData(ItemStack cell) {
         if (cell.isEmpty()) return false;
         for (VirtualComponentPosition pos : inputConnections)
-            if (menu.componentAt(pos) instanceof VirtualGaugeBehaviour s
-                    && s.ignoreData && !s.filter.isEmpty()
-                    && ItemStack.isSameItemSameComponents(s.filter, cell))
+            if (menu.componentAt(pos) instanceof LogisticsSource s
+                    && s.logisticsIgnoreData() && !s.logisticsItem().isEmpty()
+                    && ItemStack.isSameItemSameComponents(s.logisticsItem(), cell))
                 return true;
         return false;
     }

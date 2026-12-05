@@ -36,6 +36,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Conn
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionKey;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionValue;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
+import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.component.connection.NumberConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.RedstoneConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ValidationResult;
@@ -68,7 +69,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
-public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements DisplayDataProvider {
+public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements DisplayDataProvider, LogisticsSource {
     public static final Type TYPE = new Type(){
 
         @Override
@@ -309,9 +310,10 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         return FRONT_TEXTURE;
     }
 
-    /** The filter of the gauge at {@code pos}, resolved side-agnostically (server: controller; client: menu), or empty. */
-    private ItemStack filterAt(VirtualComponentPosition pos) {
-        return siblingAt(pos) instanceof VirtualGaugeBehaviour g ? g.filter : ItemStack.EMPTY;
+    /** The ingredient supplied by the component at {@code pos}, resolved side-agnostically (server: controller;
+     *  client: menu), or empty. */
+    private ItemStack ingredientAt(VirtualComponentPosition pos) {
+        return siblingAt(pos) instanceof LogisticsSource s ? s.logisticsItem() : ItemStack.EMPTY;
     }
 
     public Component getFilterName() {
@@ -359,7 +361,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
             return ValidationResult.fail(() -> CreateLang.translate("factory_panel.no_item")
                     .style(ChatFormatting.RED).component());
         int used = mode == GaugeWorkMode.CUSTOM
-            ? occupiedRecipeSlots() : usedInputSlots(incomingConnections(), this::filterAt);
+            ? occupiedRecipeSlots() : usedInputSlots(incomingConnections(), this::ingredientAt);
         if (LogisticsConnection.TYPE.equals(type) && used >= MAX_INGREDIENTS)
             return ValidationResult.fail(() -> CreateLang.translate("factory_panel.cannot_add_more_inputs")
                     .style(ChatFormatting.RED).component());
@@ -405,7 +407,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         int used = 0;
         for (Connection c : incomingConnections()) {
             if (!(c instanceof LogisticsConnection lc)) continue;
-            ItemStack src = filterAt(c.from);
+            ItemStack src = ingredientAt(c.from);
             if (ResourceType.isBulk(src)) { used += 1; continue; }   // a fluid/gas ingredient is one slot
             int amount = Math.max(1, proposedAmounts.getOrDefault(c.from, lc.amount()));
             int ss = src.isEmpty() ? 1 : Math.max(1, src.getMaxStackSize());
@@ -435,7 +437,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
             int empty = -1;
             for (int i = 0; i < recipeSlots.size(); i++) if (recipeSlots.get(i).isEmpty()) { empty = i; break; }
             if (empty < 0) break;   // grid full — validateAsSink prevents this for new wires
-            ItemStack ingredient = filterAt(src);
+            ItemStack ingredient = ingredientAt(src);
             int cap = ingredient.isEmpty() ? 64 : ResourceType.of(ingredient).ingredientCap(ingredient);
             recipeSlots.set(empty, new RecipeSlot(src, Math.clamp(lc.amount(), 1, cap)));
         }
@@ -452,6 +454,10 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     public UUID networkId() {
         return networkId;
     }
+
+    @Override public ItemStack logisticsItem() { return filter; }
+    @Override public UUID logisticsNetwork() { return networkId; }
+    @Override public boolean logisticsIgnoreData() { return ignoreData; }
 
     /** Re-keys CUSTOM recipe sources so their slot assignment survives relocation. */
     @Override
@@ -948,49 +954,49 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
                         addDemand(demandByNetwork, e.getKey(), b.stack, b.count, ordered.excluded());
                 }
         } else if (crafting) {
-            Map<VirtualGaugeBehaviour, List<BigItemStack>> variantPools = new HashMap<>();
-            Map<VirtualGaugeBehaviour, ItemStack> pinned = craftDimension > 3
+            Map<LogisticsSource, List<BigItemStack>> variantPools = new HashMap<>();
+            Map<LogisticsSource, ItemStack> pinned = craftDimension > 3
                 ? pinCraftingVariants(variantPools, batch) : null;
             if (craftDimension > 3 && pinned == null) { setConnectionsSuccess(false); return; }
             for (ItemStack cell : activeCraftingArrangement) {
                 if (cell.isEmpty()) { craftPattern.add(ItemStack.EMPTY); continue; }
-                VirtualGaugeBehaviour source = findIngredientSource(cell);
-                if (source != null && source.ignoreData) {
+                LogisticsSource source = findIngredientSource(cell);
+                if (source != null && source.logisticsIgnoreData()) {
                     ItemStack chosen = pinned != null ? pinned.get(source)
-                        : takeVariant(variantPools.computeIfAbsent(source, this::variantPool), batch);
+                        : takeVariant(variantPools.computeIfAbsent(source, VirtualGaugeBehaviour::variantPool), batch);
                     if (chosen == null || chosen.isEmpty()) { setConnectionsSuccess(false); return; }  // no single variant has enough
                     craftPattern.add(chosen.copyWithCount(1));
-                    addDemand(demandByNetwork, source.networkId, chosen, batch, false);
+                    addDemand(demandByNetwork, source.logisticsNetwork(), chosen, batch, false);
                 } else {
                     craftPattern.add(cell.copyWithCount(1));
-                    if (source != null) addDemand(demandByNetwork, source.networkId, cell, batch, false);
+                    if (source != null) addDemand(demandByNetwork, source.logisticsNetwork(), cell, batch, false);
                 }
             }
         } else {
             for (Connection c : incomingConnections()) {
-                if (!(controller.components.get(c.from) instanceof VirtualGaugeBehaviour source)) continue;
+                if (!(controller.components.get(c.from) instanceof LogisticsSource source)) continue;
                 if (!(c instanceof LogisticsConnection conn)) continue;
-                ItemStack ingredient = source.filter;
+                ItemStack ingredient = source.logisticsItem();
                 if (ingredient.isEmpty()) continue;
                 int needed = conn.amount();
                 // An ignore-data ingredient may be served by any variant of its item type: resolve the demand
                 // into the concrete in-stock variants (Create's request/extraction matches exact components), so
                 // the recipe consumes whatever is actually on the network.
-                if (source.ignoreData) {
-                    InventorySummary summary = LogisticsManager.getSummaryOfNetwork(source.networkId, true);
+                if (source.logisticsIgnoreData()) {
+                    InventorySummary summary = LogisticsManager.getSummaryOfNetwork(source.logisticsNetwork(), true);
                     List<BigItemStack> variants = summary.getItemMap().get(ingredient.getItem());
                     int remaining = needed;
                     if (variants != null) for (BigItemStack v : variants) {
                         if (remaining <= 0) break;
                         int take = Math.min(remaining, v.count);
                         if (take <= 0) continue;
-                        addDemand(demandByNetwork, source.networkId, v.stack, take,
+                        addDemand(demandByNetwork, source.logisticsNetwork(), v.stack, take,
                             conn.excludeFromRequestMultiplier);
                         remaining -= take;
                     }
                     if (remaining > 0) { setConnectionsSuccess(false); return; }
                 } else {
-                    addDemand(demandByNetwork, source.networkId, ingredient, needed,
+                    addDemand(demandByNetwork, source.logisticsNetwork(), ingredient, needed,
                         conn.excludeFromRequestMultiplier);
                 }
             }
@@ -1194,12 +1200,12 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         if (mode == GaugeWorkMode.CUSTOM) {
             for (RecipeSlot rs : recipeSlots) {
                 if (rs.isEmpty()) continue;
-                VirtualGaugeBehaviour src = sourceGauge(rs);
-                if (src == null || src.filter.isEmpty()) continue;
-                ResourceType type = ResourceType.of(src.filter);
+                LogisticsSource src = slotSource(rs);
+                if (src == null || src.logisticsItem().isEmpty()) continue;
+                ResourceType type = ResourceType.of(src.logisticsItem());
                 LogisticsConnection connection = (LogisticsConnection) incomingConnection(rs.source(), LogisticsConnection.TYPE);
                 assert connection != null;
-                slots.add(new ScaleSlot(Math.max(1, rs.count()), type.ingredientCap(src.filter), type.isBulk(),
+                slots.add(new ScaleSlot(Math.max(1, rs.count()), type.ingredientCap(src.logisticsItem()), type.isBulk(),
                     connection.excludeFromRequestMultiplier));
             }
             return customMultiplierCap(slots, output, outputCap, 64);
@@ -1209,10 +1215,10 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         if (controller != null)
             for (Connection c : incomingConnections()) {
                 if (!(c instanceof LogisticsConnection lc)) continue;
-                if (!(controller.components.get(c.from) instanceof VirtualGaugeBehaviour src) || src.filter.isEmpty())
+                if (!(controller.components.get(c.from) instanceof LogisticsSource src) || src.logisticsItem().isEmpty())
                     continue;
-                ResourceType kind = ResourceType.of(src.filter);
-                slots.add(new ScaleSlot(Math.max(1, lc.amount()), kind.ingredientCap(src.filter), kind.isBulk(),
+                ResourceType kind = ResourceType.of(src.logisticsItem());
+                slots.add(new ScaleSlot(Math.max(1, lc.amount()), kind.ingredientCap(src.logisticsItem()), kind.isBulk(),
                     lc.excludeFromRequestMultiplier));
             }
         return regularMultiplierCap(slots, output, outputCap, 64);
@@ -1228,20 +1234,20 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         return clampMultiplierToStructure(maxRequestMultiplier);
     }
 
-    /** The wired-in source gauge whose filter matches a crafting pattern cell (exact components), or null. */
-    private VirtualGaugeBehaviour findIngredientSource(ItemStack cell) {
+    /** The wired-in ingredient source whose item matches a crafting pattern cell (exact components), or null. */
+    private LogisticsSource findIngredientSource(ItemStack cell) {
         for (Connection c : incomingConnections())
             if (c instanceof LogisticsConnection
-                    && controller.components.get(c.from) instanceof VirtualGaugeBehaviour s
-                    && !s.filter.isEmpty() && ItemStack.isSameItemSameComponents(s.filter, cell))
+                    && controller.components.get(c.from) instanceof LogisticsSource s
+                    && !s.logisticsItem().isEmpty() && ItemStack.isSameItemSameComponents(s.logisticsItem(), cell))
                 return s;
         return null;
     }
 
     /** A mutable snapshot of {@code source}'s in-stock variants of its item type (count-1 stack templates). */
-    private List<BigItemStack> variantPool(VirtualGaugeBehaviour source) {
-        InventorySummary summary = LogisticsManager.getSummaryOfNetwork(source.networkId, true);
-        List<BigItemStack> variants = summary.getItemMap().get(source.filter.getItem());
+    private static List<BigItemStack> variantPool(LogisticsSource source) {
+        InventorySummary summary = LogisticsManager.getSummaryOfNetwork(source.logisticsNetwork(), true);
+        List<BigItemStack> variants = summary.getItemMap().get(source.logisticsItem().getItem());
         List<BigItemStack> pool = new ArrayList<>();
         if (variants != null) for (BigItemStack b : variants)
             pool.add(new BigItemStack(b.stack.copyWithCount(1), b.count));
@@ -1261,18 +1267,18 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
      *  stack per ingredient instead of one per spilled variant. Returns {@code null} when some source has no
      *  single variant with enough stock. */
     @Nullable
-    private Map<VirtualGaugeBehaviour, ItemStack> pinCraftingVariants(
-            Map<VirtualGaugeBehaviour, List<BigItemStack>> variantPools, int batch) {
-        Map<VirtualGaugeBehaviour, Integer> cellsPerSource = new LinkedHashMap<>();
+    private Map<LogisticsSource, ItemStack> pinCraftingVariants(
+            Map<LogisticsSource, List<BigItemStack>> variantPools, int batch) {
+        Map<LogisticsSource, Integer> cellsPerSource = new LinkedHashMap<>();
         for (ItemStack cell : activeCraftingArrangement) {
             if (cell.isEmpty()) continue;
-            VirtualGaugeBehaviour source = findIngredientSource(cell);
-            if (source != null && source.ignoreData)
+            LogisticsSource source = findIngredientSource(cell);
+            if (source != null && source.logisticsIgnoreData())
                 cellsPerSource.merge(source, 1, Integer::sum);
         }
-        Map<VirtualGaugeBehaviour, ItemStack> pinned = new HashMap<>();
-        for (Map.Entry<VirtualGaugeBehaviour, Integer> e : cellsPerSource.entrySet()) {
-            List<BigItemStack> pool = variantPools.computeIfAbsent(e.getKey(), this::variantPool);
+        Map<LogisticsSource, ItemStack> pinned = new HashMap<>();
+        for (Map.Entry<LogisticsSource, Integer> e : cellsPerSource.entrySet()) {
+            List<BigItemStack> pool = variantPools.computeIfAbsent(e.getKey(), VirtualGaugeBehaviour::variantPool);
             ItemStack chosen = takeVariant(pool, e.getValue() * batch);
             if (chosen.isEmpty()) return null;
             pinned.put(e.getKey(), chosen);
@@ -1291,23 +1297,25 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     @Nullable
     private Map<UUID, List<OrderedDemand>> buildOrderedSlots() {
         Map<UUID, List<OrderedDemand>> byNet = new LinkedHashMap<>();
-        Map<VirtualGaugeBehaviour, List<BigItemStack>> variantPools = new HashMap<>();
+        Map<LogisticsSource, List<BigItemStack>> variantPools = new HashMap<>();
         for (RecipeSlot slot : recipeSlots) {
-            VirtualGaugeBehaviour src = sourceGauge(slot);
-            if (src != null && !src.filter.isEmpty()) byNet.computeIfAbsent(src.networkId, k -> new ArrayList<>());
+            LogisticsSource src = slotSource(slot);
+            if (src != null && !src.logisticsItem().isEmpty())
+                byNet.computeIfAbsent(src.logisticsNetwork(), k -> new ArrayList<>());
         }
         for (UUID net : byNet.keySet()) {
             List<OrderedDemand> ordered = new ArrayList<>();
             int lastFilled = 0;
             for (RecipeSlot slot : recipeSlots) {
-                VirtualGaugeBehaviour src = sourceGauge(slot);
-                if (src != null && net.equals(src.networkId) && !src.filter.isEmpty()) {
+                LogisticsSource src = slotSource(slot);
+                if (src != null && net.equals(src.logisticsNetwork()) && !src.logisticsItem().isEmpty()) {
                     // 1 grid cell ↔ 1 package slot: item counts stay within one stack (fluid/gas amounts are free).
-                    boolean bulk = ResourceType.isBulk(src.filter);
-                    int cnt = Math.clamp(slot.count(), 1, bulk ? Integer.MAX_VALUE : Math.max(1, src.filter.getMaxStackSize()));
-                    ItemStack shipped = src.filter;
-                    if (src.ignoreData) {
-                        shipped = takeVariant(variantPools.computeIfAbsent(src, this::variantPool), cnt);
+                    ItemStack item = src.logisticsItem();
+                    boolean bulk = ResourceType.isBulk(item);
+                    int cnt = Math.clamp(slot.count(), 1, bulk ? Integer.MAX_VALUE : Math.max(1, item.getMaxStackSize()));
+                    ItemStack shipped = item;
+                    if (src.logisticsIgnoreData()) {
+                        shipped = takeVariant(variantPools.computeIfAbsent(src, VirtualGaugeBehaviour::variantPool), cnt);
                         if (shipped.isEmpty()) return null;   // no single variant has enough for this cell
                     }
                     LogisticsConnection connection = (LogisticsConnection) incomingConnection(slot.source(), LogisticsConnection.TYPE);
@@ -1325,13 +1333,13 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         return byNet;
     }
 
-    /** The source gauge a {@link RecipeSlot} draws from, or {@code null} when the slot is empty or its wire no
+    /** The ingredient source a {@link RecipeSlot} draws from, or {@code null} when the slot is empty or its wire no
      *  longer exists — a stale slot (wire removed since the layout was saved) must not ship, or the order would
      *  carry items the merged availability check never covered. */
-    private VirtualGaugeBehaviour sourceGauge(RecipeSlot slot) {
+    private LogisticsSource slotSource(RecipeSlot slot) {
         if (slot.isEmpty() || controller == null) return null;
         if (!(incomingConnection(slot.source(), LogisticsConnection.TYPE) instanceof LogisticsConnection)) return null;
-        return controller.components.get(slot.source()) instanceof VirtualGaugeBehaviour g ? g : null;
+        return controller.components.get(slot.source()) instanceof LogisticsSource s ? s : null;
     }
 
     /** One concrete resource's base demand, split so excluded and scalable contributions can safely merge. */

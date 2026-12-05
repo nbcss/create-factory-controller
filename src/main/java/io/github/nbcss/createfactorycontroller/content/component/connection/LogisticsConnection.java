@@ -5,6 +5,7 @@ import io.github.nbcss.createfactorycontroller.content.block.ComponentHolder;
 import io.github.nbcss.createfactorycontroller.content.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
+import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * A gauge ingredient connection (gauge ← source gauge). Carries the single required input {@link #amount} and the
+ * A gauge ingredient connection (gauge ← {@link LogisticsSource}). Carries the single required input {@link #amount} and the
  * last-request {@link #success} flag (drives the connection-line flash). The UI splits the amount across grid slots
  * on demand, so a single total is all the model needs.
  */
@@ -21,7 +22,7 @@ public class LogisticsConnection extends Connection {
     public static final Type TYPE = new Connection.Type("LOGISTICS", 0x409DF7) {
         @Override
         public Connection create(VirtualComponentBehaviour source, VirtualComponentBehaviour sink) {
-            int amount = source instanceof VirtualGaugeBehaviour g ? ResourceType.of(g.filter).baseAmount : 1;
+            int amount = source instanceof LogisticsSource s ? ResourceType.of(s.logisticsItem()).baseAmount : 1;
             return new LogisticsConnection(source.position(), sink.position(), amount);
         }
 
@@ -45,14 +46,15 @@ public class LogisticsConnection extends Connection {
         @Override
         public boolean reversible() { return false; }
 
-        /** Ingredient flow: names the two gauges' filters (Create's own "panels connected" prompt). */
+        /** Ingredient flow: names the ingredient and the consumer's filter (Create's own "panels connected" prompt). */
         @Override
         public Component successMessage(VirtualComponentBehaviour source, VirtualComponentBehaviour sink) {
-            if (!(source instanceof VirtualGaugeBehaviour sourceBehaviour))
+            if (!(source instanceof LogisticsSource sourceBehaviour))
                 return super.successMessage(source, sink);
             if (!(sink instanceof VirtualGaugeBehaviour sinkBehaviour))
                 return super.successMessage(source, sink);
-            return CreateLang.translate("factory_panel.panels_connected", sourceBehaviour.getFilterName(),
+            return CreateLang.translate("factory_panel.panels_connected",
+                    FluidCompat.filterName(sourceBehaviour.logisticsItem()),
                     sinkBehaviour.getFilterName()).style(ChatFormatting.GREEN).component();
         }
     };
@@ -108,9 +110,9 @@ public class LogisticsConnection extends Connection {
 
     @Override
     public List<Component> getInfoTooltip(ComponentHolder holder) {
-        if (!(holder.componentAt(from) instanceof VirtualGaugeBehaviour source))
+        if (!(holder.componentAt(from) instanceof LogisticsSource source))
             return List.of();
-        Component itemName = source.getFilterName().copy().withStyle(ChatFormatting.WHITE);
+        Component itemName = FluidCompat.filterName(source.logisticsItem()).copy().withStyle(ChatFormatting.WHITE);
         return List.of(
                 Component.translatable("createfactorycontroller.connection.info.item", itemName)
                         .withStyle(ChatFormatting.GRAY));
