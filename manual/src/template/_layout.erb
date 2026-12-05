@@ -6,14 +6,14 @@
     <title>
       <%= h title %> | <%= h t 'site-name' %>
       <% if display_branch and display_branch != 'main' %>
-      · <%= display_branch.sub(/^(?=\d)/, 'v') %>
+        · <%= display_branch.sub(/^(?=\d)/, 'v') %>
       <% end %>
     </title>
     <% if noindex or not document %>
-    <meta name="robots" content="noindex, nofollow">
+      <meta name="robots" content="noindex, nofollow">
     <% end %>
     <% if canonical_url_base %>
-    <link rel="canonical" href="<%= h File.join(canonical_url_base, url_path) %>">
+      <link rel="canonical" href="<%= h File.join(canonical_url_base, url_path) %>">
     <% end %>
     <link rel="stylesheet" href="<%= h attach_cache_id '../style.css' %>">
   </head>
@@ -25,106 +25,106 @@
         <nav>
           <ol>
             <% if display_branch %>
-            <li class="nav-item nav-version nav-version-fallback">
-              <a title="<%= h t 'site-nav-change-version' %>" href="../../#manual">
-                <% if display_branch == 'main' %>
-                <%= h t 'site-nav-version-latest' %> · v<%= h mod_version %>
-                <% elsif display_branch =~ /^\d/ %>
-                v<%= h mod_version %>
-                <% else %>
-                <%= display_branch %>
-                <% end %>
-              </a>
-              <div class="nav-menu-container">
-                <ul class="nav-menu"></ul>
-              </div>
-              <script>
-              document.addEventListener('DOMContentLoaded', () => {
-                fetch('../../', { mode: 'same-origin', headers: { "Cache-Control": "max-age=300" } })
-                .then((res) => res.ok ? res.text() : Promise.reject())
-                .then((resText) => {
-                  // Parse site index for other manual versions.
-                  let resDoc = new DOMParser().parseFromString(resText, 'text/html');
-                  let base = resDoc.createElement('base');
-                  base.href = '../../';
-                  resDoc.head.appendChild(base);
-                  let versUrls = Array.from(resDoc.querySelectorAll('#manual ~ ul:first-of-type > li > a, #manual ~ ol:first-of-type > li > a'))
-                  .map(a => a.href);
-                  if (versUrls.length == 0) return;
+              <li class="nav-item nav-version nav-version-fallback">
+                <a title="<%= h t 'site-nav-change-version' %>" href="../../#manual">
+                  <% if display_branch == 'main' %>
+                    <%= h t 'site-nav-version-latest' %> · v<%= h mod_version %>
+                  <% elsif display_branch =~ /^\d/ %>
+                    v<%= h mod_version %>
+                  <% else %>
+                    <%= display_branch %>
+                  <% end %>
+                </a>
+                <div class="nav-menu-container">
+                  <ul class="nav-menu"></ul>
+                </div>
+                <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                  fetch('../../', { mode: 'same-origin', headers: { "Cache-Control": "max-age=300" } })
+                  .then((res) => res.ok ? res.text() : Promise.reject())
+                  .then((resText) => {
+                    // Parse site index for other manual versions.
+                    let resDoc = new DOMParser().parseFromString(resText, 'text/html');
+                    let base = resDoc.createElement('base');
+                    base.href = '../../';
+                    resDoc.head.appendChild(base);
+                    let versUrls = Array.from(resDoc.querySelectorAll('#manual ~ ul:first-of-type > li > a, #manual ~ ol:first-of-type > li > a'))
+                    .map(a => a.href);
+                    if (versUrls.length == 0) return;
 
-                  // Populate a nav menu with other manual versions.
-                  // Each link falls back to the version's index, then progressively enhanced with the same page in that version, if it is probed to exist. Probe happens when the nav menu is focused/hovered.
-                  const nv = document.querySelector('.nav-version');
-                  nv.classList.remove('nav-version-fallback');
-                  const navBtn = document.querySelector('.nav-version > a');
-                  navBtn.href = "";
-                  navBtn.addEventListener('click', (e) => e.preventDefault());
-                  const navMenu = document.querySelector('.nav-version .nav-menu');
-                  let links = versUrls.map((url) => {
-                    let branch = url.replace(/\/$/, '').match(/[^\/]*$/)[0].match(/(?:\:.+)?$/)[0].substr(1);
-                    let li = document.createElement('li');
-                    let a = document.createElement('a');
-                    if (branch === "") {
-                      a.innerText = <%= JSON.dump t 'site-nav-version-latest' %>;
-                    } else {
-                      a.innerText = branch.replace(/^(?=\d)/, 'v');
-                    }
-                    a.href = url;
-                    li.appendChild(a);
-                    navMenu.appendChild(li);
-                    return [a, url.replace(/\/$/, '') + <%= JSON.dump url_path %>];
-                  });
-                  function checkLinks() {
-                    ['focusin', 'mouseenter'].forEach(e => nv.removeEventListener(e, checkLinks));
-                    links.forEach(([a, pageUrlInVer]) => {
-                      fetch(pageUrlInVer, { method: 'HEAD' })
-                      .then((res) => { if (res.ok) a.href = pageUrlInVer; });
+                    // Populate a nav menu with other manual versions.
+                    // Each link falls back to the version's index, then progressively enhanced with the same page in that version, if it is probed to exist. Probe happens when the nav menu is focused/hovered.
+                    const nv = document.querySelector('.nav-version');
+                    nv.classList.remove('nav-version-fallback');
+                    const navBtn = document.querySelector('.nav-version > a');
+                    navBtn.href = "";
+                    navBtn.addEventListener('click', (e) => e.preventDefault());
+                    const navMenu = document.querySelector('.nav-version .nav-menu');
+                    let links = versUrls.map((url) => {
+                      let branch = url.replace(/\/$/, '').match(/[^\/]*$/)[0].match(/(?:\:.+)?$/)[0].substr(1);
+                      let li = document.createElement('li');
+                      let a = document.createElement('a');
+                      if (branch === "") {
+                        a.innerText = <%= JSON.dump t 'site-nav-version-latest' %>;
+                      } else {
+                        a.innerText = branch.replace(/^(?=\d)/, 'v');
+                      }
+                      a.href = url;
+                      li.appendChild(a);
+                      navMenu.appendChild(li);
+                      return [a, url.replace(/\/$/, '') + <%= JSON.dump url_path %>];
                     });
-                  }
-                  ['focusin', 'mouseenter'].forEach(e => nv.addEventListener(e, checkLinks));
-                })
-              });
-              </script>
-            </li>
+                    function checkLinks() {
+                      ['focusin', 'mouseenter'].forEach(e => nv.removeEventListener(e, checkLinks));
+                      links.forEach(([a, pageUrlInVer]) => {
+                        fetch(pageUrlInVer, { method: 'HEAD' })
+                        .then((res) => { if (res.ok) a.href = pageUrlInVer; });
+                      });
+                    }
+                    ['focusin', 'mouseenter'].forEach(e => nv.addEventListener(e, checkLinks));
+                  })
+                });
+                </script>
+              </li>
             <% end %>
             <% if manual_toc %>
-            <li class="nav-item nav-project-toc">
-              <button><%= h t 'site-nav-manual' %></button>
-              <div class="nav-menu-container">
-                <ol class="nav-menu">
-                  <li><a href=".">
-                    <span class="toc-menu-title"><%= h t 'site-nav-manual' %></span>
-                    <span class="toc-menu-home"><%= h t 'site-nav-manual-home' %></span>
-                  </a></li>
-                  <% if pagefind %>
-                  <li class="toc-menu-search" style="display: none"><a role="button" href=""></a></li>
-                  <% end %>
-                  <%= manual_toc %>
-                </ol>
-              </div>
-            </li>
+              <li class="nav-item nav-project-toc">
+                <button><%= h t 'site-nav-manual' %></button>
+                <div class="nav-menu-container">
+                  <ol class="nav-menu">
+                    <li><a href=".">
+                      <span class="toc-menu-title"><%= h t 'site-nav-manual' %></span>
+                      <span class="toc-menu-home"><%= h t 'site-nav-manual-home' %></span>
+                    </a></li>
+                    <% if pagefind %>
+                      <li class="toc-menu-search" style="display: none"><a role="button" href=""></a></li>
+                    <% end %>
+                    <%= manual_toc %>
+                  </ol>
+                </div>
+              </li>
             <% end %>
             <% if page_toc %>
-            <li class="nav-item nav-page-toc">
-              <button title="<%= h t 'toc-title' %>"><i class="fa-solid">&#xf03a;</i></button>
-              <div class="nav-menu-container">
-                <ol class="nav-menu">
-                  <li><a href="#top">
-                    <span class="toc-menu-title"><%= h title %></span>
-                  </a></li>
-                  <%= page_toc %>
-                </ol>
-              </div>
-            </li>
+              <li class="nav-item nav-page-toc">
+                <button title="<%= h t 'toc-title' %>"><i class="fa-solid">&#xf03a;</i></button>
+                <div class="nav-menu-container">
+                  <ol class="nav-menu">
+                    <li><a href="#top">
+                      <span class="toc-menu-title"><%= h title %></span>
+                    </a></li>
+                    <%= page_toc %>
+                  </ol>
+                </div>
+              </li>
             <% end %>
             <li class="nav-item nav-lang-select">
               <button title="<%= h t 'site-nav-langs' %>"><i class="fa-solid">&#xf1ab;</i>&ensp;<%= lang_name language %></button>
               <div class="nav-menu-container">
                 <ul class="nav-menu">
                   <% languages.each do |lang| %>
-                  <li><a rel="alternate" hreflang="<%= lang %>" href="../<%= lang %>/<%= h url_path.split('/', -1).last %>" lang="<%= lang %>">
-                    <%= lang_name lang %>
-                  </a></li>
+                    <li><a rel="alternate" hreflang="<%= lang %>" href="../<%= lang %>/<%= h url_path.split('/', -1).last %>" lang="<%= lang %>">
+                      <%= lang_name lang %>
+                    </a></li>
                   <% end %>
                 </ul>
               </div>
@@ -136,44 +136,44 @@
 
     <main>
       <% if document %>
-      <article data-pagefind-body>
-        <h1><%= h title %></h1>
-        <%= content %>
-      </article>
+        <article data-pagefind-body>
+          <h1><%= h title %></h1>
+          <%= content %>
+        </article>
       <% elsif content %>
-      <%= content %>
+        <%= content %>
       <% end %>
     </main>
 
     <footer>
       <div class="footer-inner">
         <% if authors && authors.any? %>
-        <div><%= h t 'site-credit-authors-leadin' %> <%= h authors.join(', ') %></div>
+          <div><%= h t 'site-credit-authors-leadin' %> <%= h authors.join(', ') %></div>
         <% end %>
         <% if translators && translators.any? %>
-        <div><%= h t 'site-credit-translators-leadin' %> <%= h translators.join(', ') %></div>
+          <div><%= h t 'site-credit-translators-leadin' %> <%= h translators.join(', ') %></div>
         <% end %>
         <div><a href="https://weblate.fiveyellowmice.com/engage/create-factory-controller/"><%= h t 'site-nav-help-translate' %></a></div>
       </div>
     </footer>
 
     <% if pagefind %>
-    <pagefind-modal></pagefind-modal>
-    <link href="../pagefind/pagefind-component-ui.css" rel="stylesheet">
-    <script src="../pagefind/pagefind-component-ui.js" type="module"></script>
-    <script type="module">
-    PagefindComponents.configureInstance('default', {
-        baseUrl: new URL("../", location).toString(),
-        bundlePath: "../pagefind/",
-    });
-    const searchButton = document.querySelector('.toc-menu-search');
-    searchButton.querySelector('a').innerText = PagefindComponents.getInstanceManager().getInstance('default').translate('placeholder');
-    searchButton.style.display = null;
-    searchButton.querySelector('a').addEventListener('click', (event) => {
-      event.preventDefault();
-      document.querySelector('pagefind-modal').open();
-    });
-    </script>
+      <pagefind-modal></pagefind-modal>
+      <link href="../pagefind/pagefind-component-ui.css" rel="stylesheet">
+      <script src="../pagefind/pagefind-component-ui.js" type="module"></script>
+      <script type="module">
+      PagefindComponents.configureInstance('default', {
+          baseUrl: new URL("../", location).toString(),
+          bundlePath: "../pagefind/",
+      });
+      const searchButton = document.querySelector('.toc-menu-search');
+      searchButton.querySelector('a').innerText = PagefindComponents.getInstanceManager().getInstance('default').translate('placeholder');
+      searchButton.style.display = null;
+      searchButton.querySelector('a').addEventListener('click', (event) => {
+        event.preventDefault();
+        document.querySelector('pagefind-modal').open();
+      });
+      </script>
     <% end %>
   </body>
 </html>
