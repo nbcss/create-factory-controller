@@ -107,7 +107,7 @@ header, footer {
   flex-wrap: wrap;
   max-width: $content-width;
   margin: 0 auto;
-  padding: 0.5rem 1.5rem;
+  padding: 0.5rem 1rem;
 
   @media (max-width: $mobile-breakpoint) {
     padding: 0.5rem 1rem;
@@ -132,6 +132,8 @@ header {
 }
 
 header nav {
+  display: contents;
+
   ol, ul {
     list-style: none;
     margin: 0;
@@ -145,6 +147,7 @@ header nav {
 
   > ol {
     display: flex;
+    display: contents;
     gap: 0.5rem 1rem;
     flex-wrap: wrap;
   }
@@ -157,7 +160,7 @@ header nav {
     display: block;
     appearance: none;
     background: transparent;
-    height: 100%;
+    line-height: normal;
     border: 1px solid color.change(map.get($colors, header-text), $alpha: 0.4);
     border-color: rgb(from var(--color-header-text) r g b / 0.4);
     border-radius: 4px;
