@@ -1,0 +1,67 @@
+import org.asciidoctor.gradle.model5.jvm.formatters.AsciidoctorjGenericOutputFormatter
+import org.asciidoctor.gradle.model5.core.tasks.AsciidoctorTask
+import org.asciidoctor.gradle.model5.jvm.extensions.AsciidoctorjGroovyDslExtension
+
+// Generate readme texts suitable for publishing platforms from README.adoc.
+// Run with Gradle task :readme:asciidoctorAll.
+
+plugins {
+    id 'org.asciidoctor.jvm' version '5.2.0'
+    id 'org.asciidoctor.jvm.gems' version '5.2.0'
+}
+
+repositories {
+    mavenCentral()
+    ruby.gems()
+}
+
+asciidoc {
+    toolchains {
+        asciidoctorj {
+            registeredOutputFormatters {
+                html5sEmbed(AsciidoctorjGenericOutputFormatter) {
+                    backend = 'html5s'
+                    copyResources = false
+                    attributes showtitle: ''
+                    requires 'asciidoctor-html5s'
+                    useGem 'asciidoctor-html5s', '0.5.1'
+                }
+            }
+            asciidocExtensions {
+                commonPostprocessor(AsciidoctorjGroovyDslExtension) {
+                    fromFile('common-postprocessor.groovy')
+                }
+                curseforgeSpoiler(AsciidoctorjGroovyDslExtension) {
+                    fromFile('curseforge-spoiler-postprocessor.groovy')
+                }
+            }
+        }
+    }
+
+    ['modrinth', 'curseforge'].forEach { publicationName ->
+        publications.create(publicationName) {
+            sourceSet {
+                externalSource {
+                    from rootProject.files('README.adoc')
+                }
+                attributes {
+                    add "env-${publicationName}", true
+                }
+            }
+            output 'asciidoctorj', 'html5sEmbed'
+        }
+    }
+}
+
+// The generic html5s formatter does not expose an embedded option, so set it on its conversion tasks.
+tasks.withType(AsciidoctorTask).named({ name -> name.endsWith('Html5sEmbed') }).configureEach { task ->
+    task.getBaseConversionSettings().embedded.set(true)
+}
+
+tasks.withType(AsciidoctorTask).configureEach { task ->
+    task.doLast {
+        task.outputs.files.files.sort().each { output ->
+            task.logger.lifecycle("Output: ${output.absolutePath}")
+        }
+    }
+}

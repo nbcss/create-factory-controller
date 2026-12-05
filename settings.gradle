@@ -11,3 +11,5 @@ plugins {
 }
 
 rootProject.name = mod_id
+
+include 'readme'
