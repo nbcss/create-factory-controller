@@ -9,7 +9,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -76,7 +79,9 @@ final class SearchSuggestions {
             offer(sign + SearchQuery.ADDRESS, addresses(), term.substring(SearchQuery.ADDRESS.length()), current);
         else if (term.startsWith(SearchQuery.COMPONENT))
             offer(sign + SearchQuery.COMPONENT, ComponentRegistry.types().stream()
-                            .map(type -> type.id().toLowerCase(Locale.ROOT)).toList(),
+                            .flatMap(type -> type.items().stream())
+                            .map(BuiltInRegistries.ITEM::get).filter(item -> item != Items.AIR)
+                            .map(item -> new ItemStack(item).getHoverName().getString()).distinct().toList(),
                     term.substring(SearchQuery.COMPONENT.length()), current);
         else
             for (String special : SearchQuery.SPECIALS) {

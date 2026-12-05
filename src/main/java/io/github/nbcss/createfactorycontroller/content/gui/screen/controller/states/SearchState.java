@@ -12,7 +12,6 @@ import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerScre
 import io.github.nbcss.createfactorycontroller.content.gui.widget.VirtualComponentWidget;
 import io.github.nbcss.createfactorycontroller.content.helper.Rect2i;
 import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
-import net.createmod.catnip.animation.AnimationTickHolder;
 import net.minecraft.Util;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -58,8 +57,9 @@ public final class SearchState implements ControllerScreenElement {
     private static final int BUTTON_W = 16, BUTTON_H = 15, BUTTON_GAP = 0, COUNTER_GAP = 1;
     private static final float EXPAND_MS = 120f;
     private static final int COUNTER_COLOR = 0xFF4C3E30;
-    private static final int OUTLINE_COLOR_A = 0xFF708DAD;
-    private static final int OUTLINE_COLOR_B = 0xFF90ADCD;
+    private static final int OUTLINE_COLOR = 0xFF90ADCD;
+    /** Tooltip key suffixes, indexed like {@link #GLYPHS}. */
+    private static final String[] BUTTON_TOOLTIPS = {"clear", "next", "previous"};
     /** Syntax help rows: the literal syntax, then its description key's suffix. */
     private static final String[][] HELP = {
             {"text", "plain"},
@@ -199,6 +199,9 @@ public final class SearchState implements ControllerScreenElement {
 
     @Override
     public List<FormattedCharSequence> tooltipAt(double x, double y) {
+        int button = buttonAt(x, y);
+        if (button >= 0) return List.of(Component.translatable("createfactorycontroller.gui.search."
+                + BUTTON_TOOLTIPS[button]).getVisualOrderText());
         if (!isOverHelpIcon(x, y)) return List.of();
         List<FormattedCharSequence> lines = new ArrayList<>();
         lines.add(Component.translatable("createfactorycontroller.gui.search.help").getVisualOrderText());
@@ -226,6 +229,7 @@ public final class SearchState implements ControllerScreenElement {
     /** The button under the cursor, or -1; the buttons only exist while a term is entered. */
     private int buttonAt(double x, double y) {
         if (y < buttonY() || y >= buttonY() + BUTTON_H || matches() == null) return -1;
+        if (isFocused() && suggestions.isMouseOver(x, y)) return -1;
         for (int button = 0; button < GLYPHS.length; button++)
             if (x >= buttonX(button) && x < buttonX(button) + BUTTON_W) return button;
         return -1;
@@ -448,15 +452,13 @@ public final class SearchState implements ControllerScreenElement {
         graphics.flush();
         RenderSystem.clear(256, Minecraft.ON_OSX);   // drop the mask so later canvas marks draw over matches
 
-        // Create's same-network outline: hard toggle between two light blues every 8 ticks.
-        int outline = AnimationTickHolder.getTicks() % 16 < 8 ? OUTLINE_COLOR_A : OUTLINE_COLOR_B;
         switch (ClientConfig.searchHighlightMode()) {
             case FOCUS_ONLY -> {
-                if (cursor > 0) outline(graphics, order.get(cursor - 1), cellSize, outline);
+                if (cursor > 0) outline(graphics, order.get(cursor - 1), cellSize, OUTLINE_COLOR);
             }
             case ALL -> {
                 for (VirtualComponentWidget component : visible)
-                    if (matches.contains(component.position())) outline(graphics, component.position(), cellSize, outline);
+                    if (matches.contains(component.position())) outline(graphics, component.position(), cellSize, OUTLINE_COLOR);
             }
             case NONE -> {}
         }
