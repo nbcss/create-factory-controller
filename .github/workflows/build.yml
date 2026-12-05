@@ -15,6 +15,7 @@ jobs:
           sparse-checkout: |
             gradle
             src
+            readme
 
       - &setup_jdk_step
         name: Setup JDK
