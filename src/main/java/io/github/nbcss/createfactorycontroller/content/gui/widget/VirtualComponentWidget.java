@@ -37,7 +37,8 @@ import java.util.List;
  * calls {@link GuiGraphics#flush()} after rendering all the components for each layer.</p>
  *
  * <p>Additionally, item and fluid icons can be batch-rendered with {@code params.addBatchRendereredItem}.
- * The queued icons are rendered after all components in the layer, with the correct lighting setup.</p>
+ * The queued icons are rendered after all components in the layer, with the correct lighting setup.
+ * Text labels likewise go through {@code params.addBatchRenderedLabel*}, drawn after the icons.</p>
  */
 @OnlyIn(Dist.CLIENT)
 public interface VirtualComponentWidget {
@@ -115,5 +116,12 @@ public interface VirtualComponentWidget {
 
         /** Queues an item or fluid icon to be rendered in batch. */
         void addBatchRenderedItem(ItemStack stack, int x, int y);
+
+        /** Queues a text label at {@code (x, y)} in the current pose to be rendered in batch. */
+        void addBatchRenderedLabel(FormattedCharSequence text, float x, float y, int color, boolean dropShadow);
+
+        /** {@link #addBatchRenderedLabel} with the vanilla {@code Font#drawInBatch8xOutline} look. All outlines of the
+         *  layer draw before any label text. */
+        void addBatchRenderedLabel8xOutline(FormattedCharSequence text, float x, float y, int color, int outlineColor);
     }
 }

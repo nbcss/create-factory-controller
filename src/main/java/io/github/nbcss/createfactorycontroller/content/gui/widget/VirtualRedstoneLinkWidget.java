@@ -16,7 +16,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -24,7 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.joml.Matrix4f;
 
 import java.util.List;
 
@@ -108,9 +106,8 @@ public record VirtualRedstoneLinkWidget(VirtualRedstoneLinkBehaviour behaviour) 
         gfx.pose().pushPose();
         gfx.pose().translate(x0 + CELL - LABEL_INSET, y0 + CELL - LABEL_INSET, 200);
         gfx.pose().scale(LABEL_SCALE, LABEL_SCALE, 1);
-        Matrix4f matrix = gfx.pose().last().pose();
-        font.drawInBatch8xOutline(Component.literal(label).getVisualOrderText(), -width, -font.lineHeight,
-                LABEL_COLOR, 0x000000, matrix, gfx.bufferSource(), LightTexture.FULL_BRIGHT);
+        params.addBatchRenderedLabel8xOutline(Component.literal(label).getVisualOrderText(), -width, -font.lineHeight,
+                LABEL_COLOR, 0x000000);
         gfx.pose().popPose();
     }
 

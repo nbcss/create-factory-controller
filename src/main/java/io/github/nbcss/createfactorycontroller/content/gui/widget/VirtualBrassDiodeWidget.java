@@ -12,7 +12,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -82,8 +81,8 @@ public record VirtualBrassDiodeWidget(BrassDiodeBehaviour behaviour, String outp
         gfx.pose().pushPose();
         gfx.pose().translate(position().x() * CELL + CELL / 2f, position().y() * CELL + CELL / 2f, 200);
         gfx.pose().scale(scale, scale, 1);
-        font.drawInBatch8xOutline(Component.literal(label).getVisualOrderText(), -w / 2f, -(font.lineHeight - 1) / 2f,
-                0xFFFFFFFF, 0x000000, gfx.pose().last().pose(), gfx.bufferSource(), LightTexture.FULL_BRIGHT);
+        params.addBatchRenderedLabel8xOutline(Component.literal(label).getVisualOrderText(), -w / 2f, -(font.lineHeight - 1) / 2f,
+                0xFFFFFFFF, 0x000000);
         gfx.pose().popPose();
     }
 

@@ -19,11 +19,11 @@ import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
@@ -170,10 +170,7 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
         gfx.pose().translate(x0 + CELL - LABEL_INSET, y0 + CELL - LABEL_INSET, 200);
         gfx.pose().scale(scale, scale, 1);
         // Full 8-direction outline, like Create's in-world value-box labels (not a drop shadow).
-        Matrix4f matrix = gfx.pose().last().pose();
-        font.drawInBatch8xOutline(label.getVisualOrderText(), -w, -font.lineHeight,
-                0xFFFFFFFF, 0x000000,
-                matrix, gfx.bufferSource(), LightTexture.FULL_BRIGHT);
+        params.addBatchRenderedLabel8xOutline(label.getVisualOrderText(), -w, -font.lineHeight, 0xFFFFFFFF, 0x000000);
         gfx.pose().popPose();
 
         Minecraft.getInstance().getProfiler().pop();
