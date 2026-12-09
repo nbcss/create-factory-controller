@@ -161,6 +161,7 @@
   "createfactorycontroller.gui.action_configure": "Click to configure",
   "createfactorycontroller.gui.action_toggle": "Click to toggle",
   "createfactorycontroller.gui.action_hold_press": "Hold to activate",
+  "createfactorycontroller.gui.action_right_click_configure": "Right-Click to configure",
   "createfactorycontroller.gui.action_remove_component": "Shift-Click to remove",
   "createfactorycontroller.gui.action_disconnect": "Shift-Click to disconnect",
   "createfactorycontroller.gui.action_relocate": "Relocate component",

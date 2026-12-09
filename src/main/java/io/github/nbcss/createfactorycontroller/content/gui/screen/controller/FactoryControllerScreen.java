@@ -446,7 +446,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         heldPress = pos;
     }
 
-    private void releaseHeldPress() {
+    public void releaseHeldPress() {
         if (heldPress == null) return;
         VirtualComponentPosition pos = heldPress;
         heldPress = null;

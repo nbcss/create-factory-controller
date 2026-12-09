@@ -3,6 +3,7 @@ package io.github.nbcss.createfactorycontroller.content.gui.widget;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.redstone.ManualRedstoneSourceBehaviour;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.ManualSourceSettingsScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.content.packet.ComponentPressPacket;
@@ -41,12 +42,12 @@ public abstract class VirtualManualSourceWidget<T extends ManualRedstoneSourceBe
     }
 
     /** Whether to draw the on sprite. */
-    protected boolean renderPowered() {
+    public boolean renderPowered() {
         return behaviour.isPowered();
     }
 
     /** The action hint shown in the tooltip when not selected. */
-    protected abstract Component actionHint();
+    public abstract Component actionHint();
 
     @Override
     public void renderBack(RenderingParameters params) {}
@@ -61,25 +62,41 @@ public abstract class VirtualManualSourceWidget<T extends ManualRedstoneSourceBe
 
     @Override
     public List<FormattedCharSequence> getTooltip(FactoryControllerMenu menu, boolean selected) {
-        return TooltipBuilder.of(Minecraft.getInstance().font)
+        TooltipBuilder tooltip = TooltipBuilder.of(Minecraft.getInstance().font)
                 .line(behaviour.getName().copy().withColor(behaviour.getColor()))
-                .line(behaviour.stateLine())
-                .line(selected
-                        ? Component.translatable("createfactorycontroller.gui.drag_to_relocate")
-                                .withStyle(ChatFormatting.GRAY)
-                        : actionHint().copy().withStyle(ChatFormatting.GRAY))
-                .line(Component.translatable("createfactorycontroller.gui.action_remove_component")
+                .line(behaviour.stateLine());
+        if (selected) {
+            tooltip.line(Component.translatable("createfactorycontroller.gui.drag_to_relocate")
+                    .withStyle(ChatFormatting.GRAY));
+        } else {
+            tooltip.line(actionHint().copy().withStyle(ChatFormatting.GRAY));
+            tooltip.line(Component.translatable("createfactorycontroller.gui.action_right_click_configure")
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        return tooltip.line(Component.translatable("createfactorycontroller.gui.action_remove_component")
                         .withStyle(ChatFormatting.DARK_GRAY))
                 .build();
     }
 
+    /** Left-click presses; right-click opens the settings overlay. */
     @Override
     public boolean onClick(FactoryControllerScreen screen, ItemStack carried, double mouseX, double mouseY, int button) {
-        if (button != 0 || !carried.isEmpty()) return false;
+        if (!carried.isEmpty()) return false;
+        if (button == 1) {
+            screen.clearSelection();
+            Minecraft.getInstance().setScreen(new ManualSourceSettingsScreen(screen, position()));
+            return true;
+        }
+        if (button != 0) return false;
         screen.clearSelection();
+        press(screen);
+        return true;
+    }
+
+    /** Presses this component as a left-click on the board would. */
+    public void press(FactoryControllerScreen screen) {
         PacketDistributor.sendToServer(new ComponentPressPacket(screen.getMenu().controllerPos, position(), true));
         onPressed(screen);
-        return true;
     }
 
     @Override

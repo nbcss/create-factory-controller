@@ -17,7 +17,7 @@ public class VirtualLeverWidget extends VirtualManualSourceWidget<LeverBehaviour
     }
 
     @Override
-    protected Component actionHint() {
+    public Component actionHint() {
         return Component.translatable("createfactorycontroller.gui.action_toggle");
     }
 

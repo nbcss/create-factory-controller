@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.gui.widget;
 
+import io.github.nbcss.createfactorycontroller.content.gui.screen.PanelSyncListener;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import io.github.nbcss.createfactorycontroller.content.component.redstone.ButtonBehaviour;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
@@ -19,14 +20,14 @@ public class VirtualButtonWidget extends VirtualManualSourceWidget<ButtonBehavio
     }
 
     @Override
-    protected boolean renderPowered() {
+    public boolean renderPowered() {
         return behaviour.isPowered()
-                || Minecraft.getInstance().screen instanceof FactoryControllerScreen screen
-                   && position().equals(screen.heldPress());
+                || Minecraft.getInstance().screen instanceof PanelSyncListener screen
+                   && position().equals(screen.boardScreen().heldPress());
     }
 
     @Override
-    protected Component actionHint() {
+    public Component actionHint() {
         return Component.translatable("createfactorycontroller.gui.action_hold_press");
     }
 
