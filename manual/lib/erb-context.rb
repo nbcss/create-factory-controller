@@ -14,6 +14,7 @@ class ERBContext
     manual_toc page_toc
     url_path output_path
     display_branch noindex canonical_url_base pagefind
+    tracking_matomo_url tracking_matomo_site_id
   )
 
   attr_writer :title, :content
