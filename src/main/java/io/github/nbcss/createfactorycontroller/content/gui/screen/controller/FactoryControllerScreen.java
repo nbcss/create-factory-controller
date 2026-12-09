@@ -427,9 +427,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     protected void containerTick() {
         super.containerTick();
         nameBar.tick();
-        if (heldPress != null && GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(),
-                GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS)
-            releaseHeldPress();
+        updateHeldPress();
         tickComponentWidgets();
         returnRealCarriedInComponentSupply();
     }
@@ -444,6 +442,12 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     public void beginHeldPress(VirtualComponentPosition pos) {
         releaseHeldPress();
         heldPress = pos;
+    }
+
+    public void updateHeldPress() {
+        if (heldPress != null && GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(),
+                GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS)
+            releaseHeldPress();
     }
 
     public void releaseHeldPress() {

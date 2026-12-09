@@ -59,7 +59,7 @@
 - [DONE] Scroll to change gauge request mode, change redstone link button form
 - [DONE] API to register new logistics gauge
 - [DONE] Ponder category
-- [TODO] GUI for button/lever component
+- [DONE] GUI for button/lever component
 - [TODO] Expand controller settings screen
 - [TODO] Visual variant (rotate) of components
 - [TODO] Shift summary for arithmetic tube

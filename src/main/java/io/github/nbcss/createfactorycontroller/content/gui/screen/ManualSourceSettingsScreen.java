@@ -224,7 +224,7 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
     @Override
     protected void containerTick() {
         super.containerTick();
-        controller.pollHeldPress();
+        controller.updateHeldPress();
         controller.tickComponentWidgets();
     }
 
