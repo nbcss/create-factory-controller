@@ -154,6 +154,9 @@
           <div><%= h t 'site-credit-translators-leadin' %> <%= h translators.join(', ') %></div>
         <% end %>
         <div><a href="https://weblate.fiveyellowmice.com/engage/create-factory-controller/"><%= h t 'site-nav-help-translate' %></a></div>
+        <% if tracking_matomo_url %>
+          <div><a href="privacy-policy.html"><%= h t 'privacy-policy.link-title' %></a></div>
+        <% end %>
       </div>
     </footer>
 
@@ -174,6 +177,21 @@
         document.querySelector('pagefind-modal').open();
       });
       </script>
+    <% end %>
+
+    <% if tracking_matomo_url %>
+      <script>
+      (function() {
+        var _paq = window._paq = window._paq || [];
+        _paq.push(['setTrackerUrl', <%= JSON.dump File.join(tracking_matomo_url, '/matomo.php') %>]);
+        _paq.push(['setSiteId', <%= JSON.dump tracking_matomo_site_id %>]);
+        _paq.push(['disableCookies']);
+        _paq.push(['disablePerformanceTracking']);
+        _paq.push(['disableBrowserFeatureDetection']);
+        _paq.push(['trackPageView']);
+      })();
+      </script>
+      <script src="<%= h File.join(tracking_matomo_url, '/matomo.js') %>" async></script>
     <% end %>
   </body>
 </html>

@@ -21,21 +21,21 @@ def LANGS.default() first end
 def LANGS.default?(x) x == first end
 
 # Flag tasks
-noindex = false
+global_flags = {}
 desc 'Disallow search engine index in HTML'
-task :noindex do noindex = true end
+task :noindex do global_flags[:noindex] = true end
 
-display_branch = nil
 desc 'Set the displayed branch name'
-task :display_branch, [:value] do |_, args| display_branch = args.value end
+task :display_branch, [:value] do |_, args| global_flags[:display_branch] = args.value end
 
-canonical_url_base = nil
 desc 'Set the site canonical URL base'
-task :canonical_url_base, [:value] do |_, args| canonical_url_base = args.value end
+task :canonical_url_base, [:value] do |_, args| global_flags[:canonical_url_base] = args.value end
 
-pagefind = nil
 desc 'Enable Pagefind and provide its executable'
-task :pagefind, [:value] do |_, args| pagefind = args.value end
+task :pagefind, [:value] do |_, args| global_flags[:pagefind] = args.value end
+
+desc 'Enable Matomo tracking and provide its URL and site ID'
+task :tracking_matomo, [:url, :site_id] do |_, args| args.each{|k, v| global_flags[:"tracking_matomo_#{k}"] = v} end
 
 
 task default: :build
@@ -60,7 +60,7 @@ task :build => [:assets, 'po4a:translate'] do
       attributes: {
         'imagesdir' => '../images',
         'experimental' => true,
-      }.merge(attributes.map{|k, v| ["#{k}@", v]}.to_h),
+      }.merge(attributes.transform_keys{|k| "#{k}@"}),
     }
 
     # Load index.adoc for the TOC and version
@@ -104,10 +104,7 @@ task :build => [:assets, 'po4a:translate'] do
           page_toc: page_toc,
           url_path: url_path,
           output_path: output_path,
-          display_branch: display_branch,
-          noindex: noindex,
-          canonical_url_base: canonical_url_base,
-          pagefind: pagefind,
+          **global_flags,
         )
         verbose(false) { mkdir_p File.dirname(output_path) }
         File.write output_path, layout.result(context.binding)
@@ -124,16 +121,34 @@ task :build => [:assets, 'po4a:translate'] do
           manual_toc: manual_toc,
           url_path: url_path,
           output_path: output_path,
-          display_branch: display_branch,
-          noindex: noindex,
-          canonical_url_base: canonical_url_base,
-          pagefind: pagefind,
+          **global_flags,
         )
         template = ERB.new File.read 'src/template/translation-missing.erb'
         context.content = template.result context.binding
         verbose(false) { mkdir_p File.dirname(output_path) }
         File.write output_path, layout.result(context.binding)
       end
+    end
+
+    if global_flags[:tracking_matomo_url]
+      url_path = "/#{lang}/privacy-policy.html"
+      output_path = File.join('build', url_path)
+      puts "Generate page #{output_path}" if verbose
+
+      context = ERBContext.new(
+        attributes: attributes,
+        language: lang,
+        languages: LANGS,
+        mod_version: mod_version,
+        manual_toc: manual_toc,
+        url_path: url_path,
+        output_path: output_path,
+        **global_flags,
+      )
+      template = ERB.new File.read "src/template/privacy-policy.erb"
+      context.content = template.result context.binding
+      verbose(false) { mkdir_p File.dirname(output_path) }
+      File.write output_path, layout.result(context.binding)
     end
   end
 
@@ -145,8 +160,8 @@ task :build => [:assets, 'po4a:translate'] do
     File.write output_path, template.result(context.binding)
   end
 
-  if pagefind
-    sh *%W(#{pagefind} --site build)
+  if global_flags[:pagefind]
+    sh *%W(#{global_flags[:pagefind]} --site build)
   end
 end
 
