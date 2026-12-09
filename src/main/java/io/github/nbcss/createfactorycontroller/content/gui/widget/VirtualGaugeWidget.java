@@ -231,7 +231,7 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
             tooltip.line(CreateLang.translate("factory_panel.some_links_unloaded").style(ChatFormatting.RED).component());
         }else if (!behaviour.incomingConnections(LogisticsConnection.TYPE).isEmpty() && !behaviour.isActive())
             tooltip.line(CreateLang.translate("gui.factory_panel.no_target_amount_set").style(ChatFormatting.RED).component());
-        else if (behaviour.isMissingAddress())
+        else if (behaviour.isMissingAddress() || behaviour.requestMode.allowsOrder() && behaviour.recipeAddress.isBlank())
             tooltip.line(CreateLang.translate("gui.factory_panel.address_missing").style(ChatFormatting.RED).component());
         else if (behaviour.isRedstonePaused())
             tooltip.line(Component.translatable("createfactorycontroller.gui.gauge_status.redstone_paused").withStyle(ChatFormatting.RED));
