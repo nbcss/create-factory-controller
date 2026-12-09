@@ -260,7 +260,7 @@ public class FactoryControllerPeripheral implements IPeripheral {
         Map<String, Object> map = componentSummary(gauge);
         map.put("item", itemId(gauge.filter));
         map.put("count", gauge.count);
-        map.put("unit", gauge.unit.name());
+        map.put("unit", gauge.unit.id);
         map.put("requestMode", gauge.requestMode.name());
         map.put("workMode", gauge.mode.name());
         map.put("stock", gauge.stockLevel);

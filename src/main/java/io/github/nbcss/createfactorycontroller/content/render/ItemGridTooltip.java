@@ -1,7 +1,7 @@
 package io.github.nbcss.createfactorycontroller.content.render;
 
 import com.simibubi.create.content.logistics.BigItemStack;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.AmountHelper;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

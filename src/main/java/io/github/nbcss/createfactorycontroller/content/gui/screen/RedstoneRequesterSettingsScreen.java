@@ -7,10 +7,10 @@ import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
-import io.github.nbcss.createfactorycontroller.content.compat.gas.GasCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.requester.RedstoneRequesterBehaviour;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
@@ -192,7 +192,7 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
     private static ItemStack bulkFromContainer(ItemStack carried) {
         FluidStack fluid = FluidCompat.fluidInContainer(carried);
         ItemStack key = fluid.isEmpty() ? ItemStack.EMPTY : FluidCompat.makeFluidFilter(fluid);
-        return key.isEmpty() ? GasCompat.gasFromCarried(carried) : key;
+        return key.isEmpty() ? ResourceKeys.keyFromCarried(carried) : key;
     }
 
     private void append(ItemStack item) {
@@ -280,7 +280,7 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
     public static ItemStack keyFromIngredient(Object ingredient) {
         if (ingredient instanceof ItemStack stack) return stack.copyWithCount(1);
         if (ingredient instanceof FluidStack fluid) return fluid.isEmpty() ? ItemStack.EMPTY : FluidCompat.makeFluidFilter(fluid);
-        return GasCompat.gasFromStack(ingredient);
+        return ResourceKeys.keyFromIngredient(ingredient);
     }
 
     public void setGhostFromJei(int slot, ItemStack key) {

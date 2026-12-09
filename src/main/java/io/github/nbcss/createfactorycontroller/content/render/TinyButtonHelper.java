@@ -3,6 +3,8 @@ package io.github.nbcss.createfactorycontroller.content.render;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -48,6 +50,12 @@ public final class TinyButtonHelper {
 
     public static ColorPalette getColorPalette(String colorPaletteName) {
         return COLOR_PALETTES.getOrDefault(colorPaletteName, ColorPalette.DEFAULT);
+    }
+
+    /** Whether palette {@code name} has both its colours and its permuted base sprite. */
+    public static boolean hasPalette(String name) {
+        return COLOR_PALETTES.containsKey(name) && !MissingTextureAtlasSprite.getLocation().equals(
+                Minecraft.getInstance().getGuiSprites().getSprite(getBaseSprite(name)).contents().name());
     }
 
     /**

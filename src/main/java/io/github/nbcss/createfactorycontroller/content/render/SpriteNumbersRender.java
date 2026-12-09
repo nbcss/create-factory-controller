@@ -1,8 +1,7 @@
 package io.github.nbcss.createfactorycontroller.content.render;
 
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.simibubi.create.content.logistics.BigItemStack;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -31,47 +30,7 @@ public final class SpriteNumbersRender {
 
     /** Stock-Keeper-style abbreviation */
     public static String abbreviate(int count) {
-        if (count >= BigItemStack.INF) return INFINITE;
-        return count >= 1000000 ? count / 1000000 + "m"
-            : count >= 10000 ? count / 1000 + "k"
-            : count >= 1000 ? (float) (count * 10 / 1000) / 10.0F + "k"
-            : count >= 100 ? count + "" : " " + count;
-    }
-
-    public static String abbreviateFluid(int mb) {
-        if (mb >= BigItemStack.INF) return SpriteNumbersRender.INFINITE;
-        if (mb >= 1_000_000) return compactUnit(mb, 1_000_000, "kB");
-        if (mb >= 100) return compactUnit(mb, 1000, "B");
-        return mb + "mB";
-    }
-
-    /**
-     * Gas units (GU). The sheet has no G/U glyphs, so gas shows a bare count with a k/m suffix; below 1k it uses the
-     * item format (space-padded under 100) so {@link #drawCount} keeps it on the item grid.
-     */
-    public static String abbreviateGas(int gu) {
-        if (gu >= BigItemStack.INF) return SpriteNumbersRender.INFINITE;
-        if (gu >= 1_000_000) return compactUnit(gu, 1_000_000, "m");
-        if (gu >= 1000) return compactUnit(gu, 1000, "k");
-        return abbreviate(gu);
-    }
-
-    /** Compact amount for a filter of {@code kind}, in its base unit (items / mB / GU). */
-    public static String abbreviate(ResourceType kind, int amount) {
-        return switch (kind) {
-            case ITEM -> abbreviate(amount);
-            case FLUID -> abbreviateFluid(amount);
-            case GAS -> abbreviateGas(amount);
-        };
-    }
-
-    private static String compactUnit(int amount, int divisor, String suffix) {
-        if (amount % divisor == 0) return (amount / divisor) + suffix;
-        if (amount / divisor <= 10)
-            return String.format(java.util.Locale.ROOT, "%.1f%s",
-                    Math.floor(amount / (divisor / 10.0)) / 10.0, suffix);
-        return String.format(java.util.Locale.ROOT, "%.0f%s",
-                Math.floor(amount / (double) divisor), suffix);
+        return ResourceType.ITEM.abbreviate(count);
     }
 
     /**

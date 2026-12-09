@@ -327,6 +327,13 @@ dependencies {
         // transitive = false for the same reason as Deployer. Its required Compat Manager comes JiJ'd inside Deployer.
         localRuntime("net.liukrast:repackaged-1.21.1:${repackaged_version}") { transitive = false }
     }
+
+    // Create: Crafted Beginning (optional): gas keys for the gas gauge. Compile-only; its classes are touched only by
+    // CcbGasKeys, which is loaded reflectively when the mod is present. -PgasRuntime=ccb puts it on the dev runtime.
+    compileOnly("curse.maven:create-crafted-beginning-${crafted_beginning_curse_project}:${crafted_beginning_curse_file}") { transitive = false }
+    if (project.findProperty('gasRuntime') == 'ccb') {
+        localRuntime("curse.maven:create-crafted-beginning-${crafted_beginning_curse_project}:${crafted_beginning_curse_file}") { transitive = false }
+    }
 }
 
 // Expand properties in the resource templates (mod metadata and help-button documentation languages).
@@ -373,6 +380,7 @@ java.withSourcesJar()
 
 javadoc {
     include 'io/github/nbcss/createfactorycontroller/content/compat/computercraft/FactoryControllerPeripheral.java'
+    include 'io/github/nbcss/createfactorycontroller/api/**'
 }
 
 tasks.withType(Jar).named(['jar', 'sourcesJar']::contains).configureEach {

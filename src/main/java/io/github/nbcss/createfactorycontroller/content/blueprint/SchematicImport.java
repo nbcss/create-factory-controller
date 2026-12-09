@@ -13,15 +13,16 @@ import com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler.Freq
 import com.simibubi.create.content.schematics.client.SchematicAndQuillHandler;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
-import io.github.nbcss.createfactorycontroller.content.ThresholdUnit;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ThresholdUnit;
 import io.github.nbcss.createfactorycontroller.content.block.ComponentHolder;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
-import io.github.nbcss.createfactorycontroller.content.compat.RepackagedCompat;
+import io.github.nbcss.createfactorycontroller.api.SchematicImporter;
+import io.github.nbcss.createfactorycontroller.api.SchematicPanel;
+import io.github.nbcss.createfactorycontroller.content.compat.BuiltInResources;
 import io.github.nbcss.createfactorycontroller.content.component.ComponentRegistry;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
-import io.github.nbcss.createfactorycontroller.content.component.gauge.CflFluidGaugeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualRedstoneLinkBehaviour;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
@@ -35,11 +36,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -67,9 +64,6 @@ public final class SchematicImport {
 
     private static final int BOARD_SPAN = 2 * FactoryControllerBlockEntity.BOARD_LIMIT + 1;
     private static final long MAX_SCAN_VOLUME = 262_144;
-    private static final String REPACKAGED_FLUID = "repackaged:fluid";
-    private static final String CFL_GAUGE_TYPE = "CFLGaugeType";
-    private static final String CFL_LEGACY_GAUGE_KIND = "CFLGaugeKind";
 
     /** A finished import: a {@link ComponentHolder} over the mapped components, ready for {@code BlueprintStorage}. */
     public static final class ImportedBoard implements ComponentHolder {
@@ -163,15 +157,12 @@ public final class SchematicImport {
                 if (!facesPlane(state, normalAxis)) continue;   // off-plane gauge (e.g. on a wall) → ignore
                 FactoryPanelBlockEntity fp = (FactoryPanelBlockEntity) be;
                 Item item = state.getBlock().asItem();
-                // Deployer/Repackaged compat
                 CompoundTag beTag = fp.saveWithoutMetadata(level.registryAccess());
-                CompoundTag customPanels = beTag.getCompound("CustomPanels");
                 for (FactoryPanelBehaviour panel : fp.panels.values()) {
                     if (!panel.active) continue;
                     VirtualComponentPosition cell = basis.cell(pos, 1 - panel.slot.xOffset, 1 - panel.slot.yOffset);
                     if (!occupied.add(cell)) continue;
-                    VirtualGaugeBehaviour gauge = buildGauge(cell, item, panel,
-                            customPanels.getString(slotKey(panel)), beTag);
+                    VirtualGaugeBehaviour gauge = buildGauge(cell, item, schematicPanel(panel, beTag, level));
                     if (gauge == null) { occupied.remove(cell); continue; }   // unregistered/unsupported → ignore
                     components.put(cell, gauge);
                     gaugeCell.put(panel.getPanelPosition(), cell);
@@ -242,100 +233,87 @@ public final class SchematicImport {
         return networks;
     }
 
-    private static void applyGauge(VirtualGaugeBehaviour gauge, FactoryPanelBehaviour panel) {
-        ItemStack filter = panel.getFilter();
-        ResourceType type = ResourceType.of(filter);
-        if (type.isBulk()) {
-            // Target and output are in base units (mB / GU). CFL 1.3+ keys fluids by proxy item, so a fluid is
-            // re-wrapped into the mod's own filter form; its up-to flag picks mB over B (gas panels always set it).
-            boolean fluid = type == ResourceType.FLUID;
-            gauge.filter = fluid ? FluidCompat.makeFluidFilter(FluidCompat.getFilterFluid(filter)) : filter.copyWithCount(1);
-            applyBulkTarget(gauge, panel.count, fluid && panel.upTo ? type.fineUnit() : type.defaultUnit());
-            gauge.recipeOutput = Math.clamp(panel.recipeOutput, 1, type.bulkOutputCap);
-        } else {
-            gauge.filter = filter.copy();
-            gauge.unit = panel.upTo ? ThresholdUnit.ITEMS : ThresholdUnit.STACKS;
-            gauge.count = Math.clamp(panel.count, 0, gauge.unit.getMaxRequestCount());
-            gauge.recipeOutput = Math.max(1, panel.recipeOutput);
-        }
-        gauge.recipeAddress = panel.recipeAddress == null ? "" : panel.recipeAddress;
-        gauge.promiseClearingInterval = panel.promiseClearingInterval;
-        List<ItemStack> arrangement = new ArrayList<>(panel.activeCraftingArrangement.size());
-        for (ItemStack stack : panel.activeCraftingArrangement) arrangement.add(stack.copy());
-        gauge.activeCraftingArrangement = arrangement;
-        gauge.mode = arrangement.isEmpty() ? GaugeWorkMode.REGULAR : GaugeWorkMode.CRAFTING;
-    }
-
-    /** Sets a fluid/gas target given in base units (mB / GU), keeping {@code preferred} unless it can't hold the
-     *  amount exactly. */
-    private static void applyBulkTarget(VirtualGaugeBehaviour gauge, long target, ThresholdUnit preferred) {
-        ThresholdUnit fine = preferred.type.fineUnit(), coarse = preferred.type.coarseUnit();
-        ThresholdUnit unit = preferred;
-        if (unit == coarse && target % coarse.toCountMultiplier(gauge.filter) != 0 && target <= fine.getMaxRequestCount())
-            unit = fine;
-        else if (unit == fine && target > unit.getMaxRequestCount())
-            unit = coarse;
-        gauge.unit = unit;
-        gauge.count = Math.clamp(target / unit.toCountMultiplier(gauge.filter), 0, unit.getMaxRequestCount());
-    }
-
+    /**
+     * The board gauge for a world panel: a claiming importer's gauge, else the panel block's own registered item.
+     * Settings come from Create's panel fields, then the importer's {@link SchematicImporter#read}.
+     */
     @Nullable
-    private static VirtualGaugeBehaviour buildGauge(VirtualComponentPosition cell, Item blockItem,
-                                                    FactoryPanelBehaviour panel, String stockType, CompoundTag beTag) {
-        if (REPACKAGED_FLUID.equals(stockType)) {
-            if (!RepackagedCompat.isLoaded() || !ComponentRegistry.contains(RepackagedCompat.FLUID_GAUGE)) return null;
-            if (!(ComponentRegistry.createFromItem(null, cell,
-                    BuiltInRegistries.ITEM.get(RepackagedCompat.FLUID_GAUGE), panel.network)
-                    instanceof VirtualGaugeBehaviour gauge)) return null;
-            applyFluidGauge(gauge, panel, beTag.getCompound(slotKey(panel)));
-            return gauge;
-        }
-        if (!stockType.isEmpty()) return null;   // an unknown generic stock type
-        CompoundTag panelTag = beTag.getCompound(slotKey(panel));
-        String cflType = panelTag.getString(CFL_GAUGE_TYPE);
-        // check for CFL fluid gauge
-        if (!cflType.isEmpty() || CflFluidGaugeBehaviour.isAvailable()
-                && ("fluid".equals(panelTag.getString(CFL_LEGACY_GAUGE_KIND))
-                || CflFluidGaugeBehaviour.FILTER_ITEM_ID.equals(BuiltInRegistries.ITEM.getKey(panel.getFilter().getItem())))) {
-            if (!cflType.isEmpty() && !CflFluidGaugeBehaviour.GAUGE_TYPE_ID.toString().equals(cflType)) return null;
-            if (!ComponentRegistry.contains(CflFluidGaugeBehaviour.ITEM_ID)) return null;
-            blockItem = BuiltInRegistries.ITEM.get(CflFluidGaugeBehaviour.ITEM_ID);
-        }
-        if (!(ComponentRegistry.createFromItem(null, cell, blockItem, panel.network)
+    private static VirtualGaugeBehaviour buildGauge(VirtualComponentPosition cell, Item blockItem, SchematicPanel panel) {
+        VirtualComponentBehaviour.Type claimed = ComponentRegistry.schematicClaim(panel);
+        VirtualComponentBehaviour.Type type = claimed != null ? claimed : ComponentRegistry.typeOf(blockItem);
+        SchematicImporter importer = type == null ? null : type.schematicImporter();
+        if (claimed != null) blockItem = BuiltInRegistries.ITEM.get(claimed.items().getFirst());
+        // an unknown generic stock type, or a CFL gauge kind no board gauge takes
+        else if (importer == null && (!panel.stockType().isEmpty()
+                || !panel.panelTag().getString(BuiltInResources.CFL_GAUGE_TYPE_TAG).isEmpty())) return null;
+        if (!(ComponentRegistry.createFromItem(null, cell, blockItem, panel.panel().network)
                 instanceof VirtualGaugeBehaviour gauge)) return null;
+        readPanelFields(gauge, panel);
+        if (importer != null) importer.read(panel);
         applyGauge(gauge, panel);
         return gauge;
     }
 
-    /** Applies a Repackaged fluid gauge */
-    private static void applyFluidGauge(VirtualGaugeBehaviour gauge, FactoryPanelBehaviour panel, CompoundTag panelTag) {
-        gauge.filter = FluidCompat.makeFluidGaugeFilter(readFluid(panelTag.getCompound("Stack")));
-        int scale = panelTag.getInt("Scale");
-        applyBulkTarget(gauge, (long) panel.count * pow1000(scale),
-                scale >= 1 ? ThresholdUnit.FLUID_BUCKET : ThresholdUnit.FLUID_MB);
+    /** Fills {@code panel}'s settings from Create's panel fields. Bulk targets/outputs are in base units (mB / GU);
+     *  a fluid filter is re-wrapped into the gauge's own key form (CFL 1.3+ keys fluids by proxy item). */
+    private static void readPanelFields(VirtualGaugeBehaviour gauge, SchematicPanel panel) {
+        FactoryPanelBehaviour p = panel.panel();
+        ItemStack filter = p.getFilter();
+        ResourceType type = ResourceType.of(filter);
+        panel.filter = type == ResourceType.FLUID
+                ? gauge.filterResolver().fromFluid(FluidCompat.getFilterFluid(filter)) : filter.copyWithCount(1);
+        if (type.isBulk()) {
+            // the up-to flag picks mB over B (gas panels always set it)
+            panel.unit = type == ResourceType.FLUID && p.upTo ? type.fineUnit() : type.defaultUnit();
+            panel.target = p.count;
+        } else {
+            panel.unit = p.upTo ? type.fineUnit() : type.coarseUnit();
+            panel.target = (long) p.count * panel.unit.toCountMultiplier(filter);
+        }
+        panel.recipeOutput = p.recipeOutput;
+        panel.recipeAddress = p.recipeAddress == null ? "" : p.recipeAddress;
+        panel.promiseClearingInterval = p.promiseClearingInterval;
+        List<ItemStack> arrangement = new ArrayList<>(p.activeCraftingArrangement.size());
+        for (ItemStack stack : p.activeCraftingArrangement) arrangement.add(stack.copy());
+        panel.craftingArrangement = arrangement;
+    }
+
+    private static void applyGauge(VirtualGaugeBehaviour gauge, SchematicPanel panel) {
+        gauge.filter = gauge.filterResolver().acceptsFilter(panel.filter) ? panel.filter.copyWithCount(1) : ItemStack.EMPTY;
+        ResourceType type = ResourceType.of(gauge.filter);
+        applyTarget(gauge, panel.target, panel.unit != null && panel.unit.type() == type ? panel.unit : type.defaultUnit());
+        gauge.recipeOutput = type.isBulk() ? Math.clamp(panel.recipeOutput, 1, type.bulkOutputCap) : Math.max(1, panel.recipeOutput);
         gauge.recipeAddress = panel.recipeAddress == null ? "" : panel.recipeAddress;
-        long outputMb = (long) Math.max(1, panel.recipeOutput) * pow1000(scale);
-        gauge.recipeOutput = (int) Math.min(ResourceType.FLUID.bulkOutputCap, outputMb);
         gauge.promiseClearingInterval = panel.promiseClearingInterval;
-        gauge.mode = GaugeWorkMode.REGULAR;
+        gauge.activeCraftingArrangement = new ArrayList<>(panel.craftingArrangement);
+        gauge.mode = panel.craftingArrangement.isEmpty() ? GaugeWorkMode.REGULAR : GaugeWorkMode.CRAFTING;
     }
 
-    private static long pow1000(int scale) {
-        long value = 1;
-        for (int i = 0; i < scale && i < 4; i++) value *= 1000;
-        return value;
+    /** Sets a target given in base units, keeping {@code preferred} unless it can't hold the amount exactly. Else
+     *  the coarsest unit that can, else the finest one in range (least rounding). */
+    private static void applyTarget(VirtualGaugeBehaviour gauge, long target, ThresholdUnit preferred) {
+        List<ThresholdUnit> units = preferred.type().units();
+        ThresholdUnit unit = holds(preferred, target, gauge.filter, true) ? preferred
+            : units.reversed().stream().filter(u -> holds(u, target, gauge.filter, true)).findFirst()
+                .or(() -> units.stream().filter(u -> holds(u, target, gauge.filter, false)).findFirst())
+                .orElse(units.getLast());
+        gauge.unit = unit;
+        gauge.count = (int) Math.clamp(target / unit.toCountMultiplier(gauge.filter), 0, unit.getMaxRequestCount());
     }
 
-    private static FluidStack readFluid(CompoundTag stackTag) {
-        ResourceLocation id = ResourceLocation.tryParse(stackTag.getString("id"));
-        if (id == null) return FluidStack.EMPTY;
-        Fluid fluid = BuiltInRegistries.FLUID.get(id);
-        if (fluid == Fluids.EMPTY) return FluidStack.EMPTY;
-        return new FluidStack(BuiltInRegistries.FLUID.wrapAsHolder(fluid), Math.max(1, stackTag.getInt("amount")));
+    private static boolean holds(ThresholdUnit unit, long target, ItemStack filter, boolean exact) {
+        int multiplier = unit.toCountMultiplier(filter);
+        return target / multiplier <= unit.getMaxRequestCount() && (!exact || target % multiplier == 0);
     }
 
     private static String slotKey(FactoryPanelBehaviour panel) {
         return CreateLang.asId(panel.slot.name());
+    }
+
+    /** {@code panel}'s import inputs; the Deployer API keeps custom stock types under {@code CustomPanels}. */
+    private static SchematicPanel schematicPanel(FactoryPanelBehaviour panel, CompoundTag beTag, Level level) {
+        return new SchematicPanel(panel, beTag.getCompound("CustomPanels").getString(slotKey(panel)),
+                beTag.getCompound(slotKey(panel)), level.registryAccess());
     }
 
     private static void applyLink(VirtualRedstoneLinkBehaviour link, RedstoneLinkBlockEntity be, BlockState state) {
@@ -360,9 +338,17 @@ public final class SchematicImport {
         return true;
     }
 
+    /** A factory panel whose block places a board component, or with a panel some gauge's importer claims. */
     private static boolean isGauge(BlockState state, BlockEntity be) {
-        return be instanceof FactoryPanelBlockEntity
-                && ComponentRegistry.contains(BuiltInRegistries.ITEM.getKey(state.getBlock().asItem()));
+        if (!(be instanceof FactoryPanelBlockEntity fp) || fp.getLevel() == null) return false;
+        if (ComponentRegistry.contains(BuiltInRegistries.ITEM.getKey(state.getBlock().asItem()))) return true;
+        CompoundTag beTag = fp.saveWithoutMetadata(fp.getLevel().registryAccess());
+        for (FactoryPanelBehaviour panel : fp.panels.values()) {
+            if (!panel.active) continue;
+            SchematicPanel input = schematicPanel(panel, beTag, fp.getLevel());
+            if (ComponentRegistry.schematicClaim(input) != null) return true;
+        }
+        return false;
     }
 
     private static boolean isLink(BlockState state) { return AllBlocks.REDSTONE_LINK.has(state); }

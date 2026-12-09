@@ -26,11 +26,15 @@ import io.github.nbcss.createfactorycontroller.content.helper.ArrangementUnpacki
 import io.github.nbcss.createfactorycontroller.content.compat.logisticscontrol.LogisticsControlCompat;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
 import io.github.nbcss.createfactorycontroller.content.RequestMode;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
-import io.github.nbcss.createfactorycontroller.content.ThresholdUnit;
+import io.github.nbcss.createfactorycontroller.api.FluidKeyProvider;
+import io.github.nbcss.createfactorycontroller.api.ResourceKeyProvider;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
+import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
+import io.github.nbcss.createfactorycontroller.api.ThresholdUnit;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
+import io.github.nbcss.createfactorycontroller.content.compat.deployer.DeployerBackend;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
-import io.github.nbcss.createfactorycontroller.content.compat.gas.GasCompat;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionCapability;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionKey;
@@ -44,7 +48,8 @@ import io.github.nbcss.createfactorycontroller.content.displaylink.DisplayDataPr
 import io.github.nbcss.createfactorycontroller.content.displaylink.DisplayMode;
 import io.github.nbcss.createfactorycontroller.content.production.ProductionOrderManager;
 import io.github.nbcss.createfactorycontroller.content.promise.ControllerPromise;
-import io.github.nbcss.createfactorycontroller.content.promise.PromiseCounts;
+import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
+import io.github.nbcss.createfactorycontroller.content.logistics.LogisticsBackend;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -57,6 +62,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -69,6 +75,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
+@ApiStatus.Experimental
 public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements DisplayDataProvider, LogisticsSource {
     public static final Type TYPE = new Type(){
 
@@ -124,25 +131,44 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     public static final ResourceLocation FRONT_TEXTURE = TEXTURE.withSuffix("/front");
 
     private static final GaugeFilterResolver ITEM_FILTER_RESOLVER = new GaugeFilterResolver() {
-        // A gas key belongs on the dedicated gas gauge (GU units, no ignore-data).
-        @Override public boolean acceptsFilter(ItemStack filter) { return !GasCompat.isGasFilter(filter); }
+        // Keys a defined gauge claims belong on it (own units and screens).
+        @Override public boolean acceptsFilter(ItemStack filter) {
+            return ResourceType.of(filter) == ResourceType.ITEM
+                || ResourceKeys.factoryGaugeKeys().stream().anyMatch(keys -> keys.isKey(filter));
+        }
         @Override public boolean supportsIgnoreData() { return true; }
         @Override public boolean acceptsItemDrop() { return true; }
-        // for CFL compat
-        @Override public boolean acceptsFluidDrop() { return FluidCompat.isLoaded() && !CflFluidGaugeBehaviour.isAvailable(); }
+        @Override public boolean acceptsFluidDrop() {
+            return ResourceKeys.factoryGaugeKeys().stream().anyMatch(keys -> keys instanceof FluidKeyProvider);
+        }
 
+        /** Right-click takes the resource a held container carries, left-click the item itself. */
         @Override
         public ItemStack fromCarried(ItemStack carried, int mouseButton) {
-            if (FluidCompat.isLoaded() && !CflFluidGaugeBehaviour.isAvailable() && mouseButton == 1) {
-                FluidStack fluid = FluidCompat.fluidInContainer(carried);
-                if (!fluid.isEmpty()) return FluidCompat.makeFluidFilter(fluid);
-            }
-            return GasCompat.isGasFilter(carried) ? ItemStack.EMPTY : carried;
+            if (mouseButton == 1)
+                for (ResourceKeyProvider keys : ResourceKeys.factoryGaugeKeys()) {
+                    ItemStack key = keys.keyFromCarried(carried);
+                    if (!key.isEmpty()) return key;
+                }
+            return acceptsFilter(carried) ? carried : ItemStack.EMPTY;
         }
 
         @Override
         public ItemStack fromFluid(FluidStack fluid) {
-            return FluidCompat.makeFluidFilter(fluid);
+            for (ResourceKeyProvider keys : ResourceKeys.factoryGaugeKeys())
+                if (keys instanceof FluidKeyProvider fluidKeys) return fluidKeys.keyOf(fluid);
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public ItemStack fromIngredient(Object ingredient) {
+            if (ingredient instanceof ItemStack || ingredient instanceof FluidStack)
+                return GaugeFilterResolver.super.fromIngredient(ingredient);
+            for (ResourceKeyProvider keys : ResourceKeys.factoryGaugeKeys()) {
+                ItemStack key = keys.keyFromIngredient(ingredient);
+                if (!key.isEmpty()) return key;
+            }
+            return ItemStack.EMPTY;
         }
     };
 
@@ -165,9 +191,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
             if (gauge.filter.isEmpty()) return 0;
             RequestPromiseQueue promises = Create.LOGISTICS.getQueuedPromises(gauge.networkId);
             if (promises == null) return 0;
-            // Pass EXPIRED_TICKS as the expiry: this removes only OUR promises that have latched to that sentinel
-            // (past their own ttl) — a base promise's real ticksExisted never reaches it, so we never clear another
-            // gauge's or Create's live promises. Our not-yet-aged promises sit at ticksExisted 0 and are untouched.
+
             if (!gauge.ignoreData)
                 return promises.getTotalPromisedAndRemoveExpired(gauge.filter, ControllerPromise.EXPIRED_TICKS);
             List<ItemStack> variants = new ArrayList<>();
@@ -224,7 +248,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     /** Player-configured target threshold (Create's {@code count}). In passive modes this is the minimum target. */
     public int count = 0;
     /** How the threshold is measured (items or stacks). Replaces Create's {@code upTo}. */
-    public ThresholdUnit unit = ThresholdUnit.ITEMS;
+    public ThresholdUnit unit = ResourceType.ITEM.fineUnit();
     public RequestMode requestMode = RequestMode.NORMAL;
     /** Current network stock of {@link #filter} — server-computed, synced for the threshold display. */
     public int stockLevel = 0;
@@ -500,7 +524,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     /** Whether any incoming wire is an ingredient (LOGISTICS) connection. {@link #incomingConnections()} also holds
      *  redstone/number inputs (from RECEIVE links / logic tubes / number sources), which are NOT ingredients — so "has
      *  ingredients" must filter by type, or a redstone-only gauge would wrongly look like it has a recipe to fulfil. */
-    private boolean hasIngredientInputs() {
+    protected boolean hasIngredientInputs() {
         for (Connection c : incomingConnections())
             if (c instanceof LogisticsConnection) return true;
         return false;
@@ -541,7 +565,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
     /** Re-fold the request gate — powered by any wired, powered RECEIVE link. Synced on change so the client gate
      *  colour follows. */
-    private void onRedstoneInputChanged() {
+    protected void onRedstoneInputChanged() {
         boolean now = false;
         for (Connection c : graph().incomingConnections(position, RedstoneConnection.TYPE))
             if (c instanceof RedstoneConnection rc && rc.powered()) { now = true; break; }
@@ -552,7 +576,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     }
 
     /** Re-fold NUMBER inputs into {@link #count}: sum, tolerant floor, then clamp to the selected unit's cap. */
-    private void onNumberInputChanged() {
+    protected void onNumberInputChanged() {
         var edges = graph().incomingConnections(position, NumberConnection.TYPE);
         if (edges.isEmpty()) return;
         double sum = 0;
@@ -585,7 +609,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
      *  config edits that can flip its active/satisfied output. */
     public void publishRedstoneOutput() { updateRedstoneOutput(); }
 
-    private boolean updateRedstoneOutput() {
+    protected boolean updateRedstoneOutput() {
         RedstoneConnection.State now = (RedstoneConnection.State) outputValue(RedstoneConnection.TYPE);
         if (now == lastRedstoneOutput) return false;
         lastRedstoneOutput = now;
@@ -596,7 +620,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     /** Re-evaluate this gauge's NUMBER output (the stock reading) and push it to wired number sinks (no-op unless it
      *  changed). {@link #outputValue} never returns null for NUMBER, so the cast is safe. Dormant until a NUMBER sink
      *  exists. */
-    private void updateNumberOutput() {
+    protected void updateNumberOutput() {
         double now = ((NumberConnection.NumberValue) outputValue(NumberConnection.TYPE)).value();
         if (Double.compare(now, lastNumberOutput) == 0) return;
         lastNumberOutput = now;
@@ -712,7 +736,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         computedPassiveDemandTargetCount = Math.clamp(target, 0, unit.getMaxRequestCount());
     }
 
-    private void setPassiveDemandTargetImmediately(int target) {
+    protected void setPassiveDemandTargetImmediately(int target) {
         passiveDemandTarget = Math.clamp(target, 0, unit.getMaxRequestCount());
         computedPassiveDemandTargetCount = passiveDemandTarget;
         demandDropPending = false;
@@ -730,11 +754,11 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
      * same-tick target change immediately rather than waiting for the next storage monitor to refresh
      * {@link #promisedSatisfied}. An auto producer feeding this gauge calls it to size its own demand.
      */
-    private boolean canRequestIngredients() {
+    protected boolean canRequestIngredients() {
         return effectiveDemandBase() > 0 && !waitingForNetwork && !isRedstonePaused() && !isMissingAddress();
     }
 
-    private void tickStorageMonitor() {
+    protected void tickStorageMonitor() {
         if (filter.isEmpty()) {
             satisfied = true;
             promisedSatisfied = true;
@@ -827,7 +851,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         return logisticsControl().stockOf(this, stack);
     }
 
-    private InventorySummary getRelevantSummary() {
+    protected InventorySummary getRelevantSummary() {
         return LogisticsManager.getSummaryOfNetwork(networkId, false);
     }
 
@@ -855,6 +879,16 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         return ITEM_LOGISTICS;
     }
 
+    /** The logistics system this kind of gauge's promises live in. */
+    public LogisticsBackend backend() {
+        return ItemLogisticsBackend.INSTANCE;
+    }
+
+    /** The resource type this kind of gauge measures, whatever its current filter. */
+    public ResourceType measuredType() {
+        return ResourceType.ITEM;
+    }
+
     public void forceClearPromise(UUID networkId, ItemStack filter) {
         logisticsControl().forceClearPromise(networkId, filter);
     }
@@ -865,21 +899,21 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
                 ownerKey, recipeAddress, getPromiseExpiryTimeInTicks());
         // Fold the fresh promise into this tick's count cache so a gauge firing later this tick sees it.
         if (controller != null && controller.getLevel() != null)
-            PromiseCounts.onAdded(networkId, ownerKey, recipeAddress, controller.getLevel().getGameTime());
+            backend().onPromiseAdded(networkId, ownerKey, recipeAddress, controller.getLevel().getGameTime());
     }
 
-    /** In-flight promises this gauge minted (its own scope). Read from the per-tick {@link PromiseCounts} cache (O(1)).
-     *  {@link FluidGaugeBehaviour} overrides to read the fluid backend instead. */
+    /** In-flight promises this gauge minted (its own scope), from the backend's per-tick count cache. */
     public int ownedPromiseCount(long now) {
-        return PromiseCounts.owned(networkId, gaugeId == null ? null : gaugeId.toString(), now);
+        return backend().ownedPromises(networkId, gaugeId == null ? null : gaugeId.toString(), now);
     }
 
-    /** In-flight promises network-wide targeting this gauge's address (address scope) — the UNION of item and fluid
-     *  promises, so an item gauge and a fluid gauge pointed at the same address share one quota. Owner scope stays
-     *  kind-specific (a gauge only ever mints one kind), but the address quota spans both backends. */
+    /** In-flight promises network-wide targeting this gauge's address (address scope), summed over every backend, so
+     *  gauges of different logistics systems pointed at one address share its quota. */
     public int addressPromiseCount(long now) {
-        return PromiseCounts.address(networkId, recipeAddress, now)
-             + FluidCompat.fluidAddressPromises(networkId, recipeAddress, now);
+        int total = 0;
+        for (LogisticsBackend backend : ResourceKeys.backends())
+            total += backend.addressPromises(networkId, recipeAddress, now);
+        return total;
     }
 
     /** In-flight promises counting against this gauge's limit — its own, or (address scope) all requests network-wide
@@ -918,21 +952,12 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         lastRequestTick = controller.getLevel() == null ? 0 : controller.getLevel().getGameTime();
         controller.setChanged();
         controller.syncComponentState(position);
-        if (recipeAddress.isBlank()) return;            // recipe mode needs a packager address
+        if (recipeAddress.isBlank()) return;
 
-        // A single request can carry several crafts in one package (crafter mode only); the per-craft
-        // ingredient demand and the produced output are both multiplied by this batch count. Batching is
-        // forced off when an ignore-data ingredient is involved (its pattern cells resolve per request).
         boolean crafting = mode == GaugeWorkMode.CRAFTING;
         boolean custom = mode == GaugeWorkMode.CUSTOM;
         int batch = effectiveBatch();
-        // The whole request may be scaled up in one dispatch: the demand/order are built at 1× (base), then the
-        // actual scaler multiplies every ingredient count and the produced output. The scaler is the SMALLEST that
-        // still covers the outstanding deficit — min(structure, live-stock headroom, deficit) — so one larger request
-        // just fills what's missing instead of over-producing to the ceiling. See REQUEST_MULTIPLIER_DESIGN.md.
         int structuralScaler = clampMultiplierToStructure(maxRequestMultiplier);
-        // Requests still needed to clear the output deficit — each 1× request yields recipeOutput × batch. We only
-        // reach here when this is ≥ 1 (the !promisedSatisfied gate), so the max(1) is just defensive.
         int deficitScaler = Math.max(1, deficitRequestScaler());
 
         Map<UUID, List<DemandParts>> demandByNetwork = new LinkedHashMap<>();
@@ -979,9 +1004,6 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
                 ItemStack ingredient = source.logisticsItem();
                 if (ingredient.isEmpty()) continue;
                 int needed = conn.amount();
-                // An ignore-data ingredient may be served by any variant of its item type: resolve the demand
-                // into the concrete in-stock variants (Create's request/extraction matches exact components), so
-                // the recipe consumes whatever is actually on the network.
                 if (source.logisticsIgnoreData()) {
                     InventorySummary summary = LogisticsManager.getSummaryOfNetwork(source.logisticsNetwork(), true);
                     List<BigItemStack> variants = summary.getItemMap().get(ingredient.getItem());
@@ -1005,12 +1027,9 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
         int scaler = Math.min(structuralScaler, deficitScaler);
         for (Map.Entry<UUID, List<DemandParts>> netEntry : demandByNetwork.entrySet()) {
-            InventorySummary summary = LogisticsManager.getSummaryOfNetwork(netEntry.getKey(), true);
             for (DemandParts need : netEntry.getValue()) {
                 long oneSet = need.fixed + need.scalable;
-                int available = FluidCompat.isFluidFilter(need.stack)
-                        ? FluidCompat.fluidStock(netEntry.getKey(), need.stack)
-                        : summary.getCountOf(need.stack);
+                int available = ResourceKeys.backendOf(need.stack).stock(netEntry.getKey(), need.stack);
                 if (available < oneSet) {        // can't supply even 1× → flash red
                     setConnectionsSuccess(false);
                     return;
@@ -1027,8 +1046,6 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
         List<PackageOrderWithCrafts.CraftingEntry> crafts = !crafting
             ? PackageOrderWithCrafts.empty().orderedCrafts()
-            // CraftingEntry.count is the number of times to run this pattern — batch × the request scaler. The
-            // pattern is the per-request-resolved one (concrete variants for any ignore-data cells).
             : List.of(new PackageOrderWithCrafts.CraftingEntry(
                 new PackageOrder(craftPattern.stream()
                     .map(s -> new BigItemStack(s.copyWithCount(1)))
@@ -1043,14 +1060,17 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
                 UUID net = netEntry.getKey();
                 // In CUSTOM mode use the ordered per-slot list (with gap placeholders); otherwise the merged demand.
                 List<BigItemStack> netItems = custom ? dispatchedOrder.getOrDefault(net, netEntry.getValue()) : netEntry.getValue();
-                // A network with Repackaged generic fluid ingredients is dispatched as ONE unified order
-                List<BigItemStack> externalFluids = netItems.stream()
-                    .filter(b -> !b.stack.isEmpty() && !FluidCompat.usesCreateItemLogistics(b.stack)).toList();
-                if (!externalFluids.isEmpty()) {
-                    List<BigItemStack> items = netItems.stream()
-                        .filter(b -> b.stack.isEmpty() || FluidCompat.usesCreateItemLogistics(b.stack)).toList();
+                // Ingredients of other backends go out together with the item order as ONE order
+                List<BigItemStack> items = new ArrayList<>();
+                Map<LogisticsBackend, List<BigItemStack>> backed = new LinkedHashMap<>();
+                for (BigItemStack b : netItems) {
+                    LogisticsBackend backend = ResourceKeys.backendOf(b.stack);
+                    if (backend == ItemLogisticsBackend.INSTANCE) items.add(b);
+                    else backed.computeIfAbsent(backend, k -> new ArrayList<>()).add(b);
+                }
+                if (!backed.isEmpty()) {
                     PackageOrderWithCrafts itemOrder = new PackageOrderWithCrafts(new PackageOrder(items), crafts);
-                    if (!FluidCompat.broadcastRepackagedRecipe(net, itemOrder, externalFluids, recipeAddress)) {
+                    if (!DeployerBackend.broadcastRecipe(net, itemOrder, backed, recipeAddress)) {
                         setConnectionsSuccess(false);
                         return;
                     }
@@ -1080,10 +1100,9 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
                 }
             }
 
-            // All clear — perform the item requests and promise the produced output.
             for (Multimap<PackagerBlockEntity, PackagingRequest> req : dispatch)
                 LogisticsManager.performPackageRequests(req);
-            setConnectionsSuccess(true);   // ingredients were dispatched → flash white
+            setConnectionsSuccess(true);
             addPromise(networkId, filter, ignoreData, Math.max(1, recipeOutput) * batch * scaler);
             controller.setChanged();
         } finally {
@@ -1096,7 +1115,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
      * #success}), which the connection renderer reads to pulse the line white (could supply) or red
      * (insufficient). Synced to clients via {@code toClientNBT} only when it actually changes.
      */
-    private void setConnectionsSuccess(boolean value) {
+    protected void setConnectionsSuccess(boolean value) {
         boolean changed = false;
         for (Connection conn : incomingConnections())
             if (conn instanceof LogisticsConnection lc && lc.success != value) {
@@ -1449,7 +1468,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         buf.writeUUID(networkId);
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, filter);
         buf.writeBoolean(ignoreData);
-        SyncCodecs.writeEnum(buf, unit);
+        buf.writeUtf(unit.id);
         SyncCodecs.writeEnum(buf, requestMode);
         buf.writeUtf(recipeAddress);
         buf.writeVarInt(recipeOutput);
@@ -1499,7 +1518,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     protected void readClientBody(net.minecraft.network.RegistryFriendlyByteBuf buf) {
         filter = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
         ignoreData = buf.readBoolean();
-        unit = SyncCodecs.readEnum(buf, ThresholdUnit.values());
+        unit = ThresholdUnit.byId(buf.readUtf());
         requestMode = SyncCodecs.readEnum(buf, RequestMode.values());
         recipeAddress = buf.readUtf();
         recipeOutput = buf.readVarInt();
@@ -1531,7 +1550,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         if (!filter.isEmpty()) tag.put("Filter", filter.saveOptional(registries));
         if (ignoreData) tag.putBoolean("IgnoreData", true);
         if (count != 0) tag.putInt("Count", count);
-        tag.putString("Unit", unit.name());
+        tag.putString("Unit", unit.id);
         if (requestMode != RequestMode.NORMAL) tag.putString("RequestMode", requestMode.name());
 
         if (!recipeAddress.isEmpty()) tag.putString("RecipeAddress", recipeAddress);
@@ -1604,9 +1623,9 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     }
 
     protected void readGaugeNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
-        filter = ItemStack.parseOptional(registries, tag.getCompound("Filter"));
+        filter = DeployerCompat.upgradeKey(ItemStack.parseOptional(registries, tag.getCompound("Filter")));
         ignoreData = tag.getBoolean("IgnoreData");
-        unit = ThresholdUnit.fromName(tag.getString("Unit"));
+        unit = ThresholdUnit.byId(tag.getString("Unit"));
         count = Math.clamp(tag.getInt("Count"), 0, unit.getMaxRequestCount());
         requestMode = tag.contains("RequestMode")
                 ? RequestMode.fromName(tag.getString("RequestMode"))

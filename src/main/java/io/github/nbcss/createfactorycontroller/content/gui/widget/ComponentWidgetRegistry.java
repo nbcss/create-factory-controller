@@ -13,6 +13,7 @@ import io.github.nbcss.createfactorycontroller.content.component.redstone.PulseT
 import io.github.nbcss.createfactorycontroller.content.component.requester.RedstoneRequesterBehaviour;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
@@ -23,6 +24,7 @@ import java.util.function.Function;
  * Client-side map from a component behaviour to its canvas {@link VirtualComponentWidget}, replacing the {@code
  * instanceof} chains that used to live in the screen.
  */
+@ApiStatus.Experimental
 @OnlyIn(Dist.CLIENT)
 public final class ComponentWidgetRegistry {
 

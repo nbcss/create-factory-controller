@@ -24,6 +24,7 @@ Bugfixes:
 
 Compatibility:
 - Gas Factory Gauge from Create: Crafted Beginning can now be placed in factory controller.
+- Refactor internal structure to allow external mod to register new logistics gauge.
 - External gauge is now using their UI texture & package model.
 - Deployer API dependency require >=1.0.0 now
 

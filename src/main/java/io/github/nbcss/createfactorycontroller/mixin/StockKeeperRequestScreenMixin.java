@@ -13,7 +13,7 @@ import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import io.github.nbcss.createfactorycontroller.ClientConfig;
 import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.IngredientCheckClient;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ProductionOrdersScreen;
 import io.github.nbcss.createfactorycontroller.content.item.ProductionPatternItem;

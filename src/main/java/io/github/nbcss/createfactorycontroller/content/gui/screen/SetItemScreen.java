@@ -11,7 +11,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.lang.FontHelper;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
@@ -50,7 +50,7 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
     private final FactoryControllerScreen controller;
     private final VirtualComponentPosition gaugePos;
     private final VirtualGaugeBehaviour behaviour;
-    private GaugeScreenStyle style = GaugeScreenStyle.DEFAULT;
+    private GaugeStyleData style = GaugeStyleData.DEFAULT;
     /** Staged filter copied into the gauge when the screen closes. */
     private ItemStack filter = ItemStack.EMPTY;
 
@@ -92,7 +92,7 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
         setWindowOffset(0, 0);
         super.init();
 
-        style = GaugeScreenStyle.of(behaviour);
+        style = GaugeStyleData.of(behaviour);
 
         AllGuiTextures bg = AllGuiTextures.FACTORY_GAUGE_SET_ITEM;
         int blockW = bg.getWidth();
@@ -306,6 +306,9 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
     /** Empty-filter-slot hint */
     private List<FormattedCharSequence> filterEmptyTooltip() {
         TooltipBuilder tooltip = TooltipBuilder.of(font);
+        if (style.filterHint() != null)
+            return tooltip.line(Component.translatable(style.filterHint()).withStyle(net.minecraft.ChatFormatting.GRAY))
+                    .build();
         boolean fluidCandidate = behaviour.filterResolver().acceptsItemDrop()
                 && behaviour.filterResolver().acceptsFluidDrop()
                 && !FluidCompat.fluidInContainer(menu.getCarried()).isEmpty();
@@ -316,9 +319,9 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
                             .withStyle(net.minecraft.ChatFormatting.GRAY))
                     .build();
         }
-        // A gas-only gauge takes a gas container (balloon / canister), never an item.
-        if (behaviour.filterResolver().acceptsGas() && !behaviour.filterResolver().acceptsItemDrop())
-            return tooltip.line(Component.translatable("createfactorycontroller.gui.set_item.filter_tip_gas_only")
+        // A gauge of another resource takes a container of it, never an item.
+        if (!behaviour.filterResolver().acceptsItemDrop() && !behaviour.filterResolver().acceptsFluidDrop())
+            return tooltip.line(Component.translatable("createfactorycontroller.gui.set_item.filter_tip_resource_only")
                     .withStyle(net.minecraft.ChatFormatting.GRAY)).build();
         // A fluid-only gauge (dedicated fluid factory gauge) takes a fluid, never an item.
         if (behaviour.filterResolver().acceptsFluidDrop() && !behaviour.filterResolver().acceptsItemDrop())

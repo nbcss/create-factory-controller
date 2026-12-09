@@ -5,7 +5,7 @@ import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBl
 import io.github.nbcss.createfactorycontroller.content.helper.ControllerAccessor;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
 import io.github.nbcss.createfactorycontroller.content.RequestMode;
-import io.github.nbcss.createfactorycontroller.content.ThresholdUnit;
+import io.github.nbcss.createfactorycontroller.api.ThresholdUnit;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeSlot;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import net.minecraft.core.BlockPos;
@@ -51,7 +51,7 @@ public record ConfigureRecipePacket(BlockPos pos, VirtualComponentPosition panel
                 buf.writeInt(pkt.promiseLimit);
                 buf.writeBoolean(pkt.promiseLimitByAddress);
                 buf.writeInt(pkt.count);
-                buf.writeVarInt(pkt.mode.ordinal());
+                buf.writeUtf(pkt.mode.id);
                 buf.writeVarInt(pkt.requestMode.ordinal());
                 buf.writeVarInt(pkt.workMode.ordinal());
                 buf.writeBoolean(pkt.clearPromises);
@@ -84,8 +84,7 @@ public record ConfigureRecipePacket(BlockPos pos, VirtualComponentPosition panel
                 int promiseLimit = buf.readInt();
                 boolean promiseLimitByAddress = buf.readBoolean();
                 int count = buf.readInt();
-                ThresholdUnit mode = ThresholdUnit.values()[
-                    Math.floorMod(buf.readVarInt(), ThresholdUnit.values().length)];
+                ThresholdUnit mode = ThresholdUnit.byId(buf.readUtf());
                 RequestMode requestMode = RequestMode.byOrdinal(buf.readVarInt());
                 GaugeWorkMode workMode = GaugeWorkMode.values()[
                     Math.floorMod(buf.readVarInt(), GaugeWorkMode.values().length)];

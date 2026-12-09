@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.production;
 
+import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -147,7 +148,7 @@ public record ProductionOrder(int orderId,
         public static Task load(CompoundTag tag, HolderLookup.Provider registries) {
             Task r = new Task(
                 tag.getUUID("Network"), tag.hasUUID("Pattern") ? tag.getUUID("Pattern") : null,
-                ItemStack.parseOptional(registries, tag.getCompound("Item")),
+                DeployerCompat.upgradeKey(ItemStack.parseOptional(registries, tag.getCompound("Item"))),
                 tag.getInt("Amount"), tag.getString("Address"),
                 tag.getInt("OrderId"), tag.getInt("LinkIndex"), tag.getBoolean("FinalLink"));
             try {

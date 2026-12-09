@@ -24,7 +24,7 @@ import io.github.nbcss.createfactorycontroller.content.packet.RequestProductionO
 import io.github.nbcss.createfactorycontroller.content.production.ProductionOrderView;
 import io.github.nbcss.createfactorycontroller.content.production.ProductionOrdersClient;
 import io.github.nbcss.createfactorycontroller.content.production.ProductionOrder.Task;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import io.github.nbcss.createfactorycontroller.content.render.ResourceIconRenderer;
 import io.github.nbcss.createfactorycontroller.content.render.SpriteNumbersRender;
@@ -293,7 +293,7 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
             gfx.pose().pushPose();
             gfx.pose().translate(0, 0, 200);   // count sprite + state symbol above the item model
             SpriteNumbersRender.drawCount(gfx,
-                    SpriteNumbersRender.abbreviate(ResourceType.of(stack), r.amount()), sx + 1, sy + 1);
+                    ResourceType.of(stack).abbreviate(r.amount()), sx + 1, sy + 1);
             drawStateSymbol(gfx, r.stateEnum(), sx, sy);
             gfx.pose().popPose();
         }

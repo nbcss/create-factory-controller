@@ -17,14 +17,13 @@ import io.github.nbcss.createfactorycontroller.content.render.SpriteNumbersRende
 import net.createmod.catnip.gui.element.ScreenElement;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
-import io.github.nbcss.createfactorycontroller.ClientConfig;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.ServerConfig;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
 import io.github.nbcss.createfactorycontroller.content.RequestMode;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
-import io.github.nbcss.createfactorycontroller.content.ThresholdUnit;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ThresholdUnit;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeSlot;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
@@ -36,7 +35,7 @@ import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat
 import io.github.nbcss.createfactorycontroller.content.compat.jei.JeiRecipes;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeInfoClient;
-import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeScreenStyle;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeStyleData;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.PanelSyncListener;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerAddressEditBox;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
@@ -111,7 +110,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     private final VirtualComponentPosition gaugePos;
 
     int panelX, panelY;
-    private GaugeScreenStyle.Recipe style = GaugeScreenStyle.DEFAULT.recipe();
+    private GaugeStyleData.Recipe style = GaugeStyleData.DEFAULT.recipe();
     private ItemStack promiseBox = ItemStack.EMPTY;
 
     /** Whether {@code (mx, my)} lies within this screen's panel — used by {@link CustomArrangementEditor} to
@@ -134,7 +133,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     /** Click-to-type editing of the count box: true while typing. */
     private boolean countEditing = false;
     private String countEdit = "";
-    private ThresholdUnit mode = ThresholdUnit.ITEMS;
+    private ThresholdUnit mode = ResourceType.ITEM.fineUnit();
     private RequestMode requestMode = RequestMode.NORMAL;
     /** What the gauge's own filter measures (item / fluid / gas) */
     ResourceType resourceType = ResourceType.ITEM;
@@ -209,7 +208,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
         panelX = leftPos + (imageWidth - PANEL_W) / 2;
         panelY = topPos + (imageHeight - PANEL_H) / 2;
-        GaugeScreenStyle gaugeStyle = GaugeScreenStyle.of(getBehaviour());
+        GaugeStyleData gaugeStyle = GaugeStyleData.of(getBehaviour());
         style = gaugeStyle.recipe();
         promiseBox = style.promiseBoxStack();
 
@@ -975,7 +974,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         promiseLimitState = g.promiseLimit;
         promiseLimitByAddress = g.promiseLimitByAddress;
         resourceType = ResourceType.of(g.filter);
-        if (mode.type != resourceType) mode = resourceType.defaultUnit();
+        if (mode.type() != resourceType) mode = resourceType.defaultUnit();
         if (resourceType.isBulk() && outputCount <= 1) outputCount = resourceType.baseAmount;
         for (Connection conn : g.incomingConnections()) {
             if (!(conn instanceof LogisticsConnection lc)) continue;
@@ -1307,7 +1306,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         if (g != null && GaugeInfoClient.timerTicking(gaugePos)) {
             float progress = GaugeInfoClient.timerProgress(gaugePos, g.lastRequestTick);
             // floor(progress·FRAMES) so every frame — including frame 0 — gets an equal window
-            GaugeScreenStyle.ArrowAnimation arrow = style.arrow();
+            GaugeStyleData.ArrowAnimation arrow = style.arrow();
             int frame = Mth.clamp((int) (progress * arrow.frames()), 0, arrow.frames() - 1);
             RenderSystem.enableBlend();
             gfx.blit(arrow.texture(), panelX + arrow.x(), panelY + arrow.y(), 0, frame * arrow.height(),
@@ -1423,7 +1422,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
             gfx.pose().pushPose();
             gfx.pose().translate(0, 0, 200);
             SpriteNumbersRender.drawCount(gfx,
-                SpriteNumbersRender.abbreviate(ResourceType.of(behaviour.filter), behaviour.stockLevel), fx, fy);
+                ResourceType.of(behaviour.filter).abbreviate(behaviour.stockLevel), fx, fy);
             gfx.pose().popPose();
         }
         // demand

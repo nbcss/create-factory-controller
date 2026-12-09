@@ -1,16 +1,14 @@
 package io.github.nbcss.createfactorycontroller.content.production;
 
-import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType;
 import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
-import com.simibubi.create.content.logistics.packagerLink.RequestPromiseQueue;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrder;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
 import com.simibubi.create.content.logistics.packager.PackagingRequest;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
-import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
+import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
 import io.github.nbcss.createfactorycontroller.content.item.ProductionPatternItem;
 import io.github.nbcss.createfactorycontroller.content.packet.OrderNotificationPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.OrderNotificationPacket.RequestedItem;
@@ -349,29 +347,17 @@ public class ProductionOrderManager extends SavedData {
 
     /** Total amount of {@code stack} currently promised on {@code network} */
     private static int networkPromisedOf(UUID network, ItemStack stack) {
-        if (stack.isEmpty()) return 0;
-        if (FluidCompat.isFluidFilter(stack))
-            return FluidCompat.fluidPromised(network, stack, -1);
-        RequestPromiseQueue promises = Create.LOGISTICS.getQueuedPromises(network);
-        return promises == null ? 0 : promises.getTotalPromisedAndRemoveExpired(stack, -1);
+        return ResourceKeys.backendOf(stack).promised(network, stack, -1);
     }
 
     private static int networkStockOf(UUID network, ItemStack stack) {
-        if (stack.isEmpty()) return 0;
-        return FluidCompat.isFluidFilter(stack)
-            ? FluidCompat.fluidStock(network, stack)
-            : LogisticsManager.getSummaryOfNetwork(network, true).getCountOf(stack);
+        return ResourceKeys.backendOf(stack).stock(network, stack);
     }
 
     /** Ships {@code req}'s produced item to its address as its assigned link of the shared order (item 9). */
     private boolean dispatch(Task req) {
-        if (FluidCompat.isFluidFilter(req.item))
-            return FluidCompat.dispatchFluid(req.network, req.item, req.amount, req.address,
-                    req.orderId, req.linkIndex, req.finalLink);
-        PackageOrderWithCrafts order =
-            PackageOrderWithCrafts.simple(List.of(new BigItemStack(req.item.copy(), req.amount)));
-        return dispatchWithOrderId(req.network, RequestType.RESTOCK, order, req.address, req.orderId,
-            req.linkIndex, req.finalLink);
+        return ResourceKeys.backendOf(req.item).dispatchLink(req.network, req.item, req.amount, req.address,
+            req.orderId, req.linkIndex, req.finalLink);
     }
 
     /**

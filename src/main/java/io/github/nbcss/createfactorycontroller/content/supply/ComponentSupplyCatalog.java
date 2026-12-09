@@ -22,7 +22,7 @@ public final class ComponentSupplyCatalog {
 
     private static volatile List<ComponentSupplyEntry> entries = List.of();
     private static volatile Map<ResourceLocation, ComponentSupplyEntry> byId = Map.of();
-    // ComponentRegistry.init() registers late types (CFL), so rebuild when the type count changes.
+    // Gauges registered through RegisterControllerResourcesEvent arrive late, so rebuild when the type count changes.
     private static volatile int builtForTypeCount = -1;
 
     private ComponentSupplyCatalog() {}

@@ -1,5 +1,7 @@
 package io.github.nbcss.createfactorycontroller;
 
+import io.github.nbcss.createfactorycontroller.api.client.RegisterGaugeScreenStylesEvent;
+import io.github.nbcss.createfactorycontroller.content.compat.BuiltInGaugeStyles;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.nbcss.createfactorycontroller.content.render.ProductionPatternRenderer;
 import io.github.nbcss.createfactorycontroller.content.render.TerminalHoverTip;
@@ -16,6 +18,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -111,6 +114,9 @@ public class CreateFactoryControllerClient {
             if (DeployerCompat.isLoaded())
                 ClientRegisterHelpers.registerStockKeeperTab(ProductionOrdersTab::new);
             CFCItems.onClientSetup();
+            RegisterGaugeScreenStylesEvent styles = new RegisterGaugeScreenStylesEvent();
+            BuiltInGaugeStyles.register(styles);
+            ModLoader.postEvent(styles);
         });
     }
 

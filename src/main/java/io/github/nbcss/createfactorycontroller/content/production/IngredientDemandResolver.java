@@ -7,7 +7,9 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Conn
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
-import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
+import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
+import io.github.nbcss.createfactorycontroller.content.logistics.LogisticsBackend;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
 import net.minecraft.server.MinecraftServer;
@@ -111,9 +113,8 @@ public final class IngredientDemandResolver {
         int intern(ItemStack item) {
             for (int i = 0; i < items.size(); i++)
                 if (ItemStack.isSameItemSameComponents(items.get(i), item)) return i;
-            long s = FluidCompat.isFluidFilter(item)
-                ? LogisticsManager.getStockOf(network, item, null)
-                : summary.getCountOf(item);
+            LogisticsBackend backend = ResourceKeys.backendOf(item);
+            long s = backend == ItemLogisticsBackend.INSTANCE ? summary.getCountOf(item) : backend.stock(network, item);
             s = Math.max(0, s - reservedOf(item));   // items also shipping out in this order aren't available
             items.add(item.copy());
             stock.add(s);

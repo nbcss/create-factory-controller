@@ -1,0 +1,34 @@
+package io.github.nbcss.createfactorycontroller.content.logistics;
+
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+/**
+ * The logistics system a resource key's stock lives in: Create's item logistics ({@link ItemLogisticsBackend}) or a
+ * Deployer stock type. Look one up with {@code ResourceKeys.backendOf(key)}. Promise counts are per-tick cached.
+ */
+public interface LogisticsBackend {
+
+    int stock(UUID network, ItemStack key);
+
+    int promised(UUID network, ItemStack key, int expiry);
+
+    /** Promises {@code amount} of {@code key}, tagged with the minting gauge and target address for the promise limit.
+     *  {@code ttl} is honoured by item logistics only. */
+    void addPromise(UUID network, ItemStack key, int amount, @Nullable String ownerKey, @Nullable String address, int ttl);
+
+    void forceClear(UUID network, ItemStack key);
+
+    /** Ships {@code amount} of {@code key} to {@code address} as link {@code linkIndex} of the shared order {@code orderId}. */
+    boolean dispatchLink(UUID network, ItemStack key, int amount, String address,
+                         int orderId, int linkIndex, boolean finalLink);
+
+    int ownedPromises(UUID network, @Nullable String ownerKey, long gameTime);
+
+    int addressPromises(UUID network, @Nullable String address, long gameTime);
+
+    /** Folds a promise added this tick into the count cache. */
+    void onPromiseAdded(UUID network, @Nullable String ownerKey, @Nullable String address, long gameTime);
+}

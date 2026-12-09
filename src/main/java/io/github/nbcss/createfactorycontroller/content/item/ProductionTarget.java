@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.item;
 
+import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.UUIDUtil;
@@ -19,13 +20,13 @@ public record ProductionTarget(UUID network, UUID patternId, ItemStack display, 
                                String address) {
 
     /** {@link ItemStack#CODEC} caps count at 99 (fails encoding past it); recipe totals and fluid mB exceed that.
-     *  Falls back to the plain stack format for previously saved data. */
+     *  Falls back to the plain stack format for previously saved data. Legacy Deployer keys are upgraded. */
     private static final Codec<ItemStack> AMOUNT_STACK_CODEC = Codec.withAlternative(
         RecordCodecBuilder.create(i -> i.group(
             ItemStack.SINGLE_ITEM_CODEC.fieldOf("stack").forGetter(s -> s),
             ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(ItemStack::getCount)
         ).apply(i, ItemStack::copyWithCount)),
-        ItemStack.CODEC);
+        ItemStack.CODEC).xmap(DeployerCompat::upgradeKey, stack -> stack);
 
     public static final Codec<ProductionTarget> CODEC = RecordCodecBuilder.create(i -> i.group(
         UUIDUtil.CODEC.fieldOf("network").forGetter(ProductionTarget::network),

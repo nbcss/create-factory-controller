@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.component;
 
+import io.github.nbcss.createfactorycontroller.api.SchematicImporter;
 import io.github.nbcss.createfactorycontroller.content.block.ComponentHolder;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
 import io.github.nbcss.createfactorycontroller.content.component.connection.*;
@@ -11,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -20,7 +22,10 @@ import java.util.function.UnaryOperator;
 
 /**
  * A component that can be placed in the controller's virtual panel.
+ * Experimental for addons (see {@code RegisterControllerResourcesEvent#registerComponentType}): no compatibility
+ * promise.
  */
+@ApiStatus.Experimental
 public interface VirtualComponentBehaviour {
     enum NbtProfile {
         SERVER(true, true),
@@ -59,6 +64,8 @@ public interface VirtualComponentBehaviour {
         VirtualComponentBehaviour fromClient(RegistryFriendlyByteBuf buf);
         /** Whether {@code stack} carries data {@link VirtualComponentBehaviour#onAddedByItem} reads. */
         default boolean isPreconfigured(ItemStack stack) { return false; }
+        /** Turns world factory panels into this component on schematic import; null for none. */
+        @Nullable default SchematicImporter schematicImporter() { return null; }
     }
 
     /** The registry id of this component's kind ({@code "GAUGE"}, {@code "FLUID_GAUGE"}, …). */

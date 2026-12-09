@@ -1,7 +1,7 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
 import io.github.nbcss.createfactorycontroller.ClientConfig;
-import io.github.nbcss.createfactorycontroller.content.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.render.SpriteNumbersRender;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;

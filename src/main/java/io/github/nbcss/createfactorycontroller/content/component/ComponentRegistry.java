@@ -1,11 +1,17 @@
 package io.github.nbcss.createfactorycontroller.content.component;
 
+import com.mojang.logging.LogUtils;
+import io.github.nbcss.createfactorycontroller.api.GaugeConfiguration;
+import io.github.nbcss.createfactorycontroller.api.SchematicPanel;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
-import io.github.nbcss.createfactorycontroller.content.compat.RepackagedCompat;
+import io.github.nbcss.createfactorycontroller.api.ResourceKeyProvider;
+import io.github.nbcss.createfactorycontroller.api.SchematicImporter;
+import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.deployer.DeployerFluidKeys;
+import io.github.nbcss.createfactorycontroller.content.compat.deployer.DeployerStock;
+import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
 import io.github.nbcss.createfactorycontroller.content.component.arithmetic.ArithmeticTubeBehaviour;
-import io.github.nbcss.createfactorycontroller.content.component.gauge.CcbGasGaugeBehaviour;
-import io.github.nbcss.createfactorycontroller.content.component.gauge.CflFluidGaugeBehaviour;
-import io.github.nbcss.createfactorycontroller.content.component.gauge.FluidGaugeBehaviour;
+import io.github.nbcss.createfactorycontroller.content.component.gauge.ConfiguredGaugeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.LogicalTubeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.redstone.ButtonBehaviour;
@@ -23,6 +29,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 
 import java.util.*;
 
@@ -30,6 +37,8 @@ import java.util.*;
  * Central registry for virtual components.
  */
 public final class ComponentRegistry {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Registration order preserved ({@link LinkedHashMap}) so the allowed-components listing is stable. */
     private static final Map<String, VirtualComponentBehaviour.Type> TYPE_REGISTRY = new LinkedHashMap<>();
@@ -56,19 +65,59 @@ public final class ComponentRegistry {
         registerType(PulseExtenderBehaviour.TYPE);
         registerType(PulseTimerBehaviour.TYPE);
         registerType(RedstoneRequesterBehaviour.TYPE);
-
-        // Create: Repackaged's Fluid Gauge is registered only when the addon is present (ModList check — timing-safe).
-        if (RepackagedCompat.isLoaded())
-            registerType(FluidGaugeBehaviour.TYPE);
     }
 
-    public static void init() {
-        // Create: Fluid Logistics' dedicated Fluid Factory Gauge (1.2.7+).
-        if (CflFluidGaugeBehaviour.isAvailable() && !TYPE_REGISTRY.containsKey(CflFluidGaugeBehaviour.TYPE.id()))
-            registerType(CflFluidGaugeBehaviour.TYPE);
-        // Create: Crafted Beginning's Gas Factory Gauge.
-        if (CcbGasGaugeBehaviour.isAvailable() && !TYPE_REGISTRY.containsKey(CcbGasGaugeBehaviour.TYPE.id()))
-            registerType(CcbGasGaugeBehaviour.TYPE);
+    /** See {@link io.github.nbcss.createfactorycontroller.api.RegisterControllerResourcesEvent#registerGauge}. A
+     *  Deployer gauge's keys are built here and registered once the gauge is. */
+    public static void registerGauge(GaugeConfiguration configuration) {
+        ResourceKeyProvider keys = configuration.keys();
+        SchematicImporter importer = configuration.schematicImporter();
+        boolean deployer = configuration.deployerStock() != null;
+        if (deployer) {
+            if (!DeployerCompat.isLoaded()) {
+                LOGGER.warn("Skipping controller component '{}': Deployer isn't installed.", configuration.id());
+                return;
+            }
+            DeployerFluidKeys fluidKeys = DeployerStock.keys(configuration);
+            if (fluidKeys == null) return;
+            keys = fluidKeys;
+            if (importer == null) importer = DeployerStock.importer(configuration, fluidKeys);
+        }
+        if (!tryRegisterType(new ConfiguredGaugeBehaviour.ConfiguredGaugeType(configuration, keys, importer)) || keys == null) return;
+        if (deployer) ResourceKeys.register(keys);
+        ResourceKeys.claim(keys);
+    }
+
+    /** Registers an addon's type; a taken id, no item, or an unregistered or already used item is logged and
+     *  skipped. */
+    public static boolean tryRegisterType(VirtualComponentBehaviour.Type type) {
+        String problem = TYPE_REGISTRY.containsKey(type.id()) ? "its id is taken"
+            : type.items().isEmpty() ? "it has no item"
+            : type.items().stream()
+                .map(item -> !BuiltInRegistries.ITEM.containsKey(item) ? "item " + item + " isn't registered"
+                    : ITEM_REGISTRY.containsKey(item) ? "item " + item + " is already a component" : null)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+        if (problem != null) {
+            LOGGER.warn("Skipping controller component '{}': {}.", type.id(), problem);
+            return false;
+        }
+        registerType(type);
+        return true;
+    }
+
+    /** The first component type whose importer claims a world panel for schematic import, else null. */
+    @Nullable
+    public static VirtualComponentBehaviour.Type schematicClaim(SchematicPanel panel) {
+        for (VirtualComponentBehaviour.Type type : TYPE_REGISTRY.values())
+            if (type.schematicImporter() != null && type.schematicImporter().claims(panel))
+                return type;
+        return null;
+    }
+
+    /** The component type placed by {@code item}, else null. */
+    @Nullable
+    public static VirtualComponentBehaviour.Type typeOf(Item item) {
+        return ITEM_REGISTRY.get(BuiltInRegistries.ITEM.getKey(item));
     }
 
     /** Whether attaching {@code itemId} needs a controller logistics network */

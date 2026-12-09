@@ -3,15 +3,15 @@ package io.github.nbcss.createfactorycontroller;
 import com.mojang.serialization.Codec;
 import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.api.registry.CreateRegistries;
-import io.github.nbcss.createfactorycontroller.content.component.ComponentRegistry;
+import io.github.nbcss.createfactorycontroller.api.RegisterControllerResourcesEvent;
+import io.github.nbcss.createfactorycontroller.content.compat.BuiltInResources;
 import io.github.nbcss.createfactorycontroller.content.helper.ArrangementUnpackingHandler;
 import io.github.nbcss.createfactorycontroller.content.helper.ConfigDataFixer;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerTerminalMenu;
-import io.github.nbcss.createfactorycontroller.content.compat.RepackagedCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
 import io.github.nbcss.createfactorycontroller.content.compat.computercraft.CcTweakedCompat;
 import io.github.nbcss.createfactorycontroller.content.compat.computercraft.CcTweakedIntegration;
-import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.displaylink.FactoryControllerDisplaySource;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
@@ -36,6 +36,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -121,7 +122,7 @@ public class CreateFactoryController {
 
     // ── Constructor ────────────────────────────────────────────────────────
     public CreateFactoryController(IEventBus modEventBus, ModContainer modContainer) {
-        RepackagedCompat.register(CFCItems.ITEMS, DATA_COMPONENTS);
+        DeployerCompat.register(CFCItems.ITEMS, DATA_COMPONENTS);
 
         CFCBlocks.register(modEventBus);
         CFCBlockEntityTypes.register(modEventBus);
@@ -161,8 +162,9 @@ public class CreateFactoryController {
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             DisplaySource.BY_BLOCK.add(CFCBlocks.FACTORY_CONTROLLER.get(), FACTORY_CONTROLLER_PENDING_ORDERS.get());
-            FluidCompat.onRegistriesComplete();
-            ComponentRegistry.init();
+            RegisterControllerResourcesEvent resources = new RegisterControllerResourcesEvent();
+            BuiltInResources.register(resources);
+            ModLoader.postEvent(resources);
         });
     }
 

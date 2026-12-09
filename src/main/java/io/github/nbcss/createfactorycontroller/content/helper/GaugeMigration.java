@@ -1,6 +1,7 @@
 package io.github.nbcss.createfactorycontroller.content.helper;
 
-import io.github.nbcss.createfactorycontroller.content.component.gauge.CflFluidGaugeBehaviour;
+import io.github.nbcss.createfactorycontroller.content.compat.BuiltInResources;
+import io.github.nbcss.createfactorycontroller.content.component.ComponentRegistry;
 import net.minecraft.nbt.CompoundTag;
 
 /**
@@ -17,11 +18,11 @@ public final class GaugeMigration {
     }
 
     private static void migrateFluidGaugeToFactoryGauge(CompoundTag component) {
-        if (!CflFluidGaugeBehaviour.isAvailable()) return;
+        if (!ComponentRegistry.contains(BuiltInResources.CFL_GAUGE_ITEM)) return;
         if (!"GAUGE".equals(component.getString("Type"))) return;
-        if (!CflFluidGaugeBehaviour.FILTER_ITEM_ID.toString().equals(component.getCompound("Filter").getString("id")))
+        if (!BuiltInResources.CFL_FILTER_ITEM.toString().equals(component.getCompound("Filter").getString("id")))
             return;
-        component.putString("Type", "FLUID_FACTORY_GAUGE");
-        component.putString("Item", CflFluidGaugeBehaviour.ITEM_ID.toString());
+        component.putString("Type", BuiltInResources.CFL_GAUGE_ID);
+        component.putString("Item", BuiltInResources.CFL_GAUGE_ITEM.toString());
     }
 }

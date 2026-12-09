@@ -15,6 +15,8 @@ import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGa
 import io.github.nbcss.createfactorycontroller.content.component.redstone.ManualRedstoneSourceBehaviour;
 import io.github.nbcss.createfactorycontroller.registry.CFCBlockEntityTypes;
 import io.github.nbcss.createfactorycontroller.ServerConfig;
+import io.github.nbcss.createfactorycontroller.api.ResourceType;
+import io.github.nbcss.createfactorycontroller.api.ThresholdUnit;
 import io.github.nbcss.createfactorycontroller.content.*;
 import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintStorage;
 import io.github.nbcss.createfactorycontroller.content.blueprint.SchematicImport;
@@ -968,7 +970,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         // its identity is the item type alone — matching the type-only stock/promise/ingredient matching.
         gauge.filter = gauge.ignoreData ? new ItemStack(filter.getItem()) : filter.copy();
         refreshGaugeIdentity(gauge, !ItemStack.isSameItemSameComponents(oldFilter, gauge.filter));
-        if (gauge.unit.type != type)
+        if (gauge.unit.type() != type)
             gauge.unit = type.defaultUnit();
         if (gauge.requestMode.isPassive())
             gauge.resetPassiveDemand();   // filter/unit changes invalidate the derived target's unit and identity
@@ -1011,7 +1013,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
             gauge.filter = ItemStack.EMPTY;
             gauge.count = 0;
             gauge.resetPassiveDemand();
-            gauge.unit = ThresholdUnit.ITEMS;
+            gauge.unit = ResourceType.ITEM.fineUnit();
             gauge.requestMode = RequestMode.NORMAL;
             gauge.recipeAddress = "";
             gauge.recipeOutput = 1;
