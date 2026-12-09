@@ -18,6 +18,7 @@ import io.github.nbcss.createfactorycontroller.content.component.VirtualComponen
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionCapability;
+import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionValue;
 import io.github.nbcss.createfactorycontroller.content.component.connection.RedstoneConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ValidationResult;
@@ -200,8 +201,8 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
         // Fresh copies: the stored stacks are shared with the client sync and NBT.
         List<BigItemStack> order = new ArrayList<>(request.size());
         for (BigItemStack b : request) order.add(new BigItemStack(b.stack.copy(), b.count));
-        LogisticsManager.broadcastPackageRequest(networkId, RequestType.REDSTONE, PackageOrderWithCrafts.simple(order),
-                null, address);
+        ItemLogisticsBackend.INSTANCE.broadcast(networkId, RequestType.REDSTONE, PackageOrderWithCrafts.simple(order),
+                address);
         playEffect(anySucceeded);
         if (inputPowered) setOutput(true);
     }

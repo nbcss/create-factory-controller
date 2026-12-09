@@ -2,13 +2,11 @@ package io.github.nbcss.createfactorycontroller.content.production;
 
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType;
-import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrder;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
-import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
-import com.simibubi.create.content.logistics.packager.PackagingRequest;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
+import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
 import io.github.nbcss.createfactorycontroller.content.item.ProductionPatternItem;
 import io.github.nbcss.createfactorycontroller.content.packet.OrderNotificationPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.OrderNotificationPacket.RequestedItem;
@@ -27,8 +25,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-import com.google.common.collect.Multimap;
-import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -242,7 +238,7 @@ public class ProductionOrderManager extends SavedData {
 
         if (!inStock.isEmpty()) {
             PackageOrderWithCrafts realOrder = new PackageOrderWithCrafts(new PackageOrder(inStock), order.orderedCrafts());
-            dispatchWithOrderId(network, type, realOrder, address, orderId, 0, false);
+            ItemLogisticsBackend.INSTANCE.dispatchWithOrderId(network, type, realOrder, address, orderId, 0, false);
         }
         return InterceptResult.HANDLED;
     }
@@ -358,39 +354,6 @@ public class ProductionOrderManager extends SavedData {
     private boolean dispatch(Task req) {
         return ResourceKeys.backendOf(req.item).dispatchLink(req.network, req.item, req.amount, req.address,
             req.orderId, req.linkIndex, req.finalLink);
-    }
-
-    /**
-     * Ships {@code order} to {@code address} as one <b>link</b> of a shared multi-link order so a Re-Packager merges
-     * it with the order's other links. Every produced package is stamped with the shared {@code orderId}
-     * and the given {@code linkIndex}; only the last-arriving link sets {@code finalLink}. Create's repackager
-     * (`PackageRepackageHelper.isOrderComplete`) walks links 0..final and won't release the order until <em>every</em>
-     * link is present — so a non-final instant package waits in the repackager for the later promise packages.
-     */
-    public static boolean dispatchWithOrderId(UUID network,
-                                              RequestType type,
-                                              PackageOrderWithCrafts order,
-                                              String address,
-                                              int orderId, int linkIndex, boolean finalLink) {
-        if (order.isEmpty()) return false;
-        Multimap<PackagerBlockEntity, PackagingRequest> found =
-            LogisticsManager.findPackagersForRequest(network, order, null, address);
-        if (found.isEmpty()) return false;
-        for (var packager : found.keySet())
-            if (packager.isTooBusyFor(type)) return false;
-
-        // One shared final-link flag for this dispatch's link.
-        MutableBoolean finalFlag = new MutableBoolean(finalLink);
-        Multimap<PackagerBlockEntity, PackagingRequest> stamped =
-            com.google.common.collect.HashMultimap.create();
-        for (var e : found.entries()) {
-            var o = e.getValue();
-            stamped.put(e.getKey(), PackagingRequest.create(
-                o.item(), o.getCount(), o.address(), linkIndex, finalFlag,
-                o.packageCounter().intValue(), orderId, o.context()));
-        }
-        LogisticsManager.performPackageRequests(stamped);
-        return true;
     }
 
     // ── Persistence ───────────────────────────────────────────────────────────

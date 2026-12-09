@@ -1,17 +1,11 @@
 package io.github.nbcss.createfactorycontroller.content.component.gauge;
 
-import com.google.common.collect.Multimap;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
-import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
-import com.simibubi.create.content.logistics.packager.PackagingRequest;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType;
 import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
-import com.simibubi.create.content.logistics.packagerLink.RequestPromise;
-import com.simibubi.create.content.logistics.packagerLink.RequestPromiseQueue;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrder;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import com.simibubi.create.foundation.utility.CreateLang;
@@ -189,41 +183,23 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         @Override
         public int promised(VirtualGaugeBehaviour gauge) {
             if (gauge.filter.isEmpty()) return 0;
-            RequestPromiseQueue promises = Create.LOGISTICS.getQueuedPromises(gauge.networkId);
-            if (promises == null) return 0;
-
-            if (!gauge.ignoreData)
-                return promises.getTotalPromisedAndRemoveExpired(gauge.filter, ControllerPromise.EXPIRED_TICKS);
-            List<ItemStack> variants = new ArrayList<>();
-            for (RequestPromise p : promises.flatten(false)) {
-                ItemStack s = p.promisedStack.stack;
-                if (!s.is(gauge.filter.getItem())) continue;
-                boolean known = false;
-                for (ItemStack v : variants)
-                    if (ItemStack.isSameItemSameComponents(v, s)) { known = true; break; }
-                if (!known) variants.add(s);
-            }
-            int total = 0;
-            for (ItemStack v : variants)
-                total += promises.getTotalPromisedAndRemoveExpired(v, ControllerPromise.EXPIRED_TICKS);
-            return total;
+            ItemLogisticsBackend backend = ItemLogisticsBackend.INSTANCE;
+            return gauge.ignoreData
+                ? backend.promisedVariants(gauge.networkId, gauge.filter.getItem(), ControllerPromise.EXPIRED_TICKS)
+                : backend.promised(gauge.networkId, gauge.filter, ControllerPromise.EXPIRED_TICKS);
         }
 
         @Override
         public void forceClearPromise(UUID networkId, ItemStack filter) {
-            RequestPromiseQueue promises = Create.LOGISTICS.getQueuedPromises(networkId);
-            if (promises != null) promises.forceClear(filter);
+            ItemLogisticsBackend.INSTANCE.forceClear(networkId, filter);
         }
 
         @Override
         public void addPromise(UUID networkId, ItemStack filter, boolean ignoreData, int amount,
                                String ownerKey, String targetAddress, int ttl) {
-            RequestPromiseQueue promises = Create.LOGISTICS.getQueuedPromises(networkId);
-            if (promises != null) {
-                ItemStack promiseStack = filter.copy();
-                if (ignoreData) promiseStack.set(CreateFactoryController.FUZZY_PROMISE.get(), true);
-                promises.add(new ControllerPromise(new BigItemStack(promiseStack, amount), ownerKey, targetAddress, ttl));
-            }
+            ItemStack promiseStack = filter.copy();
+            if (ignoreData) promiseStack.set(CreateFactoryController.FUZZY_PROMISE.get(), true);
+            ItemLogisticsBackend.INSTANCE.addPromise(networkId, promiseStack, amount, ownerKey, targetAddress, ttl);
         }
     };
 
@@ -1054,7 +1030,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
         LogisticsControlCompat.beginDispatch(filter);
         try {
-            List<Multimap<PackagerBlockEntity, PackagingRequest>> dispatch = new ArrayList<>();
+            List<Runnable> dispatch = new ArrayList<>();
             List<Map.Entry<UUID, List<BigItemStack>>> fluidNetworks = new ArrayList<>();            // CFL/CreateFluid (Create logistics)
             for (Map.Entry<UUID, List<BigItemStack>> netEntry : dispatchedDemand.entrySet()) {
                 UUID net = netEntry.getKey();
@@ -1083,25 +1059,21 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
                 }
                 PackageOrderWithCrafts order =
                     new PackageOrderWithCrafts(new PackageOrder(netItems), crafts);
-                Multimap<PackagerBlockEntity, PackagingRequest> found =
-                    LogisticsManager.findPackagersForRequest(net, order, null, recipeAddress);
-                if (found.isEmpty()) return;     // no packager could serve this network
-                for (PackagerBlockEntity packager : found.keySet())
-                    if (packager.isTooBusyFor(RequestType.RESTOCK)) return;
-                dispatch.add(found);
+                Runnable send = ItemLogisticsBackend.INSTANCE.planGaugeRequest(net, order, recipeAddress);
+                if (send == null) return;     // no packager could serve this network, or one is busy
+                dispatch.add(send);
             }
 
             for (Map.Entry<UUID, List<BigItemStack>> netEntry : fluidNetworks) {
                 PackageOrderWithCrafts order =
                     new PackageOrderWithCrafts(new PackageOrder(netEntry.getValue()), crafts);
-                if (!LogisticsManager.broadcastPackageRequest(netEntry.getKey(), RequestType.RESTOCK, order, null, recipeAddress)) {
+                if (!ItemLogisticsBackend.INSTANCE.broadcast(netEntry.getKey(), RequestType.RESTOCK, order, recipeAddress)) {
                     setConnectionsSuccess(false);
                     return;
                 }
             }
 
-            for (Multimap<PackagerBlockEntity, PackagingRequest> req : dispatch)
-                LogisticsManager.performPackageRequests(req);
+            dispatch.forEach(Runnable::run);
             setConnectionsSuccess(true);
             addPromise(networkId, filter, ignoreData, Math.max(1, recipeOutput) * batch * scaler);
             controller.setChanged();

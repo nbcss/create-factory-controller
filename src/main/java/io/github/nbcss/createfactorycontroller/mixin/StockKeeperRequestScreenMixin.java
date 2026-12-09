@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * Hides the stock-count label on Promise Blueprint entries in the Stock Keeper item list
  */
-@Mixin(StockKeeperRequestScreen.class)
+@Mixin(value = StockKeeperRequestScreen.class, priority = 1500)
 public abstract class StockKeeperRequestScreenMixin {
 
     @Shadow int windowHeight;
