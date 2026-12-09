@@ -112,9 +112,9 @@ public class LogisticsConnection extends Connection {
     public List<Component> getInfoTooltip(ComponentHolder holder) {
         if (!(holder.componentAt(from) instanceof LogisticsSource source))
             return List.of();
-        Component itemName = FluidCompat.filterName(source.logisticsItem()).copy().withStyle(ChatFormatting.WHITE);
+        Component name = FluidCompat.filterName(source.logisticsItem()).copy().withStyle(ChatFormatting.WHITE);
         return List.of(
-                Component.translatable("createfactorycontroller.connection.info.item", itemName)
+                Component.translatable("createfactorycontroller.connection.info.requesting", name)
                         .withStyle(ChatFormatting.GRAY));
     }
 
