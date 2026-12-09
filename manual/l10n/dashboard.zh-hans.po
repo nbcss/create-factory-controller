@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-04 18:00+1100\n"
-"PO-Revision-Date: 2026-10-20 06:35+0000\n"
+"PO-Revision-Date: 2026-12-04 09:05+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/dashboard/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.7.1\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title =
 #: ../src/dashboard.adoc:1
@@ -226,7 +226,7 @@ msgstr "框选多个组件"
 #. type: #selecting
 #: ../src/dashboard.adoc:88
 msgid "When components are selected, drag on any of them to move all selected components. Likewise, kbd:[Shift]-clicking on any of them removes all selected components from the board. Selected components can be saved as xref:blueprint.adoc[blueprints]."
-msgstr "选中多个组件后，拖动其中任意一个即可一起移动所有选中组件；同样地，如果按住 kbd:[Shift] 单击其中任意一个组建，则会从面板中移除所有选中组件。被选中的组件可以被保存为xref:blueprint.adoc[蓝图]。"
+msgstr "选中多个组件后，拖动其中任意一个即可一起移动所有选中组件；同样地，如果按住 kbd:[Shift] 单击其中任意一个组件，则会从面板中移除所有选中组件。被选中的组件可以被保存为xref:blueprint.adoc[蓝图]。"
 
 #. type: Title ==
 #: ../src/dashboard.adoc:90

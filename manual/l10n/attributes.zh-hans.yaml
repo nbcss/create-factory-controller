@@ -21,3 +21,20 @@ site-credit-authors-leadin: 编著：
 site-credit-translators-leadin: 翻译：
 site-nav-change-version: 更改版本
 site-nav-version-latest: 最新
+privacy-policy:
+  link-title: 隐私
+  title: 隐私政策
+  content:
+    preamble: |
+      本网站收集以下信息，以供维护者了解其内容的阅读频率以及读者类型。
+    items:
+      pages: 被阅读的页面。
+      time: 访问时的本地时间。
+      geolocation: 根据您的 IP 地址推断出的国家或城市。
+      ip: IP 地址，移除最后 %<ip_remove_bytes>d 个字节后 。
+      browser: 浏览器的用户代理和语言。
+      referrer: 将您引导至此的网页或应用。
+    postamble: |
+      这些信息被收集在由维护者所控制的服务器上，未使用第三方分析工具。原始分析日志会在 %<log_retain_days>d 天后删除。未使用 cookie 进行追踪。
+  opt-out:
+    preamble: 欲退出请见下方说明，一个 cookie 将用于记住此选择。
