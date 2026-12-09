@@ -949,9 +949,11 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         for (RequestMode m : RequestMode.values()) {
             lines.selector(Component.translatable(m.translationKey), m == requestMode);
         }
-        return lines.wrapped(Component.translatable(requestMode.translationKey + ".desc")
-                        .withColor(TooltipBuilder.SELECTOR_DESCRIPTION_COLOR))
-                .line(Component.translatable("createfactorycontroller.gui.request_mode.change_tip")
+        lines.wrapped(Component.translatable(requestMode.translationKey + ".desc")
+                .withColor(TooltipBuilder.SELECTOR_DESCRIPTION_COLOR));
+        if (requestMode.allowsOrder() && addressBox.getValue().isBlank())
+            lines.line(CreateLang.translate("gui.factory_panel.address_missing").style(ChatFormatting.RED).component());
+        return lines.line(Component.translatable("createfactorycontroller.gui.request_mode.change_tip")
                         .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC))
                 .build();
     }

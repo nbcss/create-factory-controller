@@ -58,7 +58,7 @@
 - [DONE] Component Search
 - [DONE] Scroll to change gauge request mode, change redstone link button form
 - [DONE] API to register new logistics gauge
-- [TODO] Ponder category
+- [DONE] Ponder category
 - [TODO] Expand controller settings screen
 - [TODO] Visual variant (rotate) of components
 - [TODO] GUI for button/lever component

@@ -378,5 +378,8 @@
   "createfactorycontroller.subtitle.controller.open": "Factory controller opens",
   "createfactorycontroller.subtitle.controller.close": "Factory controller closes",
   "createfactorycontroller.subtitle.gauge.open": "Gauge panel opens",
-  "createfactorycontroller.subtitle.gauge.close": "Gauge panel closes"
+  "createfactorycontroller.subtitle.gauge.close": "Gauge panel closes",
+
+  "createfactorycontroller.ponder.tag.factory_controller": "Factory Controller",
+  "createfactorycontroller.ponder.tag.factory_controller.description": "Items that can be placed in, or related to the Factory Controller"
 }

@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Collection;
 import java.util.List;
@@ -44,7 +45,7 @@ public interface VirtualComponentBehaviour {
         public boolean includesServerOnly() { return serverOnly; }
     }
 
-    interface Type {
+    interface Type extends Comparable<Type> {
         String id();
         List<ResourceLocation> items();
         int color();
@@ -66,6 +67,9 @@ public interface VirtualComponentBehaviour {
         default boolean isPreconfigured(ItemStack stack) { return false; }
         /** Turns world factory panels into this component on schematic import; null for none. */
         @Nullable default SchematicImporter schematicImporter() { return null; }
+
+        @Override
+        default int compareTo(Type o) { return order().compareTo(o.order()); }
     }
 
     /** The registry id of this component's kind ({@code "GAUGE"}, {@code "FLUID_GAUGE"}, …). */

@@ -7,6 +7,8 @@ import io.github.nbcss.createfactorycontroller.content.render.ProductionPatternR
 import io.github.nbcss.createfactorycontroller.content.render.TerminalHoverTip;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ProductionOrdersTab;
+import io.github.nbcss.createfactorycontroller.content.ponder.CfcPonderPlugin;
+import net.createmod.ponder.foundation.PonderIndex;
 import io.github.nbcss.createfactorycontroller.registry.CFCItems;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -114,6 +116,7 @@ public class CreateFactoryControllerClient {
             if (DeployerCompat.isLoaded())
                 ClientRegisterHelpers.registerStockKeeperTab(ProductionOrdersTab::new);
             CFCItems.onClientSetup();
+            PonderIndex.addPlugin(new CfcPonderPlugin());
             RegisterGaugeScreenStylesEvent styles = new RegisterGaugeScreenStylesEvent();
             BuiltInGaugeStyles.register(styles);
             ModLoader.postEvent(styles);

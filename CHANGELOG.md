@@ -10,6 +10,7 @@ Features:
 - Added keybinding "Return Component" (default right-click) to return current cursor item back to inventory.
 - Recipe Settings Screen can now right-click save button to save without close.
 - Gauge Recipe Screen can now click output slot to open recipe page when JEI is installed.
+- Added ponder tag for factory controller items.
 
 Changes:
 - Increase address length limit in gauge and redstone requester to 100 characters.
@@ -20,9 +21,11 @@ Changes:
 Bugfixes:
 - Fixed clipboard icon in address editor box is sometime missing, and tooltip render below JEI items.
 - Fixed production pattern item crash game when in table cloth/factory gauge when order too many items.
+- Fixed import Repackaged Fluid Gauge to controller may use incorrect output value unit.
 - Fixed JEI highlight box may not correctly move by controller screen.
 
 Compatibility:
+- [Important] For Repackaged user, this version changed compat data structure. Once upgraded, you cannot change Factory Controller back to 1.2 version, otherwise repackaged fluid gauge settings could lose. Backup before upgrade.
 - Gas Factory Gauge from Create: Crafted Beginning can now be placed in factory controller.
 - Refactor internal structure to allow external mod to register new logistics gauge.
 - External gauge is now using their UI texture & package model.
