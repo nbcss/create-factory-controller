@@ -22,17 +22,15 @@ privacy-policy:
   link-title: Privacy
   title: Privacy Policy
   content:
-    preamble: |
-      This website collects the following information for the maintainers to know about how often the contents are read, and by what kind of audience.
+    preamble: "To help the maintainers understand how often the contents are read, and by what kind of audience, this website collects the following information:"
     items:
       pages: The pages you have read.
-      time: Local time of your visit.
-      geolocation: Country or city inferred from your IP address.
+      time: Local time and duration of your visit.
+      geolocation: Country, city and ISP inferred from your IP address.
       ip: IP address with the last %<ip_remove_bytes>d bytes removed.
       browser: Browser user-agent and language.
       referrer: The web page or application that directed you here.
-    postamble: |
-      This information is collected onto servers under the maintainers' control, no third-party analytics are used. Raw analytics logs are deleted after %<log_retain_days>d days. No cookies are used for tracking.
+    postamble: This information is collected onto servers under the maintainers' control, no third-party analytics are used. Raw analytics logs are deleted after %<log_retain_days>d days, with aggregate data remaining. No cookies are used for tracking.
   opt-out:
     preamble: See below to opt out, a cookie will be used to remember this choice.
 
