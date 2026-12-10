@@ -183,7 +183,7 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
         if (state.hasProperty(BlockStateProperties.POWERED))
             state = state.setValue(BlockStateProperties.POWERED, powered);
         GuiGameElement.of(state).rotateBlock(30, 45, 0).scale(30).at(0, 0, 100)
-                .render(gfx, panelX + PANEL_W + 12, panelY + PANEL_H - 16);
+                .render(gfx, panelX + PANEL_W + 12, panelY + PANEL_H - 10);
     }
 
     @Override
