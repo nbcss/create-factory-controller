@@ -58,6 +58,11 @@ GEM
     nokogiri (1.19.4-x86_64-linux-musl)
       racc (~> 1.4)
     ostruct (0.6.3)
+    pagefind (1.6.0)
+    pagefind (1.6.0-aarch64-linux)
+    pagefind (1.6.0-arm64-darwin)
+    pagefind (1.6.0-x86_64-darwin)
+    pagefind (1.6.0-x86_64-linux)
     racc (1.8.1)
     rake (13.4.2)
     sass-embedded (1.101.6-aarch64-linux-gnu)
@@ -98,6 +103,7 @@ DEPENDENCIES
   font-awesome-sass (~> 6.7.2)
   nokogiri (~> 1.19.4)
   ostruct (>= 0.6.3)
+  pagefind (~> 1.6)
   rake (~> 13.4.2)
   sass-embedded (~> 1.101.6)
 
@@ -131,6 +137,11 @@ CHECKSUMS
   nokogiri (1.19.4-x86_64-linux-gnu) sha256=379fae440b28915e3f19d752ce2dcf8465ed2b2fbefd2a7ca0dd497bc981a06a
   nokogiri (1.19.4-x86_64-linux-musl) sha256=17dfb7c1fa194ae02fbf7c51a7afc8d278045ab3fdacfd86f91d02d7b274470b
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
+  pagefind (1.6.0) sha256=d437b68ff3d063a0fceb8f5f66b1dfe3b210cf4925d07f671340f6b0df885df0
+  pagefind (1.6.0-aarch64-linux) sha256=aee06f90153d262c31cee4e89a7d034b249216a28bfa2a2b994299fb52ecce05
+  pagefind (1.6.0-arm64-darwin) sha256=73056987c7b604a35b41c5dbdc51ad1cd7c92e819f861a073caf68e2144927d8
+  pagefind (1.6.0-x86_64-darwin) sha256=a674275ad32aa4ef75bf3b1d53da1459bcc7dfcd41deb8e31347bec33d9d25eb
+  pagefind (1.6.0-x86_64-linux) sha256=cac64f8d8215788160212618b47a3ad20f08877475d35b4a25f0a25281a28724
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
   sass-embedded (1.101.6-aarch64-linux-gnu) sha256=6835585750627925a35070485d7fa055dcc39fe1713a596af15589d62ce4f9d3
