@@ -167,17 +167,45 @@
       <pagefind-modal></pagefind-modal>
       <link href="../pagefind/pagefind-component-ui.css" rel="stylesheet">
       <script src="../pagefind/pagefind-component-ui.js" type="module"></script>
+
       <script type="module">
       PagefindComponents.configureInstance('default', {
           baseUrl: new URL("../", location).toString(),
           bundlePath: "../pagefind/",
       });
-      const searchButton = document.querySelector('.toc-menu-search');
-      searchButton.querySelector('a').innerText = PagefindComponents.getInstanceManager().getInstance('default').translate('placeholder');
-      searchButton.style.display = null;
-      searchButton.querySelector('a').addEventListener('click', (event) => {
+      const pagefindModal = document.querySelector('pagefind-modal');
+
+      // Setup search button.
+      const searchButtonContainer = document.querySelector('.toc-menu-search');
+      searchButtonContainer.style.display = null;
+      const searchButton = searchButtonContainer.querySelector('a');
+      searchButton.innerText = PagefindComponents.getInstanceManager().getInstance('default').translate('placeholder');
+      searchButton.addEventListener('click', (event) => {
         event.preventDefault();
-        document.querySelector('pagefind-modal').open();
+        pagefindModal.open();
+      });
+
+      // Activate search with Ctrl/Cmd+K.
+      const isMacOs = /\bMac OS\b/.test(navigator.userAgent);
+      searchButton.ariaKeyShortcuts = isMacOs ? 'Meta+K' : 'Control+K';
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'k' || event.isComposing || event.altKey || event.shiftKey || (isMacOs ?
+          event.ctrlKey || !event.metaKey :
+          !event.ctrlKey || event.metaKey
+        )) return;
+        const activeElement = document.activeElement;
+        if (activeElement && (activeElement.matches('input, textarea, select') || activeElement.isContentEditable)) return;
+        event.preventDefault();
+        pagefindModal.open();
+      });
+
+      // Passthough dark mode to Pagefind.
+      const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
+      (cb => {
+        cb(darkMode);
+        darkMode.addEventListener('change', cb);
+      })(event => {
+        pagefindModal.dataset.pfTheme = event.matches ? "dark" : "";
       });
       </script>
     <% end %>
