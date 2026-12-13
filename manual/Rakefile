@@ -1,4 +1,5 @@
 require 'rake/clean'
+require 'ostruct'
 require 'erb'
 require 'yaml'
 require 'asciidoctor'
@@ -21,18 +22,18 @@ def LANGS.default() first end
 def LANGS.default?(x) x == first end
 
 # Flag tasks
-global_flags = {}
+global_flags = OpenStruct.new
 desc 'Disallow search engine index in HTML'
-task :noindex do global_flags[:noindex] = true end
+task :noindex do global_flags.noindex = true end
 
 desc 'Set the displayed branch name'
-task :display_branch, [:value] do |_, args| global_flags[:display_branch] = args.value end
+task :display_branch, [:value] do |_, args| global_flags.display_branch = args.value end
 
 desc 'Set the site canonical URL base'
-task :canonical_url_base, [:value] do |_, args| global_flags[:canonical_url_base] = args.value end
+task :canonical_url_base, [:value] do |_, args| global_flags.canonical_url_base = args.value end
 
 desc 'Enable Pagefind and provide its executable'
-task :pagefind, [:value] do |_, args| global_flags[:pagefind] = args.value end
+task :pagefind, [:value] do |_, args| global_flags.pagefind = args.value end
 
 desc 'Enable Matomo tracking and provide its URL and site ID'
 task :tracking_matomo, [:url, :site_id] do |_, args| args.each{|k, v| global_flags[:"tracking_matomo_#{k}"] = v} end
@@ -63,12 +64,18 @@ task :build => [:assets, 'po4a:translate'] do
       }.merge(attributes.transform_keys{|k| "#{k}@"}),
     }
 
+    # Parameters shared among documents of this language
+    shared_params = OpenStruct.new(
+      language: lang,
+      languages: LANGS,
+    )
+
     # Load index.adoc for the TOC and version
     index_doc = ["translated/#{lang}/index.adoc", 'src/index.adoc']
     .find(&File.method(:exist?))
     .then{|f| Asciidoctor.load_file f, adoc_options }
-    mod_version = index_doc.attributes['mod-version']
-    manual_toc = Util.html_strip index_doc.find_by(id: 'manual-toc')[0].convert, layers: 2
+    shared_params.mod_version = index_doc.attributes['mod-version']
+    shared_params.manual_toc = Util.html_strip index_doc.find_by(id: 'manual-toc')[0].convert, layers: 2
 
     # Generate page for each source document, or its translation missing page
     Dir.glob('*.adoc', base: 'src').each do |src_file|
@@ -97,14 +104,11 @@ task :build => [:assets, 'po4a:translate'] do
           authors: authors,
           translators: translators,
           attributes: attributes,
-          language: lang,
-          languages: LANGS,
-          mod_version: mod_version,
-          manual_toc: manual_toc,
+          **shared_params.to_h,
           page_toc: page_toc,
           url_path: url_path,
           output_path: output_path,
-          **global_flags,
+          **global_flags.to_h,
         )
         verbose(false) { mkdir_p File.dirname(output_path) }
         File.write output_path, layout.result(context.binding)
@@ -115,13 +119,10 @@ task :build => [:assets, 'po4a:translate'] do
 
         context = ERBContext.new(
           attributes: attributes,
-          language: lang,
-          languages: LANGS,
-          mod_version: mod_version,
-          manual_toc: manual_toc,
+          **shared_params.to_h,
           url_path: url_path,
           output_path: output_path,
-          **global_flags,
+          **global_flags.to_h,
         )
         template = ERB.new File.read 'src/template/translation-missing.erb'
         context.content = template.result context.binding
@@ -130,20 +131,17 @@ task :build => [:assets, 'po4a:translate'] do
       end
     end
 
-    if global_flags[:tracking_matomo_url]
+    if global_flags.tracking_matomo_url
       url_path = "/#{lang}/privacy-policy.html"
       output_path = File.join('build', url_path)
       puts "Generate page #{output_path}" if verbose
 
       context = ERBContext.new(
         attributes: attributes,
-        language: lang,
-        languages: LANGS,
-        mod_version: mod_version,
-        manual_toc: manual_toc,
+        **shared_params.to_h,
         url_path: url_path,
         output_path: output_path,
-        **global_flags,
+        **global_flags.to_h,
       )
       template = ERB.new File.read "src/template/privacy-policy.erb"
       context.content = template.result context.binding
@@ -160,8 +158,8 @@ task :build => [:assets, 'po4a:translate'] do
     File.write output_path, template.result(context.binding)
   end
 
-  if global_flags[:pagefind]
-    sh *%W(#{global_flags[:pagefind]} --site build)
+  if global_flags.pagefind
+    sh *%W(#{global_flags.pagefind} --site build)
   end
 end
 
