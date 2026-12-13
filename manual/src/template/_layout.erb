@@ -127,8 +127,13 @@
                   <% languages.each do |lang| %>
                     <li><a rel="alternate" hreflang="<%= lang %>" href="../<%= lang %>/<%= h url_path.split('/', -1).last %>" lang="<%= lang %>">
                       <%= lang_name lang %>
+                      <span class="lang-translation-progress"><%= h translation_progress[lang].then{|n| "#{(n*100).floor}%" if n } %></span>
                     </a></li>
                   <% end %>
+                  <li><a href="<%= h translation_contribute_url %>" class="lang-add">
+                    <i class="fa-solid">+</i>
+                    <%= t 'site-nav-help-translate' %>
+                  </a></li>
                 </ul>
               </div>
             </li>
@@ -156,7 +161,6 @@
         <% if translators && translators.any? %>
           <div><%= h t 'site-credit-translators-leadin' %> <%= h translators.join(', ') %></div>
         <% end %>
-        <div><a href="<%= h translation_contribute_url %>"><%= h t 'site-nav-help-translate' %></a></div>
         <% if tracking_matomo_url %>
           <div><a rel="privacy-policy" href="privacy-policy.html"><%= h t 'privacy-policy.link-title' %></a></div>
         <% end %>

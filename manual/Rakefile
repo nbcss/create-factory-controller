@@ -5,6 +5,7 @@ require 'yaml'
 require 'asciidoctor'
 require 'asciidoctor-html5s'
 require 'nokogiri'
+require 'gettext/po_parser'
 require 'sass-embedded'
 require 'font-awesome-sass'
 require_relative 'lib/replacements'
@@ -40,12 +41,10 @@ namespace 'flag' do
   task :tracking_matomo, [:url, :site_id] do |_, args| args.each{|k, v| global_params[:"tracking_matomo_#{k}"] = v} end
 end
 
-global_params.translation_contribute_url = "https://weblate.fiveyellowmice.com/engage/create-factory-controller/"
-
 
 task default: :build
 desc "Build HTML for all languages"
-task :build => [:assets, 'po4a:translate'] do
+task :build => [:assets, 'po4a:translate', :translation_progress] do
 
   layout = ERB.new File.read 'src/template/_layout.erb'
 
@@ -198,6 +197,38 @@ namespace 'po4a' do
     end
   end
 
+end
+
+
+global_params.translation_contribute_url = "https://weblate.fiveyellowmice.com/engage/create-factory-controller/"
+
+desc 'Calculate translation progress'
+task :translation_progress do
+  parser = GetText::POParser.new
+  parser.ignore_fuzzy = false
+  parser.report_warning = false
+
+  pots = Dir.glob('*.adoc', base: 'src')
+  .map {|f| File.basename f, '.adoc' }
+  .to_h do |document|
+    pot = parser.parse_file "l10n/#{document}.pot", GetText::PO.new
+    [document, pot.reject{|s| s.header? || s.obsolete? }]
+  end
+  total = pots.values.sum(&:size).to_f
+
+  all_progress = LANGS.drop(1).to_h do |lang|
+    translated = pots.sum do |document, entries|
+      path = "l10n/#{document}.#{lang}.po"
+      next 0 unless File.exist? path
+      po = parser.parse_file path, GetText::PO.new
+      entries.filter_map {|s| po[s.msgctxt, s.msgid] }
+      .count(&:translated?)
+    end
+    [lang, total.zero? ? 1.0 : translated / total]
+  end
+
+  puts "Translation progress: " + all_progress.to_s
+  global_params.translation_progress = all_progress
 end
 
 
