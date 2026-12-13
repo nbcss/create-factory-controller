@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-10-19 22:14+1100\n"
+"POT-Creation-Date: 2026-12-14 00:30+1100\n"
 "PO-Revision-Date: 2026-10-20 06:35+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/home/zh_Hans/>\n"
@@ -19,25 +19,25 @@ msgstr ""
 "X-Generator: Weblate 2026.7.1\n"
 
 #. type: #manual-toc
-#: ../src/components.adoc:14 ../src/index.adoc:19
+#: ../src/components.adoc:14 ../src/index.adoc:26
 #, no-wrap
 msgid "xref:factory-gauge.adoc[Factory Gauge]"
 msgstr "xref:factory-gauge.adoc[工厂仪表]"
 
 #. type: #manual-toc
-#: ../src/components.adoc:29 ../src/index.adoc:20
+#: ../src/components.adoc:29 ../src/index.adoc:27
 #, no-wrap
 msgid "xref:redstone-link.adoc[Redstone Link]"
 msgstr "xref:redstone-link.adoc[无线红石信号终端]"
 
 #. type: #manual-toc
-#: ../src/components.adoc:34 ../src/index.adoc:21
+#: ../src/components.adoc:34 ../src/index.adoc:28
 #, no-wrap
 msgid "xref:electron-tube.adoc[Electron Tube]"
 msgstr "xref:electron-tube.adoc[电子管]"
 
 #. type: #manual-toc
-#: ../src/components.adoc:39 ../src/index.adoc:22
+#: ../src/components.adoc:39 ../src/index.adoc:29
 #, no-wrap
 msgid "xref:arithmetic-tube.adoc[Arithmetic Tube]"
 msgstr "xref:arithmetic-tube.adoc[算术管]"
@@ -49,53 +49,58 @@ msgid "Create: Factory Controller Manual"
 msgstr "机械动力：工厂控制台手册"
 
 #. type: Plain text
-#: ../src/index.adoc:4
+#: ../src/index.adoc:11
+msgid "link:{curseforge-url}[CurseForge] | link:{modrinth-url}[Modrinth] | link:{github-url}[GitHub]"
+msgstr ""
+
+#. type: Plain text
+#: ../src/index.adoc:13
 msgid "Create: Factory Controller provides a block called the \"`factory controller`\", which allows you to place factory gauges and other components on a virtual board stored inside the block. Factory gauges placed in factory controllers also receive many functional enhancements."
 msgstr "机械动力：工厂控制台提供了一个名叫“工厂控制台”的方块，使你能够将工厂仪表和其它组件放置在方块内的一个虚拟面板中。模组同时也对工厂仪表进添加了许多扩展功能。"
 
 #. type: Plain text
-#: ../src/index.adoc:6
+#: ../src/index.adoc:15
 msgid "You do not need to read this manual in full to use the mod. The manual serves to provide a reference to the features of the mod, especially to those that are difficult to explain fully in the UI."
 msgstr "你无需完整阅读本手册即可使用此模组。本手册旨在提供模组功能的参考信息，特别是那些在界面中难以完全解释的功能。"
 
 #. type: Plain text
-#: ../src/index.adoc:10
+#: ../src/index.adoc:17
 msgid "This manual corresponds to version {mod-version} of the mod. Information may be incorrect for other versions."
 msgstr "本手册适用于 {mod-version} 版本的模组，信息对其他版本可能不准确。"
 
 #. type: Title ==
-#: ../src/index.adoc:12
+#: ../src/index.adoc:19
 #, no-wrap
 msgid "{toc-title}"
 msgstr "{toc-title}"
 
 #. type: #manual-toc
-#: ../src/index.adoc:16
+#: ../src/index.adoc:23
 msgid "xref:factory-controller.adoc[Factory Controller]"
 msgstr "xref:factory-controller.adoc[工厂控制台]"
 
 #. type: #manual-toc
-#: ../src/index.adoc:17
+#: ../src/index.adoc:24
 msgid "xref:dashboard.adoc[Dashboard]"
 msgstr "xref:dashboard.adoc[控制台界面]"
 
 #. type: #manual-toc
-#: ../src/index.adoc:18
+#: ../src/index.adoc:25
 msgid "xref:components.adoc[Components]"
 msgstr "xref:components.adoc[可放置组件]"
 
 #. type: #manual-toc
-#: ../src/index.adoc:23
+#: ../src/index.adoc:30
 msgid "xref:remote-terminal.adoc[Remote Terminal]"
 msgstr "xref:remote-terminal.adoc[远程终端]"
 
 #. type: #manual-toc
-#: ../src/index.adoc:24
+#: ../src/index.adoc:31
 msgid "xref:blueprint.adoc[Blueprint]"
 msgstr "xref:blueprint.adoc[蓝图]"
 
 #. type: #manual-toc
-#: ../src/index.adoc:24
+#: ../src/index.adoc:31
 msgid "xref:production-orders.adoc[Production Orders]"
 msgstr "xref:production-orders.adoc[生产订单]"
 
