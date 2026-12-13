@@ -25,7 +25,7 @@
         <nav>
           <ol>
             <% if display_branch %>
-              <li class="nav-item nav-version nav-version-fallback">
+              <li class="nav-item nav-version">
                 <a title="<%= h t 'site-nav-change-version' %>" href="../../#manual">
                   <% if display_branch == 'main' %>
                     <%= h t 'site-nav-version-latest' %> · v<%= h mod_version %>
@@ -35,9 +35,6 @@
                     <%= display_branch %>
                   <% end %>
                 </a>
-                <div class="nav-menu-container">
-                  <ul class="nav-menu"></ul>
-                </div>
                 <script>
                 document.addEventListener('DOMContentLoaded', () => {
                   fetch('../../', { mode: 'same-origin', headers: { "Cache-Control": "max-age=300" } })
@@ -55,11 +52,17 @@
                     // Populate a nav menu with other manual versions.
                     // Each link falls back to the version's index, then progressively enhanced with the same page in that version, if it is probed to exist. Probe happens when the nav menu is focused/hovered.
                     const nv = document.querySelector('.nav-version');
-                    nv.classList.remove('nav-version-fallback');
-                    const navBtn = document.querySelector('.nav-version > a');
-                    navBtn.href = "";
-                    navBtn.addEventListener('click', (e) => e.preventDefault());
-                    const navMenu = document.querySelector('.nav-version .nav-menu');
+                    const navA = document.querySelector('.nav-version > a');
+                    const navBtn = document.createElement('button');
+                    navBtn.title = navA.title;
+                    navBtn.innerHTML = navA.innerHTML;
+                    nv.replaceChild(navBtn, navA);
+                    const navMenuCntr = document.createElement('div');
+                    const navMenu = document.createElement('ul');
+                    navMenuCntr.classList.add('nav-menu-container')
+                    navMenu.classList.add('nav-menu');
+                    navMenuCntr.appendChild(navMenu);
+                    nv.appendChild(navMenuCntr);
                     let links = versUrls.map((url) => {
                       let branch = url.replace(/\/$/, '').match(/[^\/]*$/)[0].match(/(?:\:.+)?$/)[0].substr(1);
                       let li = document.createElement('li');
@@ -155,7 +158,7 @@
         <% end %>
         <div><a href="https://weblate.fiveyellowmice.com/engage/create-factory-controller/"><%= h t 'site-nav-help-translate' %></a></div>
         <% if tracking_matomo_url %>
-          <div><a href="privacy-policy.html"><%= h t 'privacy-policy.link-title' %></a></div>
+          <div><a rel="privacy-policy" href="privacy-policy.html"><%= h t 'privacy-policy.link-title' %></a></div>
         <% end %>
       </div>
     </footer>

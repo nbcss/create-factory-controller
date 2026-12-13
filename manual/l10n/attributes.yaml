@@ -7,7 +7,7 @@ site-nav-manual-home: Home
 site-nav-change-version: Change Version
 site-nav-version-latest: Latest
 site-nav-langs: Change Language
-site-nav-help-translate: Help translate this page
+site-nav-help-translate: Help translate this project
 
 site-credit-authors-leadin: "Written by:"
 site-credit-translators-leadin: "Translated by:"
@@ -16,7 +16,7 @@ no-translation:
   title: Translation Unavailable
   content: "A translated version of this page is not yet available. You may:"
   read-source-lang: Read the English version of this page
-  help-translate: Help translate this page
+  help-translate: Help translate this project
 
 privacy-policy:
   link-title: Privacy
