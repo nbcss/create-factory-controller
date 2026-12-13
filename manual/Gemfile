@@ -5,6 +5,7 @@ gem 'asciidoctor-html5s', '~> 0.5.1'
 
 gem 'rake', '~> 13.4.2'
 gem 'ostruct', '>= 0.6.3'
+gem 'gettext', '~> 3.5'
 gem 'nokogiri', '~> 1.19.4'
 gem 'ffi-icu', '~> 0.6.1'
 

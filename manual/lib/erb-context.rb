@@ -10,6 +10,7 @@ class ERBContext
     document attributes
     authors translators
     language languages
+    translation_progress
     mod_version
     manual_toc page_toc
     url_path output_path

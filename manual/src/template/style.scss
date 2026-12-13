@@ -15,7 +15,7 @@ $colors: (
   background: #ffffff,
   link: #0066cc,
   divider: #e0e0e0,
-  figcaption: #555555,
+  secondary-text: #555555,
   term-underline: #979797,
   table-border: #cccccc,
   kbd-border: #c1c1c1,
@@ -31,7 +31,7 @@ $colors-dark: (
   background: #0c0c0c,
   link: #5da7f2,
   divider: #3f3f3f,
-  figcaption: #c2c2c2,
+  secondary-text: #c2c2c2,
   term-underline: #888888,
   table-border: #505050,
   kbd-border: #5f5f5f,
@@ -247,6 +247,20 @@ header nav {
   }
 }
 
+.nav-lang-select {
+  .lang-translation-progress {
+    float: right;
+    margin-left: 0.75em;
+    color: map.get($colors, secondary-text);
+    color: var(--color-secondary-text);
+  }
+
+  .lang-add {
+    color: map.get($colors, secondary-text);
+    color: var(--color-secondary-text);
+  }
+}
+
 // TOC sidebars
 
 %nav-item-sidebar {
@@ -451,8 +465,8 @@ kbd {
 
 figcaption {
   font-size: 1em;
-  color: map.get($colors, figcaption);
-  color: var(--color-figcaption);
+  color: map.get($colors, secondary-text);
+  color: var(--color-secondary-text);
   margin: 0.3em 0;
 }
 
