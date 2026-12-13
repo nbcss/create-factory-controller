@@ -52,11 +52,11 @@ docker run --rm -v ..:/work ghcr.io/nbcss/create-factory-controller/manual-build
 
 === Site Search
 
-To generate with site search capability, prepend `pagefind` to the arguments of `rake`, for example:
+To generate with site search capability, prepend `flag:pagefind` to the arguments of `rake`, for example:
 
 [source,sh]
 ----
-rake pagefind build
+rake flag:pagefind build
 ----
 
 Site search requires a local HTTP server.
