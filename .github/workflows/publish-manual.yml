@@ -109,14 +109,14 @@ jobs:
               ;;
             *)
               DISPLAY_BRANCH="$GITHUB_REF_NAME"
-              RAKE_ARGS+=(noindex)
+              RAKE_ARGS+=(flag:noindex)
               ;;
           esac
           RAKE_ARGS+=(
-            "display_branch[$DISPLAY_BRANCH]"
-            "canonical_url_base[https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/manual$([ "$DISPLAY_BRANCH" == main ] || echo ":$DISPLAY_BRANCH")]"
-            "pagefind[pagefind_extended]"
-            "tracking_matomo[https://matomo.fiveyellowmice.com,7]"
+            "flag:display_branch[$DISPLAY_BRANCH]"
+            "flag:canonical_url_base[https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/manual$([ "$DISPLAY_BRANCH" == main ] || echo ":$DISPLAY_BRANCH")]"
+            "flag:pagefind"
+            "flag:tracking_matomo[https://matomo.fiveyellowmice.com,7]"
             build)
 
           echo "DISPLAY_BRANCH=$DISPLAY_BRANCH" | tee -a "$GITHUB_ENV"

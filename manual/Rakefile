@@ -23,20 +23,22 @@ def LANGS.default?(x) x == first end
 
 # Flag tasks
 global_flags = OpenStruct.new
-desc 'Disallow search engine index in HTML'
-task :noindex do global_flags.noindex = true end
+namespace 'flag' do
+  desc 'Disallow search engine index in HTML'
+  task :noindex do global_flags.noindex = true end
 
-desc 'Set the displayed branch name'
-task :display_branch, [:value] do |_, args| global_flags.display_branch = args.value end
+  desc 'Set the displayed branch name'
+  task :display_branch, [:value] do |_, args| global_flags.display_branch = args.value end
 
-desc 'Set the site canonical URL base'
-task :canonical_url_base, [:value] do |_, args| global_flags.canonical_url_base = args.value end
+  desc 'Set the site canonical URL base'
+  task :canonical_url_base, [:value] do |_, args| global_flags.canonical_url_base = args.value end
 
-desc 'Enable Pagefind'
-task :pagefind, [:value] do |_, args| global_flags.pagefind = true end
+  desc 'Enable Pagefind'
+  task :pagefind do |_, args| global_flags.pagefind = true end
 
-desc 'Enable Matomo tracking and provide its URL and site ID'
-task :tracking_matomo, [:url, :site_id] do |_, args| args.each{|k, v| global_flags[:"tracking_matomo_#{k}"] = v} end
+  desc 'Enable Matomo tracking and provide its URL and site ID'
+  task :tracking_matomo, [:url, :site_id] do |_, args| args.each{|k, v| global_flags[:"tracking_matomo_#{k}"] = v} end
+end
 
 
 task default: :build
