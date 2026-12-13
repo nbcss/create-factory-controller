@@ -5,7 +5,7 @@
   <p><%= h t 'no-translation.content' %></p>
   <ul class="action-list">
     <li><a id="read-source-lang" href="../<%= languages.default %>/<%= h url_path.split('/', -1).last %>"><%= h t 'no-translation.read-source-lang' %></a></li>
-    <li><a href="https://weblate.fiveyellowmice.com/engage/create-factory-controller/"><%= h t 'no-translation.help-translate' %></a></li>
+    <li><a href="<%= h translation_contribute_url %>"><%= h t 'no-translation.help-translate' %></a></li>
   </ul>
 </div>
 

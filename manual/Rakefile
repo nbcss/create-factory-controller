@@ -22,23 +22,25 @@ def LANGS.default() first end
 def LANGS.default?(x) x == first end
 
 # Flag tasks
-global_flags = OpenStruct.new
+global_params = OpenStruct.new
 namespace 'flag' do
   desc 'Disallow search engine index in HTML'
-  task :noindex do global_flags.noindex = true end
+  task :noindex do global_params.noindex = true end
 
   desc 'Set the displayed branch name'
-  task :display_branch, [:value] do |_, args| global_flags.display_branch = args.value end
+  task :display_branch, [:value] do |_, args| global_params.display_branch = args.value end
 
   desc 'Set the site canonical URL base'
-  task :canonical_url_base, [:value] do |_, args| global_flags.canonical_url_base = args.value end
+  task :canonical_url_base, [:value] do |_, args| global_params.canonical_url_base = args.value end
 
   desc 'Enable Pagefind'
-  task :pagefind do |_, args| global_flags.pagefind = true end
+  task :pagefind do |_, args| global_params.pagefind = true end
 
   desc 'Enable Matomo tracking and provide its URL and site ID'
-  task :tracking_matomo, [:url, :site_id] do |_, args| args.each{|k, v| global_flags[:"tracking_matomo_#{k}"] = v} end
+  task :tracking_matomo, [:url, :site_id] do |_, args| args.each{|k, v| global_params[:"tracking_matomo_#{k}"] = v} end
 end
+
+global_params.translation_contribute_url = "https://weblate.fiveyellowmice.com/engage/create-factory-controller/"
 
 
 task default: :build
@@ -110,7 +112,7 @@ task :build => [:assets, 'po4a:translate'] do
           page_toc: page_toc,
           url_path: url_path,
           output_path: output_path,
-          **global_flags.to_h,
+          **global_params.to_h,
         )
         verbose(false) { mkdir_p File.dirname(output_path) }
         File.write output_path, layout.result(context.binding)
@@ -124,7 +126,7 @@ task :build => [:assets, 'po4a:translate'] do
           **shared_params.to_h,
           url_path: url_path,
           output_path: output_path,
-          **global_flags.to_h,
+          **global_params.to_h,
         )
         template = ERB.new File.read 'src/template/translation-missing.erb'
         context.content = template.result context.binding
@@ -133,7 +135,7 @@ task :build => [:assets, 'po4a:translate'] do
       end
     end
 
-    if global_flags.tracking_matomo_url
+    if global_params.tracking_matomo_url
       url_path = "/#{lang}/privacy-policy.html"
       output_path = File.join('build', url_path)
       puts "Generate page #{output_path}" if verbose
@@ -143,7 +145,7 @@ task :build => [:assets, 'po4a:translate'] do
         **shared_params.to_h,
         url_path: url_path,
         output_path: output_path,
-        **global_flags.to_h,
+        **global_params.to_h,
       )
       template = ERB.new File.read "src/template/privacy-policy.erb"
       context.content = template.result context.binding
@@ -160,7 +162,7 @@ task :build => [:assets, 'po4a:translate'] do
     File.write output_path, template.result(context.binding)
   end
 
-  if global_flags.pagefind
+  if global_params.pagefind
     require 'pagefind'
     sh Pagefind.executable, '--site', 'build'
   end
