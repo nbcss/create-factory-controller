@@ -10,9 +10,9 @@ ADD Gemfile Gemfile.lock ./
 
 RUN <<END
 set -e
-apk add --no-cache build-base
+apk add --no-cache build-base libffi-dev
 bundle install
-apk del --no-cache build-base
+apk del --no-cache build-base libffi-dev
 git config --system --add safe.directory /work
 END
 
