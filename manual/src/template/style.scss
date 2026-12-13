@@ -160,7 +160,7 @@ header nav {
     display: block;
     appearance: none;
     background: transparent;
-    line-height: normal;
+    line-height: inherit;
     border: 1px solid color.change(map.get($colors, header-text), $alpha: 0.4);
     border-color: rgb(from var(--color-header-text) r g b / 0.4);
     border-radius: 4px;
