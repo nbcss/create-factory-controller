@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-14 00:30+1100\n"
-"PO-Revision-Date: 2026-10-20 06:35+0000\n"
+"PO-Revision-Date: 2026-12-13 16:42+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/home/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.7.1\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: #manual-toc
 #: ../src/components.adoc:14 ../src/index.adoc:26
@@ -51,7 +51,7 @@ msgstr "机械动力：工厂控制台手册"
 #. type: Plain text
 #: ../src/index.adoc:11
 msgid "link:{curseforge-url}[CurseForge] | link:{modrinth-url}[Modrinth] | link:{github-url}[GitHub]"
-msgstr ""
+msgstr "link:{curseforge-url}[CurseForge] | link:{modrinth-url}[Modrinth] | link:{github-url}[GitHub]"
 
 #. type: Plain text
 #: ../src/index.adoc:13
