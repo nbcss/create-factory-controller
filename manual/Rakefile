@@ -32,8 +32,8 @@ task :display_branch, [:value] do |_, args| global_flags.display_branch = args.v
 desc 'Set the site canonical URL base'
 task :canonical_url_base, [:value] do |_, args| global_flags.canonical_url_base = args.value end
 
-desc 'Enable Pagefind and provide its executable'
-task :pagefind, [:value] do |_, args| global_flags.pagefind = args.value end
+desc 'Enable Pagefind'
+task :pagefind, [:value] do |_, args| global_flags.pagefind = true end
 
 desc 'Enable Matomo tracking and provide its URL and site ID'
 task :tracking_matomo, [:url, :site_id] do |_, args| args.each{|k, v| global_flags[:"tracking_matomo_#{k}"] = v} end
@@ -159,7 +159,8 @@ task :build => [:assets, 'po4a:translate'] do
   end
 
   if global_flags.pagefind
-    sh *%W(#{global_flags.pagefind} --site build)
+    require 'pagefind'
+    sh Pagefind.executable, '--site', 'build'
   end
 end
 

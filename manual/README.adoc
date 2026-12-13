@@ -52,12 +52,14 @@ docker run --rm -v ..:/work ghcr.io/nbcss/create-factory-controller/manual-build
 
 === Site Search
 
-To generate with site search capability, download https://pagefind.app/docs/installation/#downloading-a-precompiled-binary[Pagefind]. Add `pagefind[$path_to_pagefind_executable]` before `build` when running the above commands, for example:
+To generate with site search capability, prepend `pagefind` to the arguments of `rake`, for example:
 
 [source,sh]
 ----
-rake pagefind[./vendor/pagefind_extended] build
+rake pagefind build
 ----
+
+Site search requires a local HTTP server.
 
 == Writing Source Documents
 
