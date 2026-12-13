@@ -1,5 +1,13 @@
 = Create: Factory Controller Manual
 :mod-version: 1.2.4
+:translation-contribute-url: https://weblate.fiveyellowmice.com/engage/create-factory-controller/
+:curseforge-url: https://www.curseforge.com/minecraft/mc-mods/create-factory-controller
+:modrinth-url: https://modrinth.com/mod/create-factory-controller
+:github-url: https://github.com/nbcss/create-factory-controller
+
+link:{curseforge-url}[CurseForge] |
+link:{modrinth-url}[Modrinth] |
+link:{github-url}[GitHub]
 
 Create: Factory Controller provides a block called the "`factory controller`", which allows you to place factory gauges and other components on a virtual board stored inside the block. Factory gauges placed in factory controllers also receive many functional enhancements.
 

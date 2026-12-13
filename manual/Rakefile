@@ -73,12 +73,14 @@ task :build => [:assets, 'po4a:translate', :translation_progress] do
       languages: LANGS,
     )
 
-    # Load index.adoc for the TOC and version
+    # Load index.adoc for the TOC and attributes
     index_doc = ["translated/#{lang}/index.adoc", 'src/index.adoc']
     .find(&File.method(:exist?))
     .then{|f| Asciidoctor.load_file f, adoc_options }
-    shared_params.mod_version = index_doc.attributes['mod-version']
     shared_params.manual_toc = Util.html_strip index_doc.find_by(id: 'manual-toc')[0].convert, layers: 2
+    %i(mod_version translation_contribute_url).each do |k|
+      shared_params[k] = index_doc.attributes[k.to_s.gsub('_', '-')]
+    end
 
     # Generate page for each source document, or its translation missing page
     Dir.glob('*.adoc', base: 'src').each do |src_file|
@@ -199,8 +201,6 @@ namespace 'po4a' do
 
 end
 
-
-global_params.translation_contribute_url = "https://weblate.fiveyellowmice.com/engage/create-factory-controller/"
 
 desc 'Calculate translation progress'
 task :translation_progress do
