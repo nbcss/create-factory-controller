@@ -156,7 +156,7 @@
         <% if translators && translators.any? %>
           <div><%= h t 'site-credit-translators-leadin' %> <%= h translators.join(', ') %></div>
         <% end %>
-        <div><a href="https://weblate.fiveyellowmice.com/engage/create-factory-controller/"><%= h t 'site-nav-help-translate' %></a></div>
+        <div><a href="<%= h translation_contribute_url %>"><%= h t 'site-nav-help-translate' %></a></div>
         <% if tracking_matomo_url %>
           <div><a rel="privacy-policy" href="privacy-policy.html"><%= h t 'privacy-policy.link-title' %></a></div>
         <% end %>
