@@ -213,7 +213,7 @@ class CustomArrangementEditor extends GaugeWorkModeEditor {
     @Override
     boolean inputAreaClicked(double mouseX, double mouseY, int button) {
         int slot = slotAt(mouseX, mouseY);
-        if (slot < 0) return false;
+        if (slot < 0 || button > 1) return false;
         if (button == 0 && Screen.hasShiftDown()) {   // shift-click clears the slot
             clearSlot(slot);
             return true;
