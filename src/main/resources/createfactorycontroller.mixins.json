@@ -12,6 +12,7 @@
     "PackageRepackageHelperMixin",
     "RequestPromiseQueueMixin",
     "SendPackageMixin",
+    "StockTickerBlockEntityMixin",
     "TunablePortableTickerSendOrderMixin"
   ],
   "client": [

@@ -17,6 +17,7 @@ Changes:
 - Removed "Settings" GUI title suffix for all non-gauge components.
 - Adjust toolbar button sizes.
 - Changed few component GUIs design.
+- Production pattern item will now use the monitoring item's filter settings in Stock Keeper GUI.
 
 Bugfixes:
 - Fixed clipboard icon in address editor box is sometime missing, and tooltip render below JEI items.

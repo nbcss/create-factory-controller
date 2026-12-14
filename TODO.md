@@ -64,7 +64,6 @@
 - [TODO] Visual variant (rotate) of components
 - [TODO] Shift summary for arithmetic tube
 - [TODO] Keybinding hint for relocate/connect buttons
-- [TBC] hold middle button in custom arrangement UI
 - [TODO] New Components
   - Controller IO Link
   - Paper
