@@ -323,10 +323,9 @@ header nav {
     }
   }
 
-  .toc-menu-search a::before {
-    content: "\f002";
-    font-family: "Font Awesome 6 Solid";
-    margin-right: 0.5em;
+  .toc-menu-search pagefind-modal-trigger {
+    display: block;
+    margin: 0 0.375rem 0.375rem 0.375rem;
   }
 }
 
