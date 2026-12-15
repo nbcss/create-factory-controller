@@ -95,13 +95,13 @@
                 <button><%= h t 'site-nav-manual' %></button>
                 <div class="nav-menu-container">
                   <ol class="nav-menu">
-                    <li><a href=".">
+                    <% if pagefind %>
+                      <li value="-1" class="toc-menu-search" style="display: none;"><pagefind-modal-trigger></pagefind-modal-trigger></li>
+                    <% end %>
+                    <li value="0"><a href=".">
                       <span class="toc-menu-title"><%= h t 'site-nav-manual' %></span>
                       <span class="toc-menu-home"><%= h t 'site-nav-manual-home' %></span>
                     </a></li>
-                    <% if pagefind %>
-                      <li class="toc-menu-search" style="display: none"><a role="button" href=""></a></li>
-                    <% end %>
                     <%= manual_toc %>
                   </ol>
                 </div>
@@ -177,31 +177,11 @@
           baseUrl: new URL("../", location).toString(),
           bundlePath: "../pagefind/",
       });
+      const pagefindButton = document.querySelector('pagefind-modal-trigger');
       const pagefindModal = document.querySelector('pagefind-modal');
 
-      // Setup search button.
-      const searchButtonContainer = document.querySelector('.toc-menu-search');
-      searchButtonContainer.style.display = null;
-      const searchButton = searchButtonContainer.querySelector('a');
-      searchButton.innerText = PagefindComponents.getInstanceManager().getInstance('default').translate('placeholder');
-      searchButton.addEventListener('click', (event) => {
-        event.preventDefault();
-        pagefindModal.open();
-      });
-
-      // Activate search with Ctrl/Cmd+K.
-      const isMacOs = /\bMac OS\b/.test(navigator.userAgent);
-      searchButton.ariaKeyShortcuts = isMacOs ? 'Meta+K' : 'Control+K';
-      document.addEventListener('keydown', (event) => {
-        if (event.key !== 'k' || event.isComposing || event.altKey || event.shiftKey || (isMacOs ?
-          event.ctrlKey || !event.metaKey :
-          !event.ctrlKey || event.metaKey
-        )) return;
-        const activeElement = document.activeElement;
-        if (activeElement && (activeElement.matches('input, textarea, select') || activeElement.isContentEditable)) return;
-        event.preventDefault();
-        pagefindModal.open();
-      });
+      // Show button.
+      document.querySelector('.toc-menu-search').style.display = null;
 
       // Passthough dark mode to Pagefind.
       const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
@@ -209,6 +189,7 @@
         cb(darkMode);
         darkMode.addEventListener('change', cb);
       })(event => {
+        pagefindButton.dataset.pfTheme = event.matches ? "dark" : "";
         pagefindModal.dataset.pfTheme = event.matches ? "dark" : "";
       });
       </script>
