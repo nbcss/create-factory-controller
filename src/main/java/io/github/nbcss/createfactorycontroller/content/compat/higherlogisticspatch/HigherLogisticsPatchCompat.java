@@ -33,7 +33,7 @@ public final class HigherLogisticsPatchCompat {
     public static @Nullable List<GlobalPos> missingLinks(UUID network) {
         if (isLoaded()) return HigherLogisticsPatchIntegration.missingLinks(network);
         LogisticsNetwork registry = Create.LOGISTICS.logisticsNetworks.get(network);
-        if (registry == null) return List.of();
+        if (registry == null || registry.totalLinks.size() == registry.loadedLinks.size()) return List.of();
         return registry.totalLinks.stream()
             .filter(link -> !registry.loadedLinks.contains(link))
             .sorted(POSITION_ORDER)
