@@ -22,7 +22,7 @@ privacy-policy:
   link-title: Privacy
   title: Privacy Policy
   content:
-    preamble: "To help the maintainers understand how often the contents are read, and by what kind of audience, this website collects the following information:"
+    preamble: This website collects the following information, in order to help the maintainers understand how often the contents are read, and by what kind of audience. This is applicable only to the website, no information is collected in-game.
     items:
       pages: The pages you have read.
       time: Local time and duration of your visit.
