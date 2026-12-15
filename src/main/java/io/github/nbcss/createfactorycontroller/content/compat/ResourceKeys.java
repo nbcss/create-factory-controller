@@ -83,6 +83,13 @@ public final class ResourceKeys {
         return ItemStack.EMPTY;
     }
 
+    /** What {@code stack} is looked up as in a recipe viewer: a key's resource, else the stack itself. */
+    public static Object ingredientOf(ItemStack stack) {
+        for (ResourceKeyProvider provider : providers)
+            if (provider.isKey(stack)) return provider.ingredientFromKey(stack);
+        return stack;
+    }
+
     /** The non-fluid key for a recipe-viewer ingredient, else EMPTY. */
     public static ItemStack keyFromIngredient(Object ingredient) {
         for (ResourceKeyProvider provider : providers) {

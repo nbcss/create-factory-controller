@@ -20,6 +20,7 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerTerminalMenu;
+import io.github.nbcss.createfactorycontroller.content.compat.viewer.IngredientDropTarget;
 import io.github.nbcss.createfactorycontroller.content.component.*;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionResolver;
@@ -109,7 +110,7 @@ import java.util.*;
 
 @IPNIgnore
 public class FactoryControllerScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+        implements PanelSyncListener, IngredientDropTarget {
     // Responsive sizing — all in GUI-scaled pixels.
     private static final int VERTICAL_MARGIN = 10;
     private static final int MIN_IMAGE_W = 215;
@@ -2017,32 +2018,34 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         return cellAtWorld(world.x, world.y);
     }
 
-    // ── JEI ghost drop (drag an item/fluid/gas from JEI onto an empty board gauge to set its filter) ──────────────
-
-    /** A board gauge offered as a JEI ghost drop target: its on-screen cell rect + the resolver that converts a dragged
-     *  ingredient into its filter. */
-    public record GhostGaugeTarget(net.minecraft.client.renderer.Rect2i area, VirtualComponentPosition pos,
-                                   GaugeFilterResolver resolver) {}
+    // ── Recipe viewer drop (drag an item/fluid/gas onto an empty board gauge to set its filter) ──────────────
 
     /** The ghost drop hitbox is the central {@value #GHOST_TARGET_SIZE}×{@value #GHOST_TARGET_SIZE} of the gauge (the
      *  gauge body), not the whole {@link #CANVAS_COMPONENT_SIZE} cell — so a drop only registers over the gauge itself. */
     private static final int GHOST_TARGET_SIZE = 8;
 
-    /** JEI drop areas of empty gauges. JEI copies the target list but keeps these instances (for the hover highlight
+    /** Drop areas of empty gauges. JEI copies the target list but keeps these instances (for the hover highlight
      *  and the drag), so {@link #placeGhostAreas} moves them in place every frame to follow pan and zoom. */
     private final Map<VirtualComponentPosition, net.minecraft.client.renderer.Rect2i> ghostAreas = new HashMap<>();
 
-    /** Every empty gauge as a JEI drop target, including off-screen ones (their area is 0×0 until panned into view). */
-    public List<GhostGaugeTarget> ghostGaugeTargets() {
-        List<GhostGaugeTarget> out = new ArrayList<>();
+    /** Every empty gauge accepting {@code ingredient}, including off-screen ones (their area is 0×0 until panned into
+     *  view). */
+    @Override
+    public List<Target> dropTargets(Object ingredient) {
+        List<Target> targets = new ArrayList<>();
+        // Resolvers are shared per gauge type: convert once per resolver, not per gauge.
+        Map<GaugeFilterResolver, ItemStack> keys = new IdentityHashMap<>();
         for (VirtualComponentWidget w : componentWidgets.values()) {
             if (!(w.behaviour() instanceof VirtualGaugeBehaviour g) || !g.filter.isEmpty()) continue;
-            net.minecraft.client.renderer.Rect2i area = ghostAreas.computeIfAbsent(w.position(),
+            ItemStack key = keys.computeIfAbsent(g.filterResolver(), r -> r.fromIngredient(ingredient));
+            if (key.isEmpty()) continue;
+            VirtualComponentPosition pos = w.position();
+            net.minecraft.client.renderer.Rect2i area = ghostAreas.computeIfAbsent(pos,
                     p -> new net.minecraft.client.renderer.Rect2i(0, 0, 0, 0));
-            placeGhostArea(w.position(), area);
-            out.add(new GhostGaugeTarget(area, w.position(), g.filterResolver()));
+            placeGhostArea(pos, area);
+            targets.add(new Target(area, () -> setGaugeFilter(pos, key)));
         }
-        return out;
+        return targets;
     }
 
     private void placeGhostAreas() {
@@ -2069,9 +2072,9 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         area.setHeight(size);
     }
 
-    /** JEI drop of a filter built by the gauge's {@link GaugeFilterResolver#fromIngredient} onto {@code pos}: set it
+    /** Drop of a filter built by the gauge's {@link GaugeFilterResolver#fromIngredient} onto {@code pos}: set it
      *  if it's still an empty gauge that accepts it. Reuses the same {@link GaugeSetItemPacket} the carried-item click path sends. */
-    public void setGaugeFilterFromJei(VirtualComponentPosition pos, ItemStack stack) {
+    private void setGaugeFilter(VirtualComponentPosition pos, ItemStack stack) {
         if (!(componentAt(pos) instanceof VirtualGaugeBehaviour g) || !g.filter.isEmpty()) return;
         if (!g.filterResolver().acceptsFilter(stack)) return;
         PacketDistributor.sendToServer(new GaugeSetItemPacket(menu.controllerPos, pos, stack.copyWithCount(1), false));

@@ -23,12 +23,15 @@ public class CfcMixinPlugin implements IMixinConfigPlugin {
         "io.github.nbcss.createfactorycontroller.mixin.TunablePortableTickerSendOrderMixin";
     private static final String CMP_NOTIFY_MIXIN =
         "io.github.nbcss.createfactorycontroller.mixin.SendPackageMixin";
+    private static final String EMI_KEY_MIXIN =
+        "io.github.nbcss.createfactorycontroller.mixin.EmiScreenManagerMixin";
 
     private static final boolean DEPLOYER_PRESENT = isModPresent("deployer");
     private static final boolean EXTRA_GAUGES_PRESENT = isModPresent("extra_gauges");
     private static final boolean CFA_PRESENT = isModPresent("create_factory_abstractions");
     private static final boolean CREATEPHANTOM_PRESENT = isModPresent("createphantom");
     private static final boolean CMP_PRESENT = isModPresent("create_mobile_packages");
+    private static final boolean EMI_PRESENT = isModPresent("emi");
 
     private static boolean isModPresent(String modId) {
         try {
@@ -46,6 +49,7 @@ public class CfcMixinPlugin implements IMixinConfigPlugin {
         if (CFA_MIXIN.equals(mixinClassName)) return CFA_PRESENT;
         if (PHANTOM_NOTIFY_MIXIN.equals(mixinClassName)) return CREATEPHANTOM_PRESENT;
         if (CMP_NOTIFY_MIXIN.equals(mixinClassName)) return CMP_PRESENT;
+        if (EMI_KEY_MIXIN.equals(mixinClassName)) return EMI_PRESENT;
         return true;
     }
 

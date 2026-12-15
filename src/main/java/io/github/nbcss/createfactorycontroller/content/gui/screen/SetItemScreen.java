@@ -13,6 +13,7 @@ import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMe
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.viewer.IngredientDropTarget;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
@@ -43,7 +44,8 @@ import java.util.List;
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class SetItemScreen extends AbstractSimiContainerScreen<FactoryControllerMenu> implements PanelSyncListener {
+public class SetItemScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
+        implements PanelSyncListener, IngredientDropTarget {
 
     private static final int FILTER_SLOT_SIZE = 16;
 
@@ -294,13 +296,15 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
         filter = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
     }
 
-    // ── JEI hooks (used by the handlers registered on this screen) ──
-    public Rect2i ghostSlotArea() { return new Rect2i(filterX(), filterY(), 16, 16); }
-    public ItemStack filterFromIngredient(Object ingredient) { return behaviour.filterResolver().fromIngredient(ingredient); }
-    /** JEI drop of a filter built by {@link #filterFromIngredient}; re-checked in case the gauge changed meanwhile. */
-    public void setGhostFromJei(ItemStack stack) {
-        if (behaviour.filterResolver().acceptsFilter(stack)) setFilter(stack);
-        updateIgnoreDataButtons();
+    @Override
+    public List<Target> dropTargets(Object ingredient) {
+        ItemStack key = behaviour.filterResolver().fromIngredient(ingredient);
+        if (key.isEmpty()) return List.of();
+        return List.of(new Target(new Rect2i(filterX(), filterY(), 16, 16), () -> {
+            // Re-checked in case the gauge changed meanwhile.
+            if (behaviour.filterResolver().acceptsFilter(key)) setFilter(key);
+            updateIgnoreDataButtons();
+        }));
     }
 
     /** Empty-filter-slot hint */
@@ -331,7 +335,9 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
                 .withStyle(net.minecraft.ChatFormatting.GRAY)).build();
     }
 
-    public List<Rect2i> extraGuiAreas() {
+    /** The decorative gauge that protrudes from the panel. */
+    @Override
+    public List<Rect2i> getExtraAreas() {
         return extraAreas;
     }
 }

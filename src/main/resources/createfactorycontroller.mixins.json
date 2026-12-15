@@ -18,6 +18,7 @@
   "client": [
     "AddressEditBoxAccessor",
     "DestinationSuggestionsAccessor",
+    "EmiScreenManagerMixin",
     "FontAccessor",
     "GuiGraphicsInvoker",
     "StockKeeperRequestScreenMixin"

@@ -310,9 +310,9 @@ public final class SearchState implements ControllerScreenElement {
         return true;
     }
 
-    /** Ctrl+F, run ahead of JEI's key handler: focuses the bar with its text selected. When already focused, blurs it
-     *  and passes the key on, so JEI's Ctrl+F focuses JEI's search; with no taker, {@link #shortcutPressed} re-focuses.
-     *  Returns whether the key was consumed. */
+    /** Ctrl+F, run ahead of the recipe viewer's key handler: focuses the bar with its text selected. When already
+     *  focused, blurs it and passes the key on, so the viewer's Ctrl+F focuses its search; with no taker,
+     *  {@link #shortcutPressed} re-focuses. Returns whether the key was consumed. */
     public boolean focusShortcut(int keyCode) {
         if (keyCode != GLFW.GLFW_KEY_F || !Screen.hasControlDown() || box == null || !box.visible) return false;
         if (box.isFocused()) {

@@ -28,6 +28,7 @@ Bugfixes:
 
 Compatibility:
 - [Important] For Repackaged user, this version changed compat data structure. Once upgraded, you cannot change Factory Controller back to 1.2 version, otherwise repackaged fluid gauge settings could lose. Backup before upgrade.
+- Added dedicated compat support for EMI.
 - Gas Factory Gauge from Create: Crafted Beginning can now be placed in factory controller.
 - Refactor internal structure to allow external mod to register new logistics gauge.
 - External gauge is now using their UI texture & package model.

@@ -22,8 +22,16 @@ public interface ResourceKeyProvider {
      */
     ItemStack keyFromCarried(ItemStack carried);
 
-    /** The key for a recipe-viewer ingredient (JEI/EMI), else {@link ItemStack#EMPTY}. */
+    /**
+     * The key for a recipe-viewer ingredient, else {@link ItemStack#EMPTY}. It is JEI's ingredient, or an
+     * {@code EmiStack} for a resource only EMI lists.
+     */
     default ItemStack keyFromIngredient(Object ingredient) {
         return ItemStack.EMPTY;
+    }
+
+    /** The reverse of {@link #keyFromIngredient}: what {@code key} is looked up as in a recipe viewer. */
+    default Object ingredientFromKey(ItemStack key) {
+        return key;
     }
 }

@@ -36,4 +36,9 @@ public final class CcbGasKeys implements ResourceKeyProvider {
     public ItemStack keyFromIngredient(Object ingredient) {
         return ingredient instanceof GasStack gas && !gas.isEmpty() ? VirtualGasItems.createVirtualItem(gas) : ItemStack.EMPTY;
     }
+
+    @Override
+    public Object ingredientFromKey(ItemStack key) {
+        return VirtualGasItems.readGasSample(key);
+    }
 }

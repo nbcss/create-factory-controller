@@ -60,6 +60,7 @@
 - [DONE] API to register new logistics gauge
 - [DONE] Ponder category
 - [DONE] GUI for button/lever component
+- [TODO] Ponder
 - [TODO] Expand controller settings screen
 - [TODO] Visual variant (rotate) of components
 - [TODO] Shift summary for arithmetic tube
@@ -71,6 +72,7 @@
   - Ranged value provider
   - Bulb
 - [TODO] Display link variable collecting
+- [TODO] Rework Logical Tube UI
 - [TODO] Hide Connections
 - [TODO] Add tracker UI to show managed address, gauges, promises
 - [TODO] Rework production order system to Production Requester

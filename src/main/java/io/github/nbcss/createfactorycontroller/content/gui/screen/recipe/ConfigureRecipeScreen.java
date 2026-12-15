@@ -32,7 +32,7 @@ import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGa
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
-import io.github.nbcss.createfactorycontroller.content.compat.jei.JeiRecipes;
+import io.github.nbcss.createfactorycontroller.content.compat.viewer.RecipeViewer;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeInfoClient;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeStyleData;
@@ -372,13 +372,13 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
                                     .style(ChatFormatting.GRAY).component())
                             .line(CreateLang.translate("gui.factory_panel.expected_output_tip_2")
                                     .style(ChatFormatting.DARK_GRAY).style(ChatFormatting.ITALIC).component());
-                    if (JeiRecipes.hasRecipes(behaviour.filter))
+                    if (RecipeViewer.hasRecipes(behaviour.filter))
                         tooltip.line(Component.translatable("createfactorycontroller.gui.open_recipe_page")
                                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
                     return tooltip.build();
                 }).onClick(button -> {
             VirtualGaugeBehaviour behaviour = getBehaviour();
-            return button == 0 && behaviour != null && JeiRecipes.showRecipes(behaviour.filter);
+            return button == 0 && behaviour != null && RecipeViewer.showRecipes(behaviour.filter);
         }).onScroll((scrollX, scrollY) -> {
             int dir = (int) Math.signum(scrollY);
             int step = hasControlDown() ? 100 : hasShiftDown() ? 10 : 1;

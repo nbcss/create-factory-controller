@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
+import io.github.nbcss.createfactorycontroller.content.compat.viewer.IngredientDropTarget;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualRedstoneLinkBehaviour;
@@ -40,7 +41,7 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
 public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+        implements PanelSyncListener, IngredientDropTarget {
 
     private static final ResourceLocation PANEL_TEX =
         ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "textures/gui/redstone_link.png");
@@ -258,11 +259,16 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
                 .build();
     }
 
-    /** JEI ghost / drop targets (screen coords). */
-    public net.minecraft.client.renderer.Rect2i redSlotArea()  { return new net.minecraft.client.renderer.Rect2i(panelX + RED_X + 1, panelY + RED_Y + 1, 16, 16); }
-    public net.minecraft.client.renderer.Rect2i blueSlotArea() { return new net.minecraft.client.renderer.Rect2i(panelX + BLUE_X + 1, panelY + BLUE_Y + 1, 16, 16); }
-    public void setRedFromJei(ItemStack stack)  { red = stack.copyWithCount(1); }
-    public void setBlueFromJei(ItemStack stack) { blue = stack.copyWithCount(1); }
+    /** Frequencies are plain items, so nothing else is accepted. */
+    @Override
+    public List<Target> dropTargets(Object ingredient) {
+        if (!(ingredient instanceof ItemStack stack) || stack.isEmpty()) return List.of();
+        return List.of(
+                new Target(new net.minecraft.client.renderer.Rect2i(panelX + RED_X + 1, panelY + RED_Y + 1, 16, 16),
+                        () -> red = stack.copyWithCount(1)),
+                new Target(new net.minecraft.client.renderer.Rect2i(panelX + BLUE_X + 1, panelY + BLUE_Y + 1, 16, 16),
+                        () -> blue = stack.copyWithCount(1)));
+    }
 
     @Override
     protected void slotClicked(@NotNull Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {

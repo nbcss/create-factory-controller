@@ -8,6 +8,7 @@ import org.anti_ad.mc.ipn.api.IPNIgnore;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
+import io.github.nbcss.createfactorycontroller.content.compat.viewer.IngredientDropTarget;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconButton;
@@ -43,7 +44,7 @@ import java.util.UUID;
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
 public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+        implements PanelSyncListener, IngredientDropTarget {
 
     private static final ResourceLocation PANEL_SPRITE =
         ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "network_settings/frame");
@@ -315,7 +316,11 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
         super.removed();
     }
 
-    // ── JEI/EMI ghost-slot hooks ──
-    public Rect2i ghostSlotArea() { return new Rect2i(panelX + ICON_X, panelY + ICON_Y, ICON_SIZE, ICON_SIZE); }
-    public void setGhostFromJei(ItemStack stack) { if (!stack.isEmpty()) icon = plainIcon(stack); }
+    /** The icon is a plain item, so nothing else is accepted. */
+    @Override
+    public List<Target> dropTargets(Object ingredient) {
+        if (!(ingredient instanceof ItemStack stack) || stack.isEmpty()) return List.of();
+        return List.of(new Target(new Rect2i(panelX + ICON_X, panelY + ICON_Y, ICON_SIZE, ICON_SIZE),
+                () -> icon = plainIcon(stack)));
+    }
 }

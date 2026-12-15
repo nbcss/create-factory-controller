@@ -71,6 +71,13 @@ repositories {
         url = "https://maven.blamejared.com"
     }
     maven {
+        name = "Sleeping Town (EMI)"
+        url = "https://repo.sleeping.town"
+        content {
+            includeGroup("dev.emi")
+        }
+    }
+    maven {
         name = "SquidDev (CC: Tweaked)"
         url = "https://maven.squiddev.cc"
         content {
@@ -127,6 +134,11 @@ def fluidRuntime = (project.findProperty('fluidRuntime') ?: 'none').toString().t
 def cleanRuntime = project.hasProperty('cleanRuntime')
 if (cleanRuntime && fluidRuntime != 'none')
     throw new GradleException("-PcleanRuntime cannot be combined with -PfluidRuntime")
+
+// Recipe viewers on the dev runtime: -PviewerRuntime=jei (default) | emi | both | none (default for -PcleanRuntime).
+def viewerRuntime = (project.findProperty('viewerRuntime') ?: (cleanRuntime ? 'none' : 'jei')).toString().toLowerCase()
+if (!(viewerRuntime in ['jei', 'emi', 'both', 'none']))
+    throw new GradleException("-PviewerRuntime must be jei, emi, both or none")
 
 // Deployer is a SOFT dependency. By default it's on the dev runtime; pass -PnoDeployer (see the
 // "runClient (No Deployer)" run config) to launch the client without it and exercise the no-Deployer code paths
@@ -288,8 +300,15 @@ dependencies {
 
     // JEI (optional): compile against the API only; run the full mod in dev for testing.
     compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
-    if (!cleanRuntime) {
+    if (viewerRuntime in ['jei', 'both']) {
         localRuntime "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    }
+
+    // EMI (optional): compiled against the full mod, as unwrapping a JEI-only ingredient (JemiStack) isn't in its API.
+    // -PviewerRuntime puts it on the dev runtime.
+    compileOnly "dev.emi:emi-neoforge:${emi_version}"
+    if (viewerRuntime in ['emi', 'both']) {
+        localRuntime "dev.emi:emi-neoforge:${emi_version}"
     }
 
     // CC: Tweaked (optional — a read-only peripheral on the factory controller; every reference to a

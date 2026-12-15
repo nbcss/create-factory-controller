@@ -11,6 +11,7 @@ import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
+import io.github.nbcss.createfactorycontroller.content.compat.viewer.IngredientDropTarget;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.requester.RedstoneRequesterBehaviour;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
@@ -51,7 +52,7 @@ import java.util.Locale;
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
 public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+        implements PanelSyncListener, IngredientDropTarget {
 
     private static final AllGuiTextures BG = AllGuiTextures.REDSTONE_REQUESTER;
     /** Offsets from Create's {@code RedstoneRequesterScreen} (its background is drawn 3px right of the origin). */
@@ -269,22 +270,22 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
         if (requester.equals(requesterPos)) this.stock = stock;
     }
 
-    // ── JEI ghost drop ──
-    public List<Rect2i> ghostSlotAreas() {
-        List<Rect2i> areas = new ArrayList<>();
-        for (int i = 0; i < RedstoneRequesterBehaviour.MAX_SLOTS; i++)
-            areas.add(new Rect2i(slotX(i), slotY(), SLOT_SIZE, SLOT_SIZE));
-        return areas;
+    @Override
+    public List<Target> dropTargets(Object ingredient) {
+        ItemStack key = keyFromIngredient(ingredient);
+        if (key.isEmpty()) return List.of();
+        List<Target> targets = new ArrayList<>();
+        for (int i = 0; i < RedstoneRequesterBehaviour.MAX_SLOTS; i++) {
+            int slot = i;
+            targets.add(new Target(new Rect2i(slotX(i), slotY(), SLOT_SIZE, SLOT_SIZE), () -> place(slot, key)));
+        }
+        return targets;
     }
 
-    public static ItemStack keyFromIngredient(Object ingredient) {
+    private static ItemStack keyFromIngredient(Object ingredient) {
         if (ingredient instanceof ItemStack stack) return stack.copyWithCount(1);
         if (ingredient instanceof FluidStack fluid) return fluid.isEmpty() ? ItemStack.EMPTY : FluidCompat.makeFluidFilter(fluid);
         return ResourceKeys.keyFromIngredient(ingredient);
-    }
-
-    public void setGhostFromJei(int slot, ItemStack key) {
-        place(slot, key);
     }
 
     // ── Input ────────────────────────────────────────────────────────────────

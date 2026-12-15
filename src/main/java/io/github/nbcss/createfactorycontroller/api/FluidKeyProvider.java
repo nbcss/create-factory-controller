@@ -34,4 +34,9 @@ public interface FluidKeyProvider extends ResourceKeyProvider {
     default ItemStack keyFromIngredient(Object ingredient) {
         return ingredient instanceof FluidStack fluid && !fluid.isEmpty() ? keyOf(fluid) : ItemStack.EMPTY;
     }
+
+    @Override
+    default Object ingredientFromKey(ItemStack key) {
+        return fluidOf(key);
+    }
 }

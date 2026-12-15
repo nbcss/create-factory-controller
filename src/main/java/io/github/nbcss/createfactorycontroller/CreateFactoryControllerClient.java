@@ -156,7 +156,7 @@ public class CreateFactoryControllerClient {
         TerminalHoverTip.INSTANCE.tick();
     }
 
-    //For JEI server key overwrite
+    //Ahead of JEI's key handler (EMI handles keys earlier still: EmiScreenManagerMixin)
     @SubscribeEvent(priority = EventPriority.HIGH)
     static void onScreenKeyPressed(ScreenEvent.KeyPressed.Pre event) {
         if (event.getScreen() instanceof FactoryControllerScreen screen && screen.onKeyPressedPre(event.getKeyCode()))
