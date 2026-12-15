@@ -712,7 +712,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         computedPassiveDemandTargetCount = Math.clamp(target, 0, unit.getMaxRequestCount());
     }
 
-    protected void setPassiveDemandTargetImmediately(int target) {
+    public void setPassiveDemandTargetImmediately(int target) {
         passiveDemandTarget = Math.clamp(target, 0, unit.getMaxRequestCount());
         computedPassiveDemandTargetCount = passiveDemandTarget;
         demandDropPending = false;
@@ -731,11 +731,17 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
      * {@link #promisedSatisfied}. An auto producer feeding this gauge calls it to size its own demand.
      */
     protected boolean canRequestIngredients() {
-        return effectiveDemandBase() > 0 && !waitingForNetwork && !isRedstonePaused() && !isMissingAddress();
+        return effectiveDemandBase() > 0 && hasReliableStock() && !isRedstonePaused() && !isMissingAddress();
+    }
+
+    /** Passive demand runs before the first complete stock reading on recovery. */
+    public boolean hasReliableStock() {
+        return !waitingForNetwork && lastSummaryRef != null;
     }
 
     protected void tickStorageMonitor() {
         if (filter.isEmpty()) {
+            lastSummaryRef = null;
             satisfied = true;
             promisedSatisfied = true;
             stockLevel = 0;
@@ -755,25 +761,29 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
         // The loose cache returns a NEW summary instance when it recomputes, so reference identity is the
         // precise "stock reading just refreshed (authoritative)" signal.
-        InventorySummary summary = getRelevantSummary();
-        boolean refreshed = summary != lastSummaryRef;
+        InventorySummary summary = waitingForNetwork ? null : getRelevantSummary();
+        boolean refreshed = summary != null && summary != lastSummaryRef;
         lastSummaryRef = summary;
 
-        int inStorage = networkStockOf(filter);
+        int inStorage = waitingForNetwork ? stockLevel : networkStockOf(filter);
         int promised = getPromised();
-        int rawSum = inStorage + promised;
 
         // Snapshot the committed state for the satisfy chime and the sync dirty-check.
         boolean wasSatisfied = satisfied;
         int prevStock = stockLevel, prevPromised = promisedCount;
         boolean prevPromiseSatisfy = promisedSatisfied;
 
-        if (inStorage >= stockLevel)   { stockLevel = inStorage; stockDropPending = false; }
-        else if (stockDropPending)     { stockLevel = inStorage; stockDropPending = false; }
-        else if (refreshed)            { stockDropPending = true; }
-        if (rawSum >= heldSum)         { heldSum = rawSum; sumDropPending = false; }
-        else if (sumDropPending)       { heldSum = rawSum; sumDropPending = false; }
-        else if (refreshed)            { sumDropPending = true; }
+        if (waitingForNetwork) {
+            stockDropPending = sumDropPending = false;
+        } else {
+            int rawSum = inStorage + promised;
+            if (inStorage >= stockLevel)   { stockLevel = inStorage; stockDropPending = false; }
+            else if (stockDropPending)     { stockLevel = inStorage; stockDropPending = false; }
+            else if (refreshed)            { stockDropPending = true; }
+            if (rawSum >= heldSum)         { heldSum = rawSum; sumDropPending = false; }
+            else if (sumDropPending)       { heldSum = rawSum; sumDropPending = false; }
+            else if (refreshed)            { sumDropPending = true; }
+        }
 
         promisedCount = promised;              // the open-promise number is always shown live (the ⏶ box)
 

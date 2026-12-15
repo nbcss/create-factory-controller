@@ -1,10 +1,7 @@
 package io.github.nbcss.createfactorycontroller.content.block;
 
 import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
-import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
-import com.simibubi.create.content.logistics.packagerLink.LogisticsNetwork;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
@@ -77,6 +74,7 @@ import net.minecraft.world.item.Items;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettings;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettingsStore;
 import io.github.nbcss.createfactorycontroller.content.network.MissingLinkStatus;
+import io.github.nbcss.createfactorycontroller.content.compat.higherlogisticspatch.HigherLogisticsPatchCompat;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -103,11 +101,6 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     /** Max characters of the controller's custom display name (clamped server-side, authoritative). */
     public static final int MAX_NAME_LENGTH = 25;
     public static final int BOARD_LIMIT = 64;
-    private static final Comparator<GlobalPos> MISSING_LINK_POSITION_ORDER = Comparator
-        .comparing((GlobalPos pos) -> pos.dimension().location().toString())
-        .thenComparingInt(pos -> pos.pos().getX())
-        .thenComparingInt(pos -> pos.pos().getY())
-        .thenComparingInt(pos -> pos.pos().getZ());
 
     public static final int DATA_VERSION = 2;
     /** Version of the data most recently {@link #read}; {@code 0} = pre-versioning. For future migration logic. */
@@ -156,8 +149,11 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     private long componentSupplyStockTime;
     private boolean componentSupplyStockDirty = true;
 
-    /** Controller-wide 20-tick snapshot of unloaded links, ordered like {@link #networks}. Runtime-only. */
+    /** Links missing from the cached stock summaries, ordered like {@link #networks}. */
     private List<MissingLinkStatus> missingLinkStatuses = List.of();
+    /** Per network: missing links, or {@code null} when the summary coverage is unknown. */
+    private final Map<UUID, List<GlobalPos>> networkMissingLinks = new HashMap<>();
+    private boolean gaugeWaitingDirty = true;
 
     public List<MissingLinkStatus> missingLinkStatuses() {
         return missingLinkStatuses;
@@ -229,6 +225,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         super.tick();
         if (level == null || level.isClientSide()) return;
         lastTickTime = level.getGameTime();
+        refreshMissingLinks();
 
         for (VirtualComponentBehaviour component : components.values())
             component.preTick();
@@ -262,49 +259,51 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         super.lazyTick();
         if (level != null && !level.isClientSide()) {
             updateRedstonePower();
-            refreshMissingLinks();
             heartbeatOrderableGauges();
+            gaugeWaitingDirty = true;
             for (VirtualComponentBehaviour component : components.values())
                 component.lazyTick();
         }
     }
 
     private void refreshMissingLinks() {
-        List<MissingLinkStatus> next = new ArrayList<>();
-        Set<UUID> missingNetworks = new HashSet<>();
+        boolean changed = false;
         for (UUID network : networks) {
-            LogisticsNetwork logisticsNetwork = Create.LOGISTICS.logisticsNetworks.get(network);
-            if (logisticsNetwork == null) continue;
-            List<GlobalPos> missing = logisticsNetwork.totalLinks.stream()
-                .filter(link -> !logisticsNetwork.loadedLinks.contains(link))
-                .sorted(MISSING_LINK_POSITION_ORDER)
-                .toList();
-            if (missing.isEmpty()) continue;
-            missingNetworks.add(network);
-            next.add(new MissingLinkStatus(network, missing));
+            boolean known = networkMissingLinks.containsKey(network);
+            List<GlobalPos> missing = HigherLogisticsPatchCompat.missingLinks(network);
+            if (!Objects.equals(networkMissingLinks.put(network, missing), missing) || !known) changed = true;
         }
-        next = List.copyOf(next);
+        if (networkMissingLinks.size() != networks.size()) {
+            networkMissingLinks.keySet().retainAll(networks);
+            changed = true;
+        }
+        if (!changed && !gaugeWaitingDirty) return;
+        gaugeWaitingDirty = false;
 
-        Set<UUID> previouslyMissing = new HashSet<>();
-        for (MissingLinkStatus status : missingLinkStatuses) previouslyMissing.add(status.network());
-        for (UUID resolved : previouslyMissing)
-            if (!missingNetworks.contains(resolved)) LogisticsManager.SUMMARIES.invalidate(resolved);
+        List<MissingLinkStatus> next = new ArrayList<>();
+        for (UUID network : networks) {
+            List<GlobalPos> missing = networkMissingLinks.get(network);
+            if (missing != null && !missing.isEmpty()) next.add(new MissingLinkStatus(network, missing));
+        }
+        if (!missingLinkStatuses.equals(next)) {
+            missingLinkStatuses = List.copyOf(next);
+            syncMissingLinks();
+        }
+        updateGaugeWaiting();
+    }
 
+    private void updateGaugeWaiting() {
         boolean gaugeChanged = false;
         for (VirtualComponentBehaviour component : components.values()) {
             if (!(component instanceof VirtualGaugeBehaviour gauge)) continue;
-            boolean waiting = !gauge.filter.isEmpty() && missingNetworks.contains(gauge.networkId);
+            List<GlobalPos> missing = networkMissingLinks.getOrDefault(gauge.networkId, List.of());
+            boolean waiting = !gauge.filter.isEmpty() && (missing == null || !missing.isEmpty());
             if (gauge.waitingForNetwork == waiting) continue;
             gauge.waitingForNetwork = waiting;
             syncComponentState(gauge.position());
             gaugeChanged = true;
         }
         if (gaugeChanged) setChanged();
-
-        if (!missingLinkStatuses.equals(next)) {
-            missingLinkStatuses = next;
-            syncMissingLinks();
-        }
     }
 
     /** Called from {@link FactoryControllerBlock#neighborChanged} so redstone edges are picked up at once. */
@@ -313,9 +312,10 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
             updateRedstonePower();
     }
 
-    /** Marks the orderable-gauge index stale; the next server tick heartbeats to {@link OrderableGaugeRegistry}. */
+    /** Gauge edits can change both orderability and waiting state without changing the stock summary. */
     public void markOrderableDirty() {
         orderableDirty = true;
+        gaugeWaitingDirty = true;
     }
 
     /** Heartbeats this controller's orderable gauges (allow-order + configured)

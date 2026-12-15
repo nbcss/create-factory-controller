@@ -96,6 +96,14 @@ config="${mod_id}.mixins.json"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="createhigherlogisticspatch"
+    type="optional"
+    reason="Detects storage links missing from the network stock summary (e.g. in non-ticking chunks) so gauges wait instead of over-requesting. Bundled inside this mod via Jar-in-Jar; guarded by HigherLogisticsPatchCompat.isLoaded(), so this mod still runs if it is removed."
+    versionRange="[${higher_logistics_patch_version},)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
     modId="createlogisticscontrol"
     type="optional"
     reason="Provides the Filter Link and its API (the virtual gauge bridge). Bundled inside this mod via Jar-in-Jar; the bridge is guarded by LogisticsControlCompat.isLoaded(), so this mod still runs if it is removed."

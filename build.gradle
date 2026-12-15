@@ -243,8 +243,8 @@ dependencies {
     compileOnly "com.simibubi.create:create-1.21.1:${create_version}"
     localRuntime "com.simibubi.create:create-1.21.1:${create_version}"
 
-    // Create: Higher Logistics Patch — developed in its own repository,
-    // Bundled via Jar-in-Jar and on the dev runtime; CFC compiles against none of its API.
+    // Higher Logistics Patch — optional at runtime (bundled via Jar-in-Jar); API used only behind HigherLogisticsPatchCompat.
+    compileOnly "io.github.nbcss.higherlogisticspatch:createhigherlogisticspatch:${higher_logistics_patch_version}"
     jarJar("io.github.nbcss.higherlogisticspatch:createhigherlogisticspatch:${higher_logistics_patch_version}")
     localRuntime "io.github.nbcss.higherlogisticspatch:createhigherlogisticspatch:${higher_logistics_patch_version}"
 
@@ -348,6 +348,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : version,
+            higher_logistics_patch_version: higher_logistics_patch_version,
             deployer_version_range : deployer_version_range,
             help_button_doc_languages: help_button_doc_languages,
     ]

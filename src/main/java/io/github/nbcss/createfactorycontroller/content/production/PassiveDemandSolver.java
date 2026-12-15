@@ -83,6 +83,7 @@ public final class PassiveDemandSolver {
         for (int i = 0; i < n; i++) if (indeg[i] == 0) queue.add(i);
 
         long[] downstreamPassive = new long[n];   // downstream-only demand for passive nodes (others stay 0)
+        boolean[] missingDownstream = new boolean[n];
         while (!queue.isEmpty()) {
             int i = queue.poll();
             VirtualGaugeBehaviour g = nodes.get(i);
@@ -102,7 +103,8 @@ public final class PassiveDemandSolver {
             // Deficit drives how many crafts to push upstream. Subtract the gap-safe held sum (stock + promised held
             // against the promise→inventory settlement dip), not the live stock/promise pair, or a just-landed item —
             // promise cleared but summary not yet refreshed — would momentarily inflate the deficit and over-request.
-            long net = gross - g.effectiveHeld();
+            boolean reliable = g.hasReliableStock();
+            long net = reliable ? gross - g.effectiveHeld() : 0;
             int output = Math.max(1, g.recipeOutput) * craftBatch(g);
             long crafts = (net > 0 && !g.filter.isEmpty()) ? Math.ceilDiv(net, output) : 0;
             long dispatches = crafts <= 0 ? 0
@@ -110,19 +112,22 @@ public final class PassiveDemandSolver {
 
             for (long[] edge : edges.get(i)) {
                 int s = (int) edge[0];
+                if (!reliable || (g.requestMode.isPassive() && missingDownstream[i]))
+                    missingDownstream[s] = true;
                 if (crafts > 0) dem[s] += (edge[2] != 0 ? dispatches : crafts) * edge[1];
                 if (--indeg[s] == 0) queue.add(s);
             }
         }
 
-        // Apply the downstream-only part. The gauge combines it with configured count and commits a decrease through
-        // its summary-refresh hold. A cycle leaves a node unprocessed (downstream 0), the safe degradation.
+        // Drop demand from unavailable consumers without waiting for the producer's next stock refresh.
         for (int i = 0; i < n; i++) {
             VirtualGaugeBehaviour g = nodes.get(i);
             if (!g.requestMode.isPassive()) continue;
             int mult = Math.max(1, g.unit.toCountMultiplier(g.filter));
             long units = downstreamPassive[i] <= 0 ? 0 : Math.ceilDiv(downstreamPassive[i], mult);
-            g.stagePassiveDemandTarget((int) Math.min(Integer.MAX_VALUE, units));
+            int target = (int) Math.min(Integer.MAX_VALUE, units);
+            if (missingDownstream[i]) g.setPassiveDemandTargetImmediately(target);
+            else g.stagePassiveDemandTarget(target);
         }
     }
 
