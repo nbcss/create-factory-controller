@@ -1,6 +1,8 @@
 package io.github.nbcss.createfactorycontroller.content.production;
 
 import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
+import io.github.nbcss.createfactorycontroller.content.logistics.OrderLinks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -11,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,7 +30,8 @@ public record ProductionOrder(int orderId,
                               String address,
                               long createdGameTime,
                               Set<UUID> subscribers,   // players to toast on complete / gauge-invalid (may be empty)
-                              List<Task> tasks) {
+                              List<Task> tasks,
+                              OrderLinks links) {
 
     /**
      * True once every task has been {@link Task.State#SENT}. An {@link Task.State#INVALID_PATTERN} task does NOT
@@ -36,6 +40,13 @@ public record ProductionOrder(int orderId,
     public boolean isComplete() {
         for (Task r : tasks)
             if (r.state != Task.State.SENT) return false;
+        return true;
+    }
+
+    /** True when no other unsent task still ships under the shared order id. */
+    public boolean isLastLink(Task task) {
+        for (Task t : tasks)
+            if (t != task && t.isActive() && ResourceKeys.backendOf(t.item).joinsOrder(t.item)) return false;
         return true;
     }
 
@@ -51,6 +62,8 @@ public record ProductionOrder(int orderId,
         ListTag list = new ListTag();
         for (Task r : tasks) list.add(r.save(registries));
         tag.put("Tasks", list);
+        tag.putLongArray("UsedLinks", links.used());
+        tag.putBoolean("FinalLinkSent", links.finalSent());
         return tag;
     }
 
@@ -63,7 +76,21 @@ public record ProductionOrder(int orderId,
         ListTag subs = tag.getList("Subscribers", Tag.TAG_INT_ARRAY);
         for (int i = 0; i < subs.size(); i++) subscribers.add(net.minecraft.nbt.NbtUtils.loadUUID(subs.get(i)));
         return new ProductionOrder(tag.getInt("OrderId"), tag.getUUID("Network"), tag.getString("Address"),
-            tag.getLong("CreatedGameTime"), subscribers, tasks);
+            tag.getLong("CreatedGameTime"), subscribers, tasks, loadLinks(tag, list, tasks));
+    }
+
+    /** Older saves fixed each task's link when the order was placed; a sent task has used its link. */
+    private static OrderLinks loadLinks(CompoundTag tag, ListTag taskTags, List<Task> tasks) {
+        if (tag.contains("UsedLinks"))
+            return new OrderLinks(BitSet.valueOf(tag.getLongArray("UsedLinks")), tag.getBoolean("FinalLinkSent"));
+        BitSet used = new BitSet();
+        boolean finalSent = false;
+        for (int i = 0; i < tasks.size(); i++) {
+            if (tasks.get(i).isActive()) continue;
+            used.set(taskTags.getCompound(i).getInt("LinkIndex"));
+            finalSent |= taskTags.getCompound(i).getBoolean("FinalLink");
+        }
+        return new OrderLinks(used, finalSent);
     }
 
     public static class Task {
@@ -98,29 +125,25 @@ public record ProductionOrder(int orderId,
 
         // Shared-order bookkeeping: all packages of one keeper order carry the same orderId.
         public final int orderId;
-        public int linkIndex;
-        public boolean finalLink;
 
         public State state = State.PROCESSING;
         public int timer = 0;                  // dispatch throttle, like the gauge's request timer
 
         public Task(UUID network, @Nullable UUID patternId, ItemStack item, int amount, String address,
-                    int orderId, int linkIndex, boolean finalLink) {
+                    int orderId) {
             this.network = network;
             this.patternId = patternId;
             this.item = item.copyWithCount(1);
             this.amount = amount;
             this.address = address;
             this.orderId = orderId;
-            this.linkIndex = linkIndex;
-            this.finalLink = finalLink;
         }
 
         /** An already-in-stock real item bundled into the order: no gauge, shipped instantly, recorded as SENT so
          *  it shows in the order entry. */
         public static Task completed(UUID network, ItemStack item, int amount, String address,
-                                     int orderId, int linkIndex, boolean finalLink) {
-            Task t = new Task(network, null, item, amount, address, orderId, linkIndex, finalLink);
+                                     int orderId) {
+            Task t = new Task(network, null, item, amount, address, orderId);
             t.state = State.SENT;
             return t;
         }
@@ -138,8 +161,6 @@ public record ProductionOrder(int orderId,
             tag.putInt("Amount", amount);
             tag.putString("Address", address);
             tag.putInt("OrderId", orderId);
-            tag.putInt("LinkIndex", linkIndex);
-            tag.putBoolean("FinalLink", finalLink);
             tag.putString("State", state.name());
             tag.putInt("Timer", timer);
             return tag;
@@ -150,7 +171,7 @@ public record ProductionOrder(int orderId,
                 tag.getUUID("Network"), tag.hasUUID("Pattern") ? tag.getUUID("Pattern") : null,
                 DeployerCompat.upgradeKey(ItemStack.parseOptional(registries, tag.getCompound("Item"))),
                 tag.getInt("Amount"), tag.getString("Address"),
-                tag.getInt("OrderId"), tag.getInt("LinkIndex"), tag.getBoolean("FinalLink"));
+                tag.getInt("OrderId"));
             try {
                 r.state = State.valueOf(tag.getString("State"));
             } catch (IllegalArgumentException e) {

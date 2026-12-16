@@ -1,6 +1,5 @@
 package io.github.nbcss.createfactorycontroller.content.logistics;
 
-import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.BigItemStack;
@@ -16,7 +15,6 @@ import io.github.nbcss.createfactorycontroller.content.promise.ControllerPromise
 import io.github.nbcss.createfactorycontroller.content.promise.PromiseCounts;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -73,13 +71,18 @@ public final class ItemLogisticsBackend implements LogisticsBackend {
         if (promises != null) promises.forceClear(key);
     }
 
+    /** Virtual fluid tanks are only packaged through the static broadcast, which picks its own order id. */
+    @Override
+    public boolean joinsOrder(ItemStack key) {
+        return !FluidCompat.isFluidFilter(key);
+    }
+
     @Override
     public boolean dispatchLink(UUID network, ItemStack key, int amount, String address,
-                                int orderId, int linkIndex, boolean finalLink) {
+                                int orderId, OrderLinks links, boolean last) {
         PackageOrderWithCrafts order = PackageOrderWithCrafts.simple(List.of(new BigItemStack(key.copy(), amount)));
-        // virtual fluid tanks are only packaged through the static broadcast, which picks its own order id
-        if (FluidCompat.isFluidFilter(key)) return broadcast(network, RequestType.RESTOCK, order, address);
-        return dispatchWithOrderId(network, RequestType.RESTOCK, order, address, orderId, linkIndex, finalLink);
+        if (!joinsOrder(key)) return broadcast(network, RequestType.RESTOCK, order, address);
+        return dispatchWithOrderId(network, RequestType.RESTOCK, order, address, orderId, links, last);
     }
 
     /** Create's {@code broadcastPackageRequest}: finds packagers and sends at once, with a random order id. */
@@ -102,14 +105,14 @@ public final class ItemLogisticsBackend implements LogisticsBackend {
     }
 
     /**
-     * Ships {@code order} to {@code address} as one <b>link</b> of a shared multi-link order so a Re-Packager merges
-     * it with the order's other links. Every produced package is stamped with the shared {@code orderId}
-     * and the given {@code linkIndex}; only the last-arriving link sets {@code finalLink}. Create's repackager
+     * Ships {@code order} to {@code address} as part of a shared multi-link order so a Re-Packager merges it with the
+     * order's other parts. Every produced package is stamped with the shared {@code orderId} and its packager's own
+     * link; only the {@code last} dispatch sets the final link. Create's repackager
      * (`PackageRepackageHelper.isOrderComplete`) walks links 0..final and won't release the order until <em>every</em>
      * link is present — so a non-final instant package waits in the repackager for the later promise packages.
      */
     public boolean dispatchWithOrderId(UUID network, RequestType type, PackageOrderWithCrafts order, String address,
-                                       int orderId, int linkIndex, boolean finalLink) {
+                                       int orderId, OrderLinks links, boolean last) {
         if (order.isEmpty()) return false;
         Multimap<PackagerBlockEntity, PackagingRequest> found =
             LogisticsManager.findPackagersForRequest(network, order, null, address);
@@ -117,16 +120,9 @@ public final class ItemLogisticsBackend implements LogisticsBackend {
         for (var packager : found.keySet())
             if (packager.isTooBusyFor(type)) return false;
 
-        // One shared final-link flag for this dispatch's link.
-        MutableBoolean finalFlag = new MutableBoolean(finalLink);
-        Multimap<PackagerBlockEntity, PackagingRequest> stamped = HashMultimap.create();
-        for (var e : found.entries()) {
-            var o = e.getValue();
-            stamped.put(e.getKey(), PackagingRequest.create(
-                o.item(), o.getCount(), o.address(), linkIndex, finalFlag,
-                o.packageCounter().intValue(), orderId, o.context()));
-        }
-        LogisticsManager.performPackageRequests(stamped);
+        LogisticsManager.performPackageRequests(links.stamp(found, last, (o, linkIndex, finalLink) ->
+            PackagingRequest.create(o.item(), o.getCount(), o.address(), linkIndex, finalLink,
+                o.packageCounter().intValue(), orderId, o.context())));
         return true;
     }
 

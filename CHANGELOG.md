@@ -24,6 +24,7 @@ Bugfixes:
 - Fixed production pattern item crash game when in table cloth/factory gauge when order too many items.
 - Fixed import Repackaged Fluid Gauge to controller may use incorrect output value unit.
 - Fixed gauge custom arrangement slot can drag item via mouse middle button key.
+- Fixed production order product package can lose item after repackaging in some rare cases.
 - Fixed JEI highlight box may not correctly move by controller screen.
 
 Compatibility:

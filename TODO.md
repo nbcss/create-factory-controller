@@ -61,7 +61,7 @@
 - [DONE] Ponder category
 - [DONE] GUI for button/lever component
 - [TODO] Ponder
-- [TODO] Promised Search Term
+- [TODO] Gauge item LOD optimization
 - [TODO] Expand controller settings screen
 - [TODO] Visual variant (rotate) of components
 - [TODO] Shift summary for arithmetic tube

@@ -7,6 +7,7 @@ import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
 import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
+import io.github.nbcss.createfactorycontroller.content.logistics.OrderLinks;
 import io.github.nbcss.createfactorycontroller.content.item.ProductionPatternItem;
 import io.github.nbcss.createfactorycontroller.content.packet.OrderNotificationPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.OrderNotificationPacket.RequestedItem;
@@ -214,31 +215,32 @@ public class ProductionOrderManager extends SavedData {
         ProductionOrderManager mgr = get(server);
         int orderId = mgr.freshOrderId();
         List<Task> produced = new ArrayList<>();
-        int linkIndex = inStock.isEmpty() ? 0 : 1;
         for (BigItemStack b : patterns) {
             ProductionTarget t = ProductionPatternItem.getTarget(b.stack);
             // A fluid/gas pattern is ordered in buckets (B) / kGU, i.e. 1000 base units
             int amount = b.count * ResourceType.of(t.display()).baseAmount;
             produced.add(new Task(t.network(), t.patternId(),
-                t.display().copy(), amount, address, orderId, linkIndex++, false));
+                t.display().copy(), amount, address, orderId));
         }
-        produced.get(produced.size() - 1).finalLink = true;
 
         List<Task> tasks = new ArrayList<>(produced);
 
         for (BigItemStack b : inStock)
             if (b.count > 0)
-                tasks.add(Task.completed(network, b.stack.copy(), b.count, address, orderId, 0, false));
+                tasks.add(Task.completed(network, b.stack.copy(), b.count, address, orderId));
 
         // Subscribers to toast on completion
         java.util.Set<UUID> subscribers = mgr.consumePendingSubscribers(network, address);
         ServerPlayer orderer = OrderNotificationCapture.get();
         if (orderer != null) subscribers.add(orderer.getUUID());
-        mgr.addOrder(new ProductionOrder(orderId, network, address, now, subscribers, tasks));
+        ProductionOrder productionOrder =
+            new ProductionOrder(orderId, network, address, now, subscribers, tasks, new OrderLinks());
+        mgr.addOrder(productionOrder);
 
         if (!inStock.isEmpty()) {
             PackageOrderWithCrafts realOrder = new PackageOrderWithCrafts(new PackageOrder(inStock), order.orderedCrafts());
-            ItemLogisticsBackend.INSTANCE.dispatchWithOrderId(network, type, realOrder, address, orderId, 0, false);
+            ItemLogisticsBackend.INSTANCE.dispatchWithOrderId(network, type, realOrder, address, orderId,
+                productionOrder.links(), false);
         }
         return InterceptResult.HANDLED;
     }
@@ -321,7 +323,7 @@ public class ProductionOrderManager extends SavedData {
                 int stock = networkStockOf(req.network, req.item);
                 if (stock < req.amount) continue;
 
-                if (dispatch(req)) {
+                if (dispatch(order, req)) {
                     req.state = Task.State.SENT;
                     dirty = true;
                 }
@@ -350,10 +352,10 @@ public class ProductionOrderManager extends SavedData {
         return ResourceKeys.backendOf(stack).stock(network, stack);
     }
 
-    /** Ships {@code req}'s produced item to its address as its assigned link of the shared order (item 9). */
-    private boolean dispatch(Task req) {
+    /** Ships {@code req}'s produced item to its address as part of the shared order (item 9). */
+    private boolean dispatch(ProductionOrder order, Task req) {
         return ResourceKeys.backendOf(req.item).dispatchLink(req.network, req.item, req.amount, req.address,
-            req.orderId, req.linkIndex, req.finalLink);
+            req.orderId, order.links(), order.isLastLink(req));
     }
 
     // ── Persistence ───────────────────────────────────────────────────────────

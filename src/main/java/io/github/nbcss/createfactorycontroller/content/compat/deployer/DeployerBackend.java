@@ -1,6 +1,5 @@
 package io.github.nbcss.createfactorycontroller.content.compat.deployer;
 
-import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.BigItemStack;
@@ -8,6 +7,7 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import com.simibubi.create.content.logistics.packagerLink.RequestPromiseQueue;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import io.github.nbcss.createfactorycontroller.content.logistics.LogisticsBackend;
+import io.github.nbcss.createfactorycontroller.content.logistics.OrderLinks;
 import net.liukrast.deployer.lib.logistics.packager.AbstractPackagerBlockEntity;
 import net.liukrast.deployer.lib.logistics.packager.GenericPackagingRequest;
 import net.liukrast.deployer.lib.logistics.packager.StockInventoryType;
@@ -18,7 +18,6 @@ import net.liukrast.deployer.lib.mixinExtensions.RPQExtension;
 import net.liukrast.deployer.lib.registry.DeployerRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -107,28 +106,23 @@ public final class DeployerBackend<V> implements LogisticsBackend {
 
     @Override
     public boolean dispatchLink(UUID network, ItemStack key, int amount, String address,
-                                int orderId, int linkIndex, boolean finalLink) {
+                                int orderId, OrderLinks links, boolean last) {
         V value = value(key, amount);
-        return value != null && dispatchLink(type, network, value, address, orderId, linkIndex, finalLink);
+        return value != null && dispatchLink(type, network, value, address, orderId, links, last);
     }
 
-    /** Finds the packagers and re-stamps each request with the shared order's link, so a re-packager merges it. */
+    /** Finds the packagers and re-stamps each one's requests as a link of the shared order, so a re-packager merges them. */
     private static <K, V, H> boolean dispatchLink(StockInventoryType<K, V, H> type, UUID network, V value,
-                                                  String address, int orderId, int linkIndex, boolean finalLink) {
+                                                  String address, int orderId, OrderLinks links, boolean last) {
         GenericOrderContained<V> order = type.valueHandler().createContained(List.of(value));
         Multimap<AbstractPackagerBlockEntity<K, V, H>, GenericPackagingRequest<V>> found =
             LogisticsGenericManager.findPackagersForRequest(type, network, order, null, address, () -> orderId);
         if (found.isEmpty()) return false;
         for (AbstractPackagerBlockEntity<K, V, H> packager : found.keySet())
             if (packager.isTooBusyFor(RequestType.RESTOCK)) return false;
-        MutableBoolean finalFlag = new MutableBoolean(finalLink);
-        Multimap<AbstractPackagerBlockEntity<K, V, H>, GenericPackagingRequest<V>> stamped = HashMultimap.create();
-        for (Map.Entry<AbstractPackagerBlockEntity<K, V, H>, GenericPackagingRequest<V>> e : found.entries()) {
-            GenericPackagingRequest<V> o = e.getValue();
-            stamped.put(e.getKey(), GenericPackagingRequest.create(o.item(), o.getCount(), o.address(), linkIndex,
-                finalFlag, o.packageCounter().intValue(), orderId, o.context()));
-        }
-        LogisticsGenericManager.performPackageRequests(stamped, 0, true);
+        LogisticsGenericManager.performPackageRequests(links.stamp(found, last, (o, linkIndex, finalLink) ->
+            GenericPackagingRequest.create(o.item(), o.getCount(), o.address(), linkIndex, finalLink,
+                o.packageCounter().intValue(), orderId, o.context())), 0, true);
         return true;
     }
 

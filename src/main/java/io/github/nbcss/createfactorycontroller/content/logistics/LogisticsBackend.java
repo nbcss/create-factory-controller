@@ -21,9 +21,15 @@ public interface LogisticsBackend {
 
     void forceClear(UUID network, ItemStack key);
 
-    /** Ships {@code amount} of {@code key} to {@code address} as link {@code linkIndex} of the shared order {@code orderId}. */
+    /** False when {@code key} ships as an order of its own, taking no link of the shared one. */
+    default boolean joinsOrder(ItemStack key) {
+        return true;
+    }
+
+    /** Ships {@code amount} of {@code key} to {@code address} as the next {@code links} of the shared order
+     *  {@code orderId}; {@code last} closes the order. */
     boolean dispatchLink(UUID network, ItemStack key, int amount, String address,
-                         int orderId, int linkIndex, boolean finalLink);
+                         int orderId, OrderLinks links, boolean last);
 
     int ownedPromises(UUID network, @Nullable String ownerKey, long gameTime);
 
