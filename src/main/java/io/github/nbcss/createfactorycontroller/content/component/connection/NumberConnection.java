@@ -67,7 +67,7 @@ public class NumberConnection extends Connection {
 
     @Override
     public long getFlashTick(ComponentHolder holder, long gameTime) {
-        return gameTime < 0 || lastUpdateTick < 0 ? -1 : gameTime - lastUpdateTick;
+        return lastUpdateTick < 0 ? -1 : gameTime - lastUpdateTick;
     }
 
     @Override

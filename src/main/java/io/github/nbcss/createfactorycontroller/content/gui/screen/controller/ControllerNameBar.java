@@ -11,7 +11,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -72,7 +71,7 @@ public class ControllerNameBar implements ControllerScreenElement {
         String value = box.getValue().strip();
         if (value.equals(menu.controllerName)) return;
         menu.controllerName = value;
-        PacketDistributor.sendToServer(new RenameControllerPacket(menu.controllerPos, value));
+        menu.send(new RenameControllerPacket(menu.controllerPos, value));
     }
 
     public void tick() {

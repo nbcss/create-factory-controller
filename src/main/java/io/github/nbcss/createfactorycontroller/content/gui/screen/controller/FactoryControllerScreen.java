@@ -4,7 +4,6 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
@@ -14,7 +13,6 @@ import io.github.nbcss.createfactorycontroller.content.render.BatchedBlitter;
 import io.github.nbcss.createfactorycontroller.content.render.ComponentRenderingHelper;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import io.github.nbcss.createfactorycontroller.ClientConfig;
-import io.github.nbcss.createfactorycontroller.ClientSettings;
 import io.github.nbcss.createfactorycontroller.CreateFactoryControllerClient;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
@@ -96,7 +94,6 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.RoundingMode;
@@ -119,25 +116,25 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     static final int CANVAS_SIDE_PADDING = 9;
     static final int CANVAS_TOP_PADDING = 16;
     static final int CANVAS_BOTTOM_PADDING = 9;
-    private static final int CANVAS_COMPONENT_SIZE = 16;
+    static final int CANVAS_COMPONENT_SIZE = 16;
 
     private static final int BOARD_MIN_PX = -FactoryControllerBlockEntity.BOARD_LIMIT * CANVAS_COMPONENT_SIZE;
     private static final int BOARD_MAX_PX = (FactoryControllerBlockEntity.BOARD_LIMIT + 1) * CANVAS_COMPONENT_SIZE;
 
     // Canvas view state
     private static final int MAX_ZOOM_LEVEL = 10;
-    private static final int MIN_ZOOM_LEVEL = -20;
+    static final int MIN_ZOOM_LEVEL = -20;
     // On-screen pan speed (px per second) when holding a movement key.
     private static final double KEY_PAN_SPEED = 160.0;
     /** Wall-clock time (ms) of the previous keyboard-pan frame; 0 until the first frame. */
     private long lastPanFrameMs = 0;
     /** Movement (pan) keys whose press actually reached this screen */
     private final java.util.Set<Integer> heldPanKeys = new java.util.HashSet<>();
-    private final Viewport.ObservableViewport viewport = new Viewport.ObservableViewport();
+    final Viewport.ObservableViewport viewport = new Viewport.ObservableViewport();
 
 
     /** Session-only (never serialized) per-controller camera memory: reopening a controller restores its last
-     *  pan/zoom. Keyed by dimension + block position (see {@link #viewKey()}); cleared on disconnect / restart. */
+     *  pan/zoom. Keyed by dimension + block position (see {@link FactoryControllerMenu#viewKey()}); cleared on disconnect / restart. */
     private static final Cache<String, Viewport> VIEW_CACHE = CacheBuilder.newBuilder()
             .maximumSize(64).concurrencyLevel(1).build();
 
@@ -146,17 +143,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         VIEW_CACHE.invalidateAll();
     }
 
-    /** Session-cache key: dimension id + controller position (e.g. {@code minecraft:overworld@10, 64, -20}). */
-    private String viewKey() {
-        // A terminal may view a controller in another dimension; prefer the controller's own dimension.
-        var controllerDim = menu.activeControllerDimension();
-        var level = Minecraft.getInstance().level;
-        String dim = controllerDim != null ? controllerDim.location().toString()
-                : level != null ? level.dimension().location().toString() : "?";
-        return dim + "@" + menu.controllerPos.toShortString();
-    }
-
-    @Nullable private CollapsiblePlayerInventory playerInventory = null;
+    @Nullable CollapsiblePlayerInventory playerInventory = null;
     private final ComponentSupplyCursor componentSupplyCursor = new ComponentSupplyCursor();
     /** Count tint for a held phantom with no stock to place (ChatFormatting.RED). */
     private static final int UNAVAILABLE_COUNT_COLOR = 0xFFFF5555;
@@ -177,7 +164,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     // Interaction state
     @Nullable private VirtualComponentPosition hoveredPosition = null;
     @Nullable private ConnectionWidget hoveredConn = null;
-    @Nullable private Connection selectedConnection = null;
+    @Nullable Connection selectedConnection = null;
     // All wires under the cursor this frame (after carried-item / pass-through filters), in stable order.
     private final List<ConnectionWidget> hoverHits = new ArrayList<>();
     /** Wall-clock deadline for the current connection tooltip; max value means no connection is hovered. */
@@ -191,8 +178,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     private final Map<VirtualComponentPosition, VirtualComponentWidget> componentWidgets = new LinkedHashMap<>();
 
-    private final ConnectionModeState connectionMode = new ConnectionModeState();
-    @Nullable private VirtualComponentPosition pendingRelocateTarget = null;
+    final ConnectionModeState connectionMode = new ConnectionModeState();
+    @Nullable VirtualComponentPosition pendingRelocateTarget = null;
     @Nullable private BlueprintPlacement pendingPlacement = null;
     /** The component this client is holding down; released on mouse-up, screen close or retarget. */
     @Nullable private VirtualComponentPosition heldPress = null;
@@ -211,11 +198,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     // ── Selection mode (client-only) ─────────────────────────────────────────
     /** Components currently marked "selected" (gold reticle). Client-only; never serialized or synced. */
-    private final Set<VirtualComponentPosition> selected = new LinkedHashSet<>();
+    final Set<VirtualComponentPosition> selected = new LinkedHashSet<>();
     // Drag-selection origin is stored in canvas-world coordinates so pan, zoom, or GUI resizing cannot move it.
-    @Nullable private DragSelectionState dragSelection = null;
+    @Nullable DragSelectionState dragSelection = null;
     // Batch relocate drag (normal mode, started by pressing a selected component).
-    private final BatchMoveState batchMove = new BatchMoveState();
+    final BatchMoveState batchMove = new BatchMoveState();
 
     // Cached translucent preview of the components a relocate/batch-move would shift (rebuilt when the moving set
     // changes or the board re-syncs); rendered each frame under the current move delta.
@@ -223,8 +210,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     @Nullable private Set<VirtualComponentPosition> movePreviewKey = null;
 
     // Network selector widget
-    private NetworkSelectorWidget networkSelector;
-    private IndicatorColumnWidget indicatorColumn;
+    NetworkSelectorWidget networkSelector;
+    IndicatorColumnWidget indicatorColumn;
 
     /** {@link #search}'s box. JEI finds a screen's text fields by reflection over its EditBox fields: without this one it
      *  takes search typing as hotkeys, and when its own search blurs it focuses the first such field, so declared first. */
@@ -233,11 +220,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     @Nullable private EditBox nameBox;
     private final ControllerNameBar nameBar = new ControllerNameBar(menu, this::setFocused);
 
-    private final SearchState search = new SearchState(componentWidgets::values, componentWidgets::get, this::centreOn, box -> {
+    final SearchState search = new SearchState(componentWidgets::values, componentWidgets::get, this::centreOn, box -> {
         if (nameBar.isFocused()) nameBar.commit();
         setFocused(box);
     }, () -> new Vector2d(viewport.getCenter()).div(CANVAS_COMPONENT_SIZE));
-    private final ControllerToolbar toolbar = new ControllerToolbar(() -> {
+    final ControllerToolbar toolbar = new ControllerToolbar(() -> {
         clearSelection();   // entering an overlay clears the selection
         Minecraft.getInstance().setScreen(new ControllerSettingScreen(this));
     }, () -> Minecraft.getInstance().setScreen(new BlueprintLibraryScreen(this)),
@@ -251,7 +238,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         super(menu, inventory, title);
         // Restore this controller's last-session pan/zoom (clampView in init() re-fits it to the window).
         viewport.changedEvent.add(this::onViewportChanged);
-        viewport.set(Optional.ofNullable(VIEW_CACHE.getIfPresent(viewKey())).orElseGet(Viewport::new));
+        viewport.set(Optional.ofNullable(VIEW_CACHE.getIfPresent(menu.viewKey())).orElseGet(Viewport::new));
         // Play controller UI open SFX when the screen is constructed.
         ScreenSounds.controllerOpen();
     }
@@ -263,12 +250,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     @Override
     protected void init() {
-        Window window = Minecraft.getInstance().getWindow();
-        int scaledW = window.getGuiScaledWidth();
-        int scaledH = window.getGuiScaledHeight();
-
-        int imageW = Math.max(MIN_IMAGE_W, scaledW - 2 * ClientConfig.controllerScreenSideMargin());
-        int imageH = Math.max(MIN_IMAGE_H, scaledH - 2 * VERTICAL_MARGIN);
+        int imageW = Math.max(MIN_IMAGE_W, width - 2 * ClientConfig.controllerScreenSideMargin());
+        int imageH = Math.min(height, Math.max(MIN_IMAGE_H, height - 2 * VERTICAL_MARGIN));
 
         setWindowSize(imageW, imageH);
         setWindowOffset(0, 0);
@@ -280,9 +263,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         rebuildGaugeWidgets();
 
         if (playerInventory == null)
-            playerInventory = new CollapsiblePlayerInventory(menu, font, playerInventoryTitle, this,
-                    ClientSettings.componentSupplyMode());
-        playerInventory.layout(leftPos, topPos, imageWidth, scaledH);
+            playerInventory = new CollapsiblePlayerInventory(menu, font, playerInventoryTitle, this);
+        playerInventory.layout(leftPos, topPos, imageWidth, height);
         returnRealCarriedInComponentSupply();   // e.g. a stack picked up in a sub-screen that shows the real inventory
         addWidget(playerInventory);
 
@@ -324,8 +306,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 removeWidget(tabStrip);
             else
                 tabStrip = new TerminalTabStrip(
-                        index -> PacketDistributor.sendToServer(new SelectTerminalControllerPacket(index)),
-                        index -> PacketDistributor.sendToServer(new UnlinkTerminalControllerPacket(index)),
+                        index -> menu.send(new SelectTerminalControllerPacket(index)),
+                        index -> menu.send(new UnlinkTerminalControllerPacket(index)),
                         menu::controllerDisplayName);
             tabStrip.anchor(leftPos, topPos);
             refreshTabStrip();
@@ -354,7 +336,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
      */
     public void applyTerminalState(Runnable apply, boolean retarget) {
         releaseHeldPress();
-        if (retarget) VIEW_CACHE.put(viewKey(), new Viewport(viewport));
+        if (retarget) VIEW_CACHE.put(menu.viewKey(), new Viewport(viewport));
         apply.run();
 
         clearSelection();
@@ -368,7 +350,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
         if (retarget) {
             // Each controller keeps its own camera, like reopening it would.
-            viewport.set(Optional.ofNullable(VIEW_CACHE.getIfPresent(viewKey())).orElseGet(Viewport::new));
+            viewport.set(Optional.ofNullable(VIEW_CACHE.getIfPresent(menu.viewKey())).orElseGet(Viewport::new));
         }
         nameBar.reset();
         refreshTabStrip();
@@ -387,7 +369,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             heldPanKeys.clear();
             isDragging = false;
             componentSupplyCursor.release();
-            if (!menu.getCarried().isEmpty()) PacketDistributor.sendToServer(ReturnCarriedPacket.DROP_OVERFLOW);
+            if (!menu.getCarried().isEmpty()) menu.send(ReturnCarriedPacket.DROP_OVERFLOW);
         }
     }
 
@@ -407,7 +389,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         if (!ComponentRegistry.containsNetworkItem(carried)) return;
         RetuneCarriedPacket.apply(carried, clear ? null : network);
         menu.setCarried(carried);
-        PacketDistributor.sendToServer(new RetuneCarriedPacket(clear, network));
+        menu.send(new RetuneCarriedPacket(clear, network));
     }
 
     @Override
@@ -455,7 +437,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         if (heldPress == null) return;
         VirtualComponentPosition pos = heldPress;
         heldPress = null;
-        PacketDistributor.sendToServer(new ComponentPressPacket(menu.controllerPos, pos, false));
+        menu.send(new ComponentPressPacket(menu.controllerPos, pos, false));
         VirtualComponentWidget widget = componentWidgetAt(pos);
         if (widget != null) widget.onReleased(this);
     }
@@ -656,11 +638,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         }
         // Flush the ordinary wires first so the selected wire and its highlight are always composited on top
         for (ConnectionWidget widget : connWidgets)
-            if (widget != hoveredConn) widget.render(graphics, menu);
+            if (widget != hoveredConn) widget.render(graphics, menu, menu.gameTime());
         graphics.flush();
         if (hoveredConn != null) {
             hoveredConn.renderHighlight(graphics);
-            hoveredConn.render(graphics, menu);
+            hoveredConn.render(graphics, menu, menu.gameTime());
             graphics.flush();
         }
 
@@ -691,7 +673,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         profiler.popPush("overlay");
 
         // label to show
-        boolean alwaysShowLabel = ClientConfig.alwaysShowLabel();
+        boolean alwaysShowLabel = menu.alwaysShowLabel();
         Set<VirtualComponentPosition> shouldShowLabel;
         if (hoveredPosition == null) {
             shouldShowLabel = Set.of();
@@ -1190,7 +1172,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         }
         BatchMoveState.MoveRequest request = result.request();
         if (request != null)
-            PacketDistributor.sendToServer(new BatchMoveComponentPacket(
+            menu.send(new BatchMoveComponentPacket(
                     menu.controllerPos, request.sources(), request.dx(), request.dy()));
     }
 
@@ -1233,7 +1215,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
      */
     public void sendRemoveComponent(VirtualComponentPosition pos) {
         if (isRemovalDenied()) return;
-        PacketDistributor.sendToServer(new RemoveComponentPacket(menu.controllerPos, pos, isComponentSupplyMode()));
+        menu.send(new RemoveComponentPacket(menu.controllerPos, pos, isComponentSupplyMode()));
     }
 
     private boolean isComponentSupplyMode() {
@@ -1296,7 +1278,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         pendingRelocateTarget = null;
         pendingPlacement = placement;
         componentSupplyCursor.release();
-        PacketDistributor.sendToServer(ReturnCarriedPacket.DROP_OVERFLOW);
+        menu.send(ReturnCarriedPacket.DROP_OVERFLOW);
         setPersistentPrompt(
                 Component.translatable("createfactorycontroller.gui.blueprint.placement_prompt.place_key",
                         CreateFactoryControllerClient.PLACE_COMPONENT.getTranslatedKeyMessage())
@@ -1345,7 +1327,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         persistentActionPrompt = List.of(lines);
     }
 
-    private void clearPersistentPrompt() {
+    void clearPersistentPrompt() {
         persistentActionPrompt = List.of();
     }
 
@@ -1395,7 +1377,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             ScreenSounds.deny();
             return;
         }
-        PacketDistributor.sendToServer(new AttachComponentPacket(menu.controllerPos, cell, network));
+        menu.send(new AttachComponentPacket(menu.controllerPos, cell, network));
     }
 
     // ── Component Supply ───────────────────────────────────────────────────────
@@ -1414,7 +1396,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     private void returnRealCarriedInComponentSupply() {
         if (playerInventory == null || !playerInventory.isComponentSupply() || menu.getCarried().isEmpty()) return;
         menu.setCarried(ItemStack.EMPTY);   // client prediction; the server re-syncs the cursor
-        PacketDistributor.sendToServer(ReturnCarriedPacket.DROP_OVERFLOW);
+        menu.send(ReturnCarriedPacket.DROP_OVERFLOW);
     }
 
     private void attachComponentSupplyAt(VirtualComponentPosition cell) {
@@ -1439,7 +1421,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             denyComponentSupplyNone(entry);
             return;
         }
-        PacketDistributor.sendToServer(new ComponentSupplyAttachPacket(menu.controllerPos, cell, entry.id(), network));
+        menu.send(new ComponentSupplyAttachPacket(menu.controllerPos, cell, entry.id(), network));
     }
 
     /** Puts {@code target}'s item on the cursor (a phantom in Component Supply mode), tuned to its network. */
@@ -1460,7 +1442,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             denyComponentSupplyNone(entry);
             return;
         }
-        PacketDistributor.sendToServer(new PickComponentPacket(entry.id(), network));
+        menu.send(new PickComponentPacket(entry.id(), network));
     }
 
     /** Empties the cursor into the inventory; outside creative it must fit entirely. */
@@ -1478,7 +1460,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             ScreenSounds.deny();
             return;
         }
-        PacketDistributor.sendToServer(ReturnCarriedPacket.KEEP_IF_FULL);
+        menu.send(ReturnCarriedPacket.KEEP_IF_FULL);
     }
 
     private void denyComponentSupplyNone(ComponentSupplyEntry entry) {
@@ -1515,8 +1497,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     }
 
     public int inventoryCount(ComponentSupplyEntry entry) {
-        var player = Minecraft.getInstance().player;
-        return player == null ? 0 : PlayerInventorySource.count(player.getInventory(), entry.item());
+        return PlayerInventorySource.count(menu.playerInventory(), entry.item());
     }
 
     /** While holding a networked Component Supply item, the adjacent stock's and inventory's networks it may be tuned to. */
@@ -1565,11 +1546,12 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     public void setUseAdjacentContainers(boolean enabled) {
         menu.useAdjacentContainers = enabled;   // prediction; the header sync confirms it
-        PacketDistributor.sendToServer(new SetAdjacentContainersPacket(menu.controllerPos, enabled));
+        menu.send(new SetAdjacentContainersPacket(menu.controllerPos, enabled));
     }
 
-    public void onComponentSupplyToggled(boolean componentSupply) {
-        ClientSettings.setComponentSupplyMode(componentSupply);
+    public void setComponentSupplyMode(boolean componentSupply) {
+        menu.clientSettings().setComponentSupplyMode(componentSupply);
+        playerInventory.reposition();
         if (componentSupply) returnRealCarriedInComponentSupply();
         else componentSupplyCursor.release();
     }
@@ -1598,7 +1580,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         }
         // A loop with no chosen orientation stays auto (-1): the renderer re-picks a clear orientation each frame,
         // just like an auto-bend normal wire, so it dodges components placed on its path later.
-        PacketDistributor.sendToServer(new AddConnectionPacket(menu.controllerPos, result.type().name(),
+        menu.send(new AddConnectionPacket(menu.controllerPos, result.type().name(),
                 result.source(), result.sink(), completion.bendMode()));
         showConnectionMessage(result);
     }
@@ -1615,7 +1597,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         VirtualComponentBehaviour moving = componentAt(from);
         Component name = moving == null ? Component.empty() : moving.getName();
         if (widget == null && !FactoryControllerBlockEntity.isOutBoard(clicked)) {
-            PacketDistributor.sendToServer(new MoveComponentPacket(menu.controllerPos, from, clicked));
+            menu.send(new MoveComponentPacket(menu.controllerPos, from, clicked));
             setTimedPrompt(Component.translatable("createfactorycontroller.gui.relocated", name)
                     .withStyle(ChatFormatting.GREEN), 3000);
         } else {
@@ -1647,7 +1629,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
             if (hoveredConn != null && leftOrRight && hasShiftDown()) {
                 revealConnectionTooltip();
-                PacketDistributor.sendToServer(new RemoveConnectionPacket(menu.controllerPos,
+                menu.send(new RemoveConnectionPacket(menu.controllerPos,
                         hoveredConn.connection.from, hoveredConn.connection.to, hoveredConn.connection.type.name()));
                 selectedConnection = null;   // it's gone; let the hover re-resolve next frame
                 ScreenSounds.wrench();
@@ -1839,7 +1821,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 return true;
             }
 
-            int level = Math.clamp(viewport.getZoomLevel() + (int) Math.signum(scrollY), MIN_ZOOM_LEVEL, MAX_ZOOM_LEVEL);
+            int level = Math.clamp((int) viewport.getZoomLevel() + (int) Math.signum(scrollY), MIN_ZOOM_LEVEL, MAX_ZOOM_LEVEL);
             zoomAt(level, mouseX, mouseY, center.x, center.y);
             return true;
         }
@@ -1967,7 +1949,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     private void onViewportChanged(Viewport.ObservableViewport changed) {
         clampView();
         // Cache a snapshot, not the observed instance, so retargeting cannot alter another controller's view.
-        VIEW_CACHE.put(viewKey(), new Viewport(changed));
+        VIEW_CACHE.put(menu.viewKey(), new Viewport(changed));
     }
 
     /**
@@ -2002,7 +1984,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     }
 
     /** Maps canvas-world coordinates back to the current screen position. */
-    private Vector2d canvasToScreen(Vector2dc world, Vector2dc screenCenter) {
+    Vector2d canvasToScreen(Vector2dc world, Vector2dc screenCenter) {
         return viewport.canvasToScreen(world).add(screenCenter);
     }
 
@@ -2077,16 +2059,16 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     private void setGaugeFilter(VirtualComponentPosition pos, ItemStack stack) {
         if (!(componentAt(pos) instanceof VirtualGaugeBehaviour g) || !g.filter.isEmpty()) return;
         if (!g.filterResolver().acceptsFilter(stack)) return;
-        PacketDistributor.sendToServer(new GaugeSetItemPacket(menu.controllerPos, pos, stack.copyWithCount(1), false));
+        menu.send(new GaugeSetItemPacket(menu.controllerPos, pos, stack.copyWithCount(1), false));
     }
 
-    private Rect2i canvasArea() {
+    Rect2i canvasArea() {
         return Rect2i.fromXYWH(leftPos + CANVAS_SIDE_PADDING, topPos + CANVAS_TOP_PADDING,
                 imageWidth - 2 * CANVAS_SIDE_PADDING,
                 imageHeight - CANVAS_TOP_PADDING - CANVAS_BOTTOM_PADDING);
     }
 
-    private Vector2i canvasCenter() {
+    Vector2i canvasCenter() {
         Rect2i canvas = canvasArea();
         return canvas.topLeft().add(canvas.bottomRight()).div(2);
     }
@@ -2204,7 +2186,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 revealConnectionTooltip();
                 connArrowLocked = true;
                 ScreenSounds.wrench();
-                PacketDistributor.sendToServer(new CycleConnectionArrowModePacket(menu.controllerPos,
+                menu.send(new CycleConnectionArrowModePacket(menu.controllerPos,
                         hoveredConn.connection.from, hoveredConn.connection.to, hoveredConn.connection.type.name(),
                         CycleConnectionArrowModePacket.PATH));
                 return true;
@@ -2226,7 +2208,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                     setTimedPrompt(CreateLang.translate("factory_panel.cycled_arrow_path", new String(dots))
                             .style(ChatFormatting.WHITE).component(), 3000);
                     ScreenSounds.wrench();
-                    PacketDistributor.sendToServer(new CycleArrowModePacket(menu.controllerPos, hoveredPosition));
+                    menu.send(new CycleArrowModePacket(menu.controllerPos, hoveredPosition));
                 }
                 return true;
             }
@@ -2245,7 +2227,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 connArrowLocked = true;
                 Connection conn = hoveredConn.connection;
                 ScreenSounds.wrench();
-                PacketDistributor.sendToServer(new CycleConnectionArrowModePacket(menu.controllerPos,
+                menu.send(new CycleConnectionArrowModePacket(menu.controllerPos,
                         conn.from, conn.to, conn.type.name(), CycleConnectionArrowModePacket.DIRECTION));
                 return true;
             }
@@ -2254,7 +2236,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 Connection conn = hoveredConn.connection;
                 if (conn.canReverse(this::componentAt)) {
                     ScreenSounds.wrench();
-                    PacketDistributor.sendToServer(new ReverseConnectionPacket(menu.controllerPos, conn.from, conn.to, conn.type.name()));
+                    menu.send(new ReverseConnectionPacket(menu.controllerPos, conn.from, conn.to, conn.type.name()));
                 } else {
                     ScreenSounds.deny();
                 }
@@ -2262,7 +2244,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             }
             if (hover == null) return super.keyPressed(keyCode, scanCode, modifiers);
             ScreenSounds.wrench();
-            PacketDistributor.sendToServer(new CycleOperationModePacket(menu.controllerPos, hoveredPosition));
+            menu.send(new CycleOperationModePacket(menu.controllerPos, hoveredPosition));
             return true;
         }
 
@@ -2285,7 +2267,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     /** Builds a {@link ConnectionWidget} for every visible incoming connection this frame.
       * Board cells holding a component — the obstacle set connection paths route around (endpoints excepted). */
-    private Set<VirtualComponentPosition> occupiedCells() {
+    Set<VirtualComponentPosition> occupiedCells() {
         Set<VirtualComponentPosition> occupied = new java.util.HashSet<>();
         for (VirtualComponentWidget w : componentWidgets.values()) occupied.add(w.position());
         return occupied;

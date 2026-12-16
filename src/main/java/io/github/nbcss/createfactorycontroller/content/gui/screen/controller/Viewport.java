@@ -12,7 +12,8 @@ import java.util.function.Consumer;
  */
 public class Viewport {
     private final Vector2d center = new Vector2d();
-    private int zoomLevel = 0;
+    /** Whole when set by scrolling; fractional only while a ponder camera moves. */
+    private double zoomLevel = 0;
 
     public Viewport() {}
 
@@ -41,11 +42,11 @@ public class Viewport {
         return this;
     }
 
-    public int getZoomLevel() {
+    public double getZoomLevel() {
         return zoomLevel;
     }
 
-    public Viewport setZoomLevel(int value) {
+    public Viewport setZoomLevel(double value) {
         zoomLevel = value;
         return this;
     }
@@ -109,7 +110,7 @@ public class Viewport {
         }
 
         @Override
-        public ObservableViewport setZoomLevel(int value) {
+        public ObservableViewport setZoomLevel(double value) {
             super.setZoomLevel(value);
             onChanged();
             return this;

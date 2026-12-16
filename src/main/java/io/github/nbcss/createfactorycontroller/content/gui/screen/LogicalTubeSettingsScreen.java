@@ -36,7 +36,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
@@ -115,7 +114,7 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
             ScreenElement element = modeButtonIcon(m);
             TooltipIconButton button = new TooltipIconButton(groupX + i * 18, panelY + 79, element);
             button.withCallback(() -> {
-                PacketDistributor.sendToServer(new ConfigureLogicalTubePacket(menu.controllerPos, tubePos, m.name()));
+                menu.send(new ConfigureLogicalTubePacket(menu.controllerPos, tubePos, m.name()));
                 ScreenSounds.click();
             });
             button.withTooltip(() -> modeButtonTooltip(m));
@@ -173,10 +172,10 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
                     if (hovered == null) return false;
                     Connection connection = hovered.connection();
                     if (hasShiftDown())
-                        PacketDistributor.sendToServer(new RemoveConnectionPacket(
+                        menu.send(new RemoveConnectionPacket(
                                 menu.controllerPos, connection.from, connection.to, connection.type.name()));
                     else
-                        PacketDistributor.sendToServer(new ReverseConnectionPacket(
+                        menu.send(new ReverseConnectionPacket(
                                 menu.controllerPos, connection.from, connection.to, connection.type.name()));
                     ScreenSounds.click();
                     return true;

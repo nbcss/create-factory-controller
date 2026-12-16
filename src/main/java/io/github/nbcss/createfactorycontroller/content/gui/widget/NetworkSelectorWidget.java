@@ -99,7 +99,7 @@ public class NetworkSelectorWidget extends AbstractWidget implements ControllerS
     public NetworkSelectorWidget(int x, int y, FactoryControllerMenu menu, Supplier<ItemStack> held,
                                  Supplier<Collection<UUID>> extraNetworks,
                                  RetuneHandler retune, Consumer<UUID> onSelect, Consumer<UUID> openSettings) {
-        super(x, y, 0, 0, Component.empty());   // width/height are set from the frame sprite each render
+        super(x, y, spriteW(SELECTION_FRAME), spriteH(SELECTION_FRAME), Component.empty());
         this.menu = menu;
         this.held = held;
         this.extraNetworks = extraNetworks;

@@ -9,6 +9,7 @@ import net.createmod.ponder.api.registration.MultiTagBuilder;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
+import org.jspecify.annotations.NonNull;
 
 public final class CfcPonderPlugin implements PonderPlugin {
 
@@ -16,7 +17,7 @@ public final class CfcPonderPlugin implements PonderPlugin {
         ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "factory_controller");
 
     @Override
-    public String getModId() {
+    public @NonNull String getModId() {
         return CreateFactoryController.MODID;
     }
 
@@ -26,8 +27,8 @@ public final class CfcPonderPlugin implements PonderPlugin {
         helper.registerTag(CONTROLLER_TAG)
             .addToIndex()
             .item(CFCBlocks.FACTORY_CONTROLLER.get())
-            .title("Factory Controller")
-            .description("Items that can be placed in, or related to the Factory Controller")
+            .title("")
+            .description("")
             .register();
 
         // Ponder registers at load complete, after common setup has registered addon component types

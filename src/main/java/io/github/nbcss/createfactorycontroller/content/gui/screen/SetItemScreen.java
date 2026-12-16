@@ -33,7 +33,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -121,7 +120,7 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
 
         relocateButton = new TooltipIconButton(panelX + 3, buttonY, AllIcons.I_MOVE_GAUGE);
         relocateButton.withCallback(() -> {
-            PacketDistributor.sendToServer(new GaugeSetItemPacket(
+            menu.send(new GaugeSetItemPacket(
                     menu.controllerPos, gaugePos, filter.copy(), ignoreData));
             controller.beginRelocateMode(gaugePos);
             Minecraft.getInstance().setScreen(controller);
@@ -278,7 +277,7 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
     }
 
     private void returnToController() {
-        PacketDistributor.sendToServer(new GaugeSetItemPacket(
+        menu.send(new GaugeSetItemPacket(
                 menu.controllerPos, gaugePos, filter.copy(), ignoreData));
         Minecraft.getInstance().setScreen(controller);
     }

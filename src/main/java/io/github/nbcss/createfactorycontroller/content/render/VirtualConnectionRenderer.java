@@ -24,7 +24,7 @@ public class VirtualConnectionRenderer {
 
     private static final int CELL = 16;
     private static final int FRAME_SIZE = 16; // pixels
-    private static final float FRAME_TIME = 2f; // ticks per frame
+    private static final int FRAME_TIME = 2; // ticks per frame
     private static final int N_FRAMES = 8;
 
     private static final ResourceLocation TEX_STATIC =
@@ -92,7 +92,7 @@ public class VirtualConnectionRenderer {
     /** Draws the connection path in its configured color. Batched. */
     public void drawPath(MultiBufferSource bufferSource, PoseStack pose) {
 
-        int frameIndex = !animated ? 0 : (int) (AnimationTickHolder.getRenderTime() / FRAME_TIME) % N_FRAMES;
+        int frameIndex = !animated ? 0 : AnimationTickHolder.getTicks(true) / FRAME_TIME % N_FRAMES;
 
         // Walk every line of the path.
         for (int i = 0; i < path.size() - 1; i++) {

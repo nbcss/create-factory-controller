@@ -29,6 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector2d;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -82,6 +83,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
     private final Font font;
     private final Component title;
     private final FactoryControllerScreen screen;
+    private final ComponentSupplyHotbar hotbar;
     private final GraphicButton expandButton;
     private final GraphicButton adjacentContainersButton;
     private int menuLeft;
@@ -89,22 +91,20 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
     private int slotOriginX;
     private int hotbarY;
     private boolean expanded;
-    private boolean componentSupply;
     private boolean hidden;
     private double lastMouseX = -1;
     private double lastMouseY = -1;
 
     public CollapsiblePlayerInventory(FactoryControllerMenu menu, Font font, Component title,
-                                      FactoryControllerScreen screen, boolean componentSupply) {
+                                      FactoryControllerScreen screen) {
         super(0, 0, PANEL_WIDTH, TITLE_HEIGHT + PANEL_BELOW_HOTBAR + POINTER_HEIGHT - POINTER_OVERLAP, Component.empty());
         this.menu = menu;
         this.font = font;
         this.title = title;
         this.screen = screen;
-        this.componentSupply = componentSupply;
+        hotbar = new ComponentSupplyHotbar(menu.clientSettings());
         expandButton = createTinyButton(() -> {
-            expanded = !expanded;
-            reposition();
+            setExpanded(!expanded);
             return true;
         }, () -> expanded ? COLLAPSE_SPRITE : EXPAND_SPRITE, () -> -1);
         adjacentContainersButton = createTinyButton(() -> {
@@ -150,7 +150,37 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
     }
 
     public boolean isComponentSupply() {
-        return componentSupply;
+        return menu.clientSettings().componentSupplyMode();
+    }
+
+    public void setExpanded(boolean expanded) {
+        this.expanded = expanded;
+        reposition();
+    }
+
+    public Vector2d expandCentre() {
+        return new Vector2d(expandButtonX() + BUTTON_SIZE / 2., buttonY() + BUTTON_SIZE / 2.);
+    }
+
+    public Vector2d adjacentCentre() {
+        return new Vector2d(adjacentContainersButtonX() + BUTTON_SIZE / 2., buttonY() + BUTTON_SIZE / 2.);
+    }
+
+    public Vector2d supplyTabCentre() {
+        return new Vector2d(tabX() + TAB_WIDTH / 2., tabY(true) + TAB_HEIGHT / 2.);
+    }
+
+    public Vector2d slotCentre(int column) {
+        return new Vector2d(slotX(column) + 8, slotY() + 8);
+    }
+
+    public Vector2d catalogCentre(ComponentSupplyEntry entry) {
+        int index = ComponentSupplyCatalog.entries().indexOf(entry);
+        return new Vector2d(slotX(index % SLOT_COUNT) + 8, upperRowY(index / SLOT_COUNT) + 8);
+    }
+
+    public void assignSlot(int slot, ComponentSupplyEntry entry) {
+        hotbar.assign(slot, entry);
     }
 
     @Override
@@ -169,7 +199,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
     /** Slot rows above the hotbar: none when collapsed, else the main inventory or the catalog grid. */
     private int upperRows() {
         if (!expanded) return 0;
-        return componentSupply ? catalogRows() : MAIN_INVENTORY_ROWS;
+        return isComponentSupply() ? catalogRows() : MAIN_INVENTORY_ROWS;
     }
 
     private static int catalogRows() {
@@ -186,7 +216,8 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
         return slotY() - INVENTORY_GAP - (upperRows() - row) * SLOT_SPACING;
     }
 
-    private void reposition() {
+    /** Refits the panel; also needed after the mode changes. */
+    public void reposition() {
         setX(menuLeft + slotOriginX - SLOT_LEFT);
         setY(slotY() - TITLE_HEIGHT - upperHeight());
         height = panelBottom() + POINTER_HEIGHT - POINTER_OVERLAP - getY();
@@ -195,8 +226,8 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
         expandButton.visible = expandButton.active = !hidden;
         adjacentContainersButton.setX(adjacentContainersButtonX());
         adjacentContainersButton.setY(buttonY());
-        adjacentContainersButton.visible = adjacentContainersButton.active = !hidden && componentSupply;
-        if (hidden || componentSupply) menu.hideSlots();
+        adjacentContainersButton.visible = adjacentContainersButton.active = !hidden && isComponentSupply();
+        if (hidden || isComponentSupply()) menu.hideSlots();
         else menu.repositionSlots(slotOriginX, hotbarY, expanded);
     }
 
@@ -259,13 +290,13 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
 
     /** Index of the Component Supply hotbar slot under the mouse (0..8), or -1. */
     private int slotIndexAt(double mouseX, double mouseY) {
-        if (hidden || !componentSupply || !inRow(mouseY, slotY())) return -1;
+        if (hidden || !isComponentSupply() || !inRow(mouseY, slotY())) return -1;
         return columnAt(mouseX);
     }
 
     /** Index into the catalog of the expanded grid cell under the mouse, or -1 (also for trailing empty cells). */
     private int catalogIndexAt(double mouseX, double mouseY) {
-        if (hidden || !componentSupply || !expanded) return -1;
+        if (hidden || !isComponentSupply() || !expanded) return -1;
         int rows = upperRows();
         for (int row = 0; row < rows; row++) {
             if (!inRow(mouseY, upperRowY(row))) continue;
@@ -286,10 +317,10 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
     protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         lastMouseX = mouseX;
         lastMouseY = mouseY;
-        Component panelTitle = componentSupply ? COMPONENT_SUPPLY_TITLE : title;
+        Component panelTitle = isComponentSupply() ? COMPONENT_SUPPLY_TITLE : title;
         RenderSystem.enableBlend();
         // Unselected under the frame (its open right end tucks beneath), selected over it (it opens into the frame).
-        renderTab(graphics, !componentSupply);
+        renderTab(graphics, !isComponentSupply());
         TiledSpriteRenderer.create(FRAME_SPRITE).render(graphics, getX(), getY(), PANEL_WIDTH, panelBottom() - getY());
         graphics.blitSprite(FRAME_POINTER_SPRITE, getX() + POINTER_X, panelBottom() - POINTER_OVERLAP,
                 POINTER_WIDTH, POINTER_HEIGHT);
@@ -298,7 +329,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
         renderSlotRow(graphics, slotY());
         graphics.drawString(font, panelTitle, getX() + 8, getY() + 6, 0x404040, false);
 
-        renderTab(graphics, componentSupply);
+        renderTab(graphics, isComponentSupply());
         expandButton.render(graphics, mouseX, mouseY, partialTick);
         adjacentContainersButton.render(graphics, mouseX, mouseY, partialTick);
     }
@@ -310,7 +341,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
     }
 
     private void renderTab(GuiGraphics graphics, boolean supplyTab) {
-        boolean selected = supplyTab == componentSupply;
+        boolean selected = supplyTab == isComponentSupply();
         int x = tabX();
         int y = tabY(supplyTab);
         ResourceLocation frame;
@@ -328,7 +359,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
 
     /** Draws the Component Supply slot items; call after the screen's slot pass so block models get depth testing. */
     public void renderComponentSupplyItems(GuiGraphics graphics, int mouseX, int mouseY) {
-        if (hidden || !componentSupply) return;
+        if (hidden || !isComponentSupply()) return;
         ComponentSupplyEntry held = screen.heldEntry();
         int hoveredSlot = slotIndexAt(mouseX, mouseY);
         int flash = expanded ? flashColor() : 0;
@@ -336,7 +367,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
             if (expanded) graphics.fill(slotX(i), slotY(), slotX(i) + 16, slotY() + 16, flash);
             // Expanded, the hotbar is being arranged, so it shows no stock. Key labels are hidden for now:
             // label = expanded ? SpriteNumbersRender.HASH + (i + 1) : null
-            renderSupplySlot(graphics, ComponentSupplyHotbar.get(i), slotX(i), slotY(), held, i == hoveredSlot,
+            renderSupplySlot(graphics, hotbar.get(i), slotX(i), slotY(), held, i == hoveredSlot,
                     !expanded, null);
         }
         if (!expanded) return;
@@ -395,16 +426,16 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
      * that entry in the key's slot, otherwise it takes the slot's entry. False when the key is not handled.
      */
     public boolean componentSupplyKeyPressed(int keyCode, int scanCode) {
-        if (hidden || !componentSupply) return false;
+        if (hidden || !isComponentSupply()) return false;
         KeyMapping[] keys = Minecraft.getInstance().options.keyHotbarSlots;
         for (int i = 0; i < SLOT_COUNT && i < keys.length; i++) {
             if (!keys[i].matches(keyCode, scanCode)) continue;
             ComponentSupplyEntry hovered = catalogEntry(catalogIndexAt(lastMouseX, lastMouseY));
             if (hovered != null) {
-                ComponentSupplyHotbar.assign(i, hovered);
+                assignSlot(i, hovered);
                 return true;
             }
-            ComponentSupplyEntry entry = ComponentSupplyHotbar.get(i);
+            ComponentSupplyEntry entry = hotbar.get(i);
             if (entry == null) return false;
             screen.takeComponentSupply(entry);
             return true;
@@ -422,7 +453,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
         if (isAdjacentContainersButtonHovered(mouseX, mouseY)) return adjacentContainersTooltip(tooltip);
         int slot = slotIndexAt(mouseX, mouseY);
         if (slot >= 0 && expanded) return hotbarSlotTooltip(tooltip, slot);
-        ComponentSupplyEntry entry = slot >= 0 ? ComponentSupplyHotbar.get(slot)
+        ComponentSupplyEntry entry = slot >= 0 ? hotbar.get(slot)
                 : catalogEntry(catalogIndexAt(mouseX, mouseY));
         if (entry == null) return List.of();
         // With adjacent containers off there is no count to show, which "-" tells apart from an empty container.
@@ -458,7 +489,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
 
     /** Expanded hotbar slots are being arranged, so their tooltip is about the slot rather than the stock. */
     private List<FormattedCharSequence> hotbarSlotTooltip(TooltipBuilder tooltip, int slot) {
-        ComponentSupplyEntry entry = ComponentSupplyHotbar.get(slot);
+        ComponentSupplyEntry entry = hotbar.get(slot);
         return tooltip
                 .line(entry == null
                         ? Component.translatable("createfactorycontroller.gui.component_supply.empty_slot")
@@ -487,10 +518,8 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
         if (!isValidClickButton(button)) return false;
         Boolean tab = tabAt(mouseX, mouseY);
         if (tab != null) {
-            if (tab == componentSupply) return true;
-            componentSupply = tab;
-            reposition();
-            screen.onComponentSupplyToggled(componentSupply);
+            if (tab == isComponentSupply()) return true;
+            screen.setComponentSupplyMode(tab);
             playDownSound(Minecraft.getInstance().getSoundManager());
             return true;
         }
@@ -500,15 +529,15 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
 
     /** Collapsed, a slot only takes or puts back; expanded it is also edited. False lets an empty slot fall through. */
     private boolean clickHotbarSlot(int slot, int button) {
-        ComponentSupplyEntry entry = ComponentSupplyHotbar.get(slot);
+        ComponentSupplyEntry entry = hotbar.get(slot);
         if (expanded) {
             if (button == 1) {
-                ComponentSupplyHotbar.clear(slot);
+                hotbar.clear(slot);
                 return true;
             }
             ComponentSupplyEntry held = screen.heldEntry();
             if (held != null && !held.equals(entry)) {
-                ComponentSupplyHotbar.assign(slot, held);
+                assignSlot(slot, held);
                 screen.releaseComponentSupply();
                 return true;
             }

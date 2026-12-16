@@ -37,7 +37,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import org.jetbrains.annotations.NotNull;
 
@@ -384,7 +383,7 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
         controller.tickComponentWidgets();
         if (--stockPollCooldown <= 0 && !staged.isEmpty()) {
             stockPollCooldown = 15;
-            PacketDistributor.sendToServer(new RequestStockPacket(menu.controllerPos, requesterPos,
+            menu.send(new RequestStockPacket(menu.controllerPos, requesterPos,
                     staged.stream().map(b -> b.stack.copyWithCount(1)).toList()));
         }
     }
@@ -406,7 +405,7 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
             committed = true;
             String address = addressBox == null ? openedAddress : addressBox.getValue();
             if (!sameRequest(staged, openedRequest) || !address.equals(openedAddress) || stagedPartial != openedPartial) {
-                PacketDistributor.sendToServer(new ConfigureRedstoneRequesterPacket(
+                menu.send(new ConfigureRedstoneRequesterPacket(
                         menu.controllerPos, requesterPos, List.copyOf(staged), address, stagedPartial));
             }
         }

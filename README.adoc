@@ -109,5 +109,5 @@ Translations:
 .AI Disclosure
 [%collapsible]
 ====
-AI has been used in this project for documentation, debugging, solution improvement and minor code implementation. All AI's involvement are closely reviewed, and code architecture design, complex code implementations and all graphics assets are still produced by me and my friend.
+AI has been used in this project for code documentation, debugging, solution improvement and minor code implementation. All AI's involvement are closely reviewed, and code architecture design, complex code implementations and all graphics assets are still produced by me and my friend.
 ====

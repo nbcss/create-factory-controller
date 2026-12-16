@@ -1,8 +1,8 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
+import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.packet.GaugeInfoPacket;
-import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -24,14 +24,14 @@ public final class GaugeInfoClient {
     private GaugeInfoClient() {}
 
     public static void update(VirtualComponentPosition gaugePos, int ownedCount, int addressCount,
-                              int timerTicks, int maxTimerTicks, boolean timerTicking) {
+                              int timerTicks, int maxTimerTicks, boolean timerTicking, long gameTime) {
         pos = gaugePos;
         owned = ownedCount;
         address = addressCount;
         timer = timerTicks;
         maxTimer = maxTimerTicks;
         ticking = timerTicking;
-        receivedAt = clientGameTime();
+        receivedAt = gameTime;
     }
 
     /** Owned in-flight promises for {@code gaugePos}, or -1 if no reply for that gauge has arrived yet. */
@@ -49,18 +49,13 @@ public final class GaugeInfoClient {
         return gaugePos.equals(pos) && ticking && maxTimer > 0;
     }
 
-    /** request timer */
-    public static float timerProgress(VirtualComponentPosition gaugePos, long lastRequestTick) {
+    /** Request timer progress, 0 to 1. {@code gameTime} is {@link FactoryControllerMenu#gameTime()}, as in {@link #update}. */
+    public static float timerProgress(VirtualComponentPosition gaugePos, long lastRequestTick, long gameTime) {
         if (!gaugePos.equals(pos) || maxTimer <= 0) return 0f;
-        long now = clientGameTime();
-        long fireBased = maxTimer - (now - lastRequestTick);
-        long pollBased = timer - (now - receivedAt);
+        long fireBased = maxTimer - (gameTime - lastRequestTick);
+        long pollBased = timer - (gameTime - receivedAt);
         long estimated = Mth.clamp(Math.max(fireBased, pollBased), 0, maxTimer);
         return Mth.clamp(1f - (float) estimated / maxTimer, 0f, 1f);
-    }
-
-    private static long clientGameTime() {
-        return Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getGameTime() : 0L;
     }
 
     public static void clear() {

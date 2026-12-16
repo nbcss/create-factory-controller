@@ -22,7 +22,6 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
 
@@ -139,7 +138,7 @@ public record VirtualRedstoneLinkWidget(VirtualRedstoneLinkBehaviour behaviour) 
         boolean top = mouseY < position().y() * CELL + CELL / 2.0;
         ItemStack newRed = top ? carried.copy() : behaviour.redFreq;
         ItemStack newBlue = top ? behaviour.blueFreq : carried.copy();
-        PacketDistributor.sendToServer(new ConfigureRedstoneLinkPacket(
+        screen.getMenu().send(new ConfigureRedstoneLinkPacket(
             screen.getMenu().controllerPos, behaviour.position(), behaviour.receive, newRed, newBlue));
         return true;
     }

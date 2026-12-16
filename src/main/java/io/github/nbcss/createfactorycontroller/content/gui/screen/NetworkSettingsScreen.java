@@ -31,7 +31,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
 
@@ -212,7 +211,7 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
         NetworkSettings staged = new NetworkSettings(network, nameBox.getValue().strip(), icon.copy());
         if (staged.matches(menu.networkSettings(network))) return;   // unchanged — don't resync everyone
         menu.networkSettings.put(network, staged);   // optimistic; the server resync corrects/authorizes
-        PacketDistributor.sendToServer(
+        menu.send(
             new SetNetworkSettingsPacket(menu.controllerPos, network, staged.name(), staged.icon()));
     }
 

@@ -16,7 +16,6 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
 
@@ -95,7 +94,7 @@ public abstract class VirtualManualSourceWidget<T extends ManualRedstoneSourceBe
 
     /** Presses this component as a left-click on the board would. */
     public void press(FactoryControllerScreen screen) {
-        PacketDistributor.sendToServer(new ComponentPressPacket(screen.getMenu().controllerPos, position(), true));
+        screen.getMenu().send(new ComponentPressPacket(screen.getMenu().controllerPos, position(), true));
         onPressed(screen);
     }
 

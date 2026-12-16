@@ -30,7 +30,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -300,7 +299,7 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
     private void commit() {
         if (committed) return;
         committed = true;
-        PacketDistributor.sendToServer(new ConfigureRedstoneLinkPacket(
+        menu.send(new ConfigureRedstoneLinkPacket(
             menu.controllerPos, linkPos, receive, red, blue));
     }
 }

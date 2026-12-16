@@ -25,6 +25,8 @@ public class CfcMixinPlugin implements IMixinConfigPlugin {
         "io.github.nbcss.createfactorycontroller.mixin.SendPackageMixin";
     private static final String EMI_KEY_MIXIN =
         "io.github.nbcss.createfactorycontroller.mixin.EmiScreenManagerMixin";
+    private static final String EMI_PONDER_MIXIN =
+        "io.github.nbcss.createfactorycontroller.mixin.EmiScreenBaseMixin";
 
     private static final boolean DEPLOYER_PRESENT = isModPresent("deployer");
     private static final boolean EXTRA_GAUGES_PRESENT = isModPresent("extra_gauges");
@@ -50,6 +52,7 @@ public class CfcMixinPlugin implements IMixinConfigPlugin {
         if (PHANTOM_NOTIFY_MIXIN.equals(mixinClassName)) return CREATEPHANTOM_PRESENT;
         if (CMP_NOTIFY_MIXIN.equals(mixinClassName)) return CMP_PRESENT;
         if (EMI_KEY_MIXIN.equals(mixinClassName)) return EMI_PRESENT;
+        if (EMI_PONDER_MIXIN.equals(mixinClassName)) return EMI_PRESENT;
         return true;
     }
 

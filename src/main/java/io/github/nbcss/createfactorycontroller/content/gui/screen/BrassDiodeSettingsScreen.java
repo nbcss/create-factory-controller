@@ -33,7 +33,6 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import org.jetbrains.annotations.NotNull;
 
@@ -325,7 +324,7 @@ public class BrassDiodeSettingsScreen extends AbstractSimiContainerScreen<Factor
         committed = true;
         int interval = stagedInterval() == openedStagedInterval ? openedInterval : stagedInterval();
         if (interval != openedInterval || stagedInverted != openedInverted)
-            PacketDistributor.sendToServer(new ConfigureBrassDiodePacket(
+            menu.send(new ConfigureBrassDiodePacket(
                 menu.controllerPos, diodePos, interval, stagedInverted));
     }
 }

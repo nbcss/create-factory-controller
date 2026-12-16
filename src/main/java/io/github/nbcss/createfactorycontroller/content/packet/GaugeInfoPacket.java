@@ -1,6 +1,7 @@
 package io.github.nbcss.createfactorycontroller.content.packet;
 
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
+import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeInfoClient;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -39,7 +40,10 @@ public record GaugeInfoPacket(VirtualComponentPosition gaugePos, int owned, int 
     public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
     public static void handle(GaugeInfoPacket packet, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> GaugeInfoClient.update(packet.gaugePos(), packet.owned(), packet.address(),
-            packet.timer(), packet.maxTimer(), packet.ticking()));
+        ctx.enqueueWork(() -> {
+            if (ctx.player().containerMenu instanceof FactoryControllerMenu menu)
+                GaugeInfoClient.update(packet.gaugePos(), packet.owned(), packet.address(),
+                    packet.timer(), packet.maxTimer(), packet.ticking(), menu.gameTime());
+        });
     }
 }

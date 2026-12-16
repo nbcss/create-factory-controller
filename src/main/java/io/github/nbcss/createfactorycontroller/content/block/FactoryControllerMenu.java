@@ -1,5 +1,7 @@
 package io.github.nbcss.createfactorycontroller.content.block;
 
+import io.github.nbcss.createfactorycontroller.ClientConfig;
+import io.github.nbcss.createfactorycontroller.ClientSettings;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.content.component.ComponentRegistry;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
@@ -13,6 +15,7 @@ import io.github.nbcss.createfactorycontroller.content.supply.ComponentSupplySto
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -71,6 +74,38 @@ public class FactoryControllerMenu extends AbstractContainerMenu implements Comp
         if (stock.equals(componentSupplyStock)) return;
         componentSupplyStock = stock;
         PacketDistributor.sendToPlayer(player, new ComponentSupplyStockPacket(containerId, stock));
+    }
+
+    /** Client: controller screens send their own packets through here, so a menu without a server can drop them. */
+    public void send(CustomPacketPayload payload) {
+        PacketDistributor.sendToServer(payload);
+    }
+
+    /** Client: key of this controller's remembered camera (e.g. {@code minecraft:overworld@10, 64, -20}). */
+    public String viewKey() {
+        // A terminal may view a controller in another dimension; prefer the controller's own dimension.
+        ResourceKey<Level> dimension = activeControllerDimension();
+        if (dimension == null) dimension = cachedPlayerInventory.player.level().dimension();
+        return dimension.location() + "@" + controllerPos.toShortString();
+    }
+
+    /** Client: the clock for everything the controller screens animate. Use this, never the level's: a ponder pauses the level. */
+    public long gameTime() {
+        return cachedPlayerInventory.player.level().getGameTime();
+    }
+
+    /** Client: the settings the controller screen reads and changes. */
+    public ClientSettings clientSettings() {
+        return ClientSettings.player();
+    }
+
+    /** Client: whether every component shows its label, not just the hovered one. */
+    public boolean alwaysShowLabel() {
+        return ClientConfig.alwaysShowLabel();
+    }
+
+    public Inventory playerInventory() {
+        return cachedPlayerInventory;
     }
 
     /** The live controller on the server; always {@code null} on the client. */
@@ -322,9 +357,9 @@ public class FactoryControllerMenu extends AbstractContainerMenu implements Comp
     }
 
     /** Delta apply: add-or-replace one wire (the graph keeps one wire per endpoint pair per type). */
-    public void putConnection(Connection conn, long gameTime) {
+    public void putConnection(Connection conn) {
         Connection previous = connectionGraph.get(conn.from, conn.to, conn.type);
-        conn.onClientSynced(previous, gameTime);
+        conn.onClientSynced(previous, gameTime());
         connectionGraph.add(conn);
     }
 

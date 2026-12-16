@@ -281,8 +281,14 @@ public final class SearchState implements ControllerScreenElement {
         return nearest;
     }
 
+    public void setQuery(String term) {
+        if (!term.isEmpty()) focusAll();
+        box.setValue(term);
+        if (term.isEmpty()) box.setFocused(false);
+    }
+
     /** Centres the next (or previous) match, wrapping, or the nearest one before any step; no-op without matches. */
-    private void step(boolean backward) {
+    public void step(boolean backward) {
         if (matches() == null || order.isEmpty()) return;
         if (cursor == 0) {
             centreNearest();

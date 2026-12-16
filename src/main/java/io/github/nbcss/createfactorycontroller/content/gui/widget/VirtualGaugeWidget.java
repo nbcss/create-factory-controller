@@ -31,7 +31,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
 
@@ -258,7 +257,7 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
         if (!behaviour.filterResolver().acceptsItemDrop()) {
             ItemStack resolved = behaviour.filterResolver().fromCarried(carried, button);
             if (!resolved.isEmpty()) {
-                PacketDistributor.sendToServer(
+                menu.send(
                         new GaugeSetItemPacket(menu.controllerPos, behaviour.position(), resolved, false));
             } else if (carried.isEmpty()) {
                 screen.clearSelection();
@@ -273,7 +272,7 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
                 screen.clearSelection();   // entering an overlay clears the selection
                 Minecraft.getInstance().setScreen(new SetItemScreen(screen, behaviour));
             } else
-                PacketDistributor.sendToServer(
+                menu.send(
                         new GaugeSetItemPacket(menu.controllerPos, behaviour.position(), behaviour.filterResolver().fromCarried(carried, button), false));
         } else if (carried.isEmpty()) {
             screen.clearSelection();   // entering an overlay clears the selection

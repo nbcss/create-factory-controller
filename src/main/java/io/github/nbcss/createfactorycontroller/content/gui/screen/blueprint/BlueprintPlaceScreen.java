@@ -21,7 +21,6 @@ import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
@@ -223,7 +222,7 @@ public class BlueprintPlaceScreen extends BlueprintFormScreen {
 
     @Override
     protected void confirm() {
-        PacketDistributor.sendToServer(new BlueprintPlacePacket(menu.controllerPos, anchor,
+        menu.send(new BlueprintPlacePacket(menu.controllerPos, anchor,
                 placement.payload(), placement.assignments(),
                 Optional.ofNullable(placement.boxMin()), Optional.ofNullable(placement.boxMax()),
                 controller.usesAdjacentStock()));

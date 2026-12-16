@@ -43,7 +43,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -1064,7 +1063,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
                 ArithmeticOperator operator = OPERATORS[index];
                 ArithmeticTubeBehaviour tube = tube();
                 if (tube != null && tube.canSwitchTo(operator)) {
-                    PacketDistributor.sendToServer(new ConfigureArithmeticTubePacket(
+                    menu.send(new ConfigureArithmeticTubePacket(
                             menu.controllerPos, tubePos, operator.name()));
                     ScreenSounds.click();
                     close();
@@ -1162,7 +1161,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
     }
 
     private void sendInput(int op, boolean primary, int index, double value) {
-        PacketDistributor.sendToServer(new ConfigureArithmeticInputPacket(menu.controllerPos, tubePos, op, primary, index, value));
+        menu.send(new ConfigureArithmeticInputPacket(menu.controllerPos, tubePos, op, primary, index, value));
     }
 
     @Override

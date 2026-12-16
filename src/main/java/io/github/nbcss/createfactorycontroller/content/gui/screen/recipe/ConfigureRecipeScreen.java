@@ -68,7 +68,6 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -214,7 +213,8 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
         VirtualGaugeBehaviour g = getBehaviour();
         boolean firstInit = promiseExpiration == null;
-        if (!firstInit) controller.onPanelSync();
+        if (firstInit) GaugeInfoClient.clear();
+        else controller.onPanelSync();
 
         // Preserve any unsaved edits across re-init (the crafting toggle re-runs init()).
         String address = addressBox != null ? addressBox.getValue() : (g == null ? "" : g.recipeAddress);
@@ -338,7 +338,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
                             x, y, 16, 16)
             );
             disconnectLinkButton.withCallback(() -> {
-                PacketDistributor.sendToServer(new DisconnectLinksPacket(menu.controllerPos, gaugePos));
+                menu.send(new DisconnectLinksPacket(menu.controllerPos, gaugePos));
                 removeWidget(disconnectLinkButton);
                 disconnectLinkButton = null;
             });
@@ -598,7 +598,6 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
                 }));
         ingredientArea = addRenderableWidget(editor().createInputAreaWidget());
 
-        GaugeInfoClient.clear();   // drop any stale count; the next tick polls fresh
         promiseInfoPollCooldown = 0;
     }
 
@@ -627,7 +626,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         // Poll the gauge's live in-flight promise counts every 10 ticks for the promise-limit box
         if (--promiseInfoPollCooldown <= 0) {
             promiseInfoPollCooldown = 10;
-            PacketDistributor.sendToServer(new RequestGaugePromiseInfoPacket(menu.controllerPos, gaugePos));
+            menu.send(new RequestGaugePromiseInfoPacket(menu.controllerPos, gaugePos));
         }
     }
 
@@ -721,7 +720,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         inputTotals.remove(connectionIndex);
         inputConfig.remove(connectionIndex);
         multiplierExcludedInputs.remove(from);
-        PacketDistributor.sendToServer(new DisconnectIngredientPacket(menu.controllerPos, from, gaugePos));
+        menu.send(new DisconnectIngredientPacket(menu.controllerPos, from, gaugePos));
         onConnectionsChanged();
         ScreenSounds.click();
     }
@@ -795,7 +794,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
     private void setRequestInterval(int ticks) {
         customRequestTimer = ticks;
-        PacketDistributor.sendToServer(new SetGaugeRequestIntervalPacket(menu.controllerPos, gaugePos, ticks));
+        menu.send(new SetGaugeRequestIntervalPacket(menu.controllerPos, gaugePos, ticks));
     }
 
     /** Scale to render the ingredient/output amounts at for the given cursor: the multiplier while its bar is
@@ -1304,7 +1303,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
         // Request-timer
         if (g != null && GaugeInfoClient.timerTicking(gaugePos)) {
-            float progress = GaugeInfoClient.timerProgress(gaugePos, g.lastRequestTick);
+            float progress = GaugeInfoClient.timerProgress(gaugePos, g.lastRequestTick, menu.gameTime());
             // floor(progress·FRAMES) so every frame — including frame 0 — gets an equal window
             GaugeStyleData.ArrowAnimation arrow = style.arrow();
             int frame = Mth.clamp((int) (progress * arrow.frames()), 0, arrow.frames() - 1);
@@ -1577,7 +1576,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         List<Boolean> exclusions = config.inputPositions().stream()
             .map(pos -> workMode != GaugeWorkMode.CRAFTING && multiplierExcludedInputs.contains(pos))
             .toList();
-        PacketDistributor.sendToServer(new ConfigureRecipePacket(
+        menu.send(new ConfigureRecipePacket(
             menu.controllerPos, gaugePos, addressBox.getValue(), outputCount, config.craftBatch(), maxRequestMultiplier,
             customRequestTimer, config.craftDimension(),
             promiseExpiration.getState(), promiseLimitState, promiseLimitByAddress, thresholdCount, mode, requestMode,

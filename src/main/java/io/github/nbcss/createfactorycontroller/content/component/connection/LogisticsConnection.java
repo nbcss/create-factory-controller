@@ -87,8 +87,6 @@ public class LogisticsConnection extends Connection {
 
     @Override
     public long getFlashTick(ComponentHolder holder, long gameTime) {
-        if (gameTime < 0)   // renderer had no level (client not in a world)
-            return -1;
         if (!(holder.componentAt(to) instanceof VirtualGaugeBehaviour behaviour))
             return -1;
         if (behaviour.isMissingAddress() || behaviour.waitingForNetwork)

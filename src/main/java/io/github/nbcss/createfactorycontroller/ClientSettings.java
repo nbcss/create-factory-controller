@@ -38,7 +38,7 @@ public final class ClientSettings {
     private static final String COMPONENT_SUPPLY_HOTBAR = "componentSupplyHotbar";
 
     @Nullable
-    private static volatile JsonObject root;
+    private static volatile ClientSettings player;
     /** The newest file content not yet written; writers take it under {@link #WRITE_LOCK}, so stale content never wins. */
     private static final AtomicReference<String> PENDING = new AtomicReference<>();
     private static final Object WRITE_LOCK = new Object();
@@ -47,55 +47,66 @@ public final class ClientSettings {
         Runtime.getRuntime().addShutdownHook(new Thread(ClientSettings::writePending, "ClientSettings flush"));
     }
 
-    private ClientSettings() {}
+    private final JsonObject root;
+    private final boolean persistent;
+
+    private ClientSettings(JsonObject root, boolean persistent) {
+        this.root = root;
+        this.persistent = persistent;
+    }
+
+    /** Default settings that are never written to the file. */
+    public ClientSettings() {
+        this(new JsonObject(), false);
+    }
+
+    /** The player's own settings, kept in the file. */
+    public static ClientSettings player() {
+        if (player == null) {
+            LOGGER.warn("Client settings used before client setup loaded them; reading now");
+            load();
+        }
+        return player;
+    }
 
     /** Reads the file; called from client setup so the render thread never waits on it. */
     public static void load() {
-        if (root == null) root = read();
+        if (player == null) player = new ClientSettings(read(), true);
     }
 
     /** Whether the Controller screen's inventory panel opens on the Component Supply tab. */
-    public static boolean componentSupplyMode() {
+    public boolean componentSupplyMode() {
         return get(COMPONENT_SUPPLY_MODE) instanceof JsonPrimitive primitive && primitive.isBoolean()
                 && primitive.getAsBoolean();
     }
 
-    public static void setComponentSupplyMode(boolean enabled) {
+    public void setComponentSupplyMode(boolean enabled) {
         set(COMPONENT_SUPPLY_MODE, new JsonPrimitive(enabled));
     }
 
     /** The Component Supply hotbar's item ids ({@code ""} for an empty slot), or {@code null} until first edited. */
     @Nullable
-    public static List<String> componentSupplyHotbar() {
+    public List<String> componentSupplyHotbar() {
         if (!(get(COMPONENT_SUPPLY_HOTBAR) instanceof JsonArray array)) return null;
         List<String> ids = new ArrayList<>(array.size());
         for (JsonElement value : array) ids.add(value.isJsonPrimitive() ? value.getAsString() : "");
         return ids;
     }
 
-    public static void setComponentSupplyHotbar(List<String> ids) {
+    public void setComponentSupplyHotbar(List<String> ids) {
         JsonArray array = new JsonArray();
         ids.forEach(array::add);
         set(COMPONENT_SUPPLY_HOTBAR, array);
     }
 
     @Nullable
-    private static JsonElement get(String key) {
-        return root().get(key);
+    private JsonElement get(String key) {
+        return root.get(key);
     }
 
-    private static void set(String key, JsonElement value) {
-        JsonObject root = root();
+    private void set(String key, JsonElement value) {
         root.add(key, value);
-        save(root);
-    }
-
-    private static JsonObject root() {
-        JsonObject loaded = root;
-        if (loaded != null) return loaded;
-        LOGGER.warn("Client settings used before client setup loaded them; reading now");
-        load();
-        return root;
+        if (persistent) save(root);
     }
 
     private static Path path() {

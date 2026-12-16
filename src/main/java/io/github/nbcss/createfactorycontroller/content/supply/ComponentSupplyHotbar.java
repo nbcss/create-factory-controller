@@ -15,25 +15,27 @@ public final class ComponentSupplyHotbar {
 
     /** {@code null} until edited; {@code ""} marks an empty slot. */
     @Nullable
-    private static String[] custom;
-    private static boolean loaded;
+    private String[] custom;
+    private final ClientSettings settings;
 
-    private ComponentSupplyHotbar() {}
+    public ComponentSupplyHotbar(ClientSettings settings) {
+        this.settings = settings;
+        custom = read(settings.componentSupplyHotbar());
+    }
 
     @Nullable
-    public static ComponentSupplyEntry get(int slot) {
+    public ComponentSupplyEntry get(int slot) {
         if (slot < 0 || slot >= SIZE) return null;
-        String[] ids = custom();
-        if (ids == null) {
+        if (custom == null) {
             List<ComponentSupplyEntry> entries = ComponentSupplyCatalog.entries();
             return slot < entries.size() ? entries.get(slot) : null;
         }
-        ResourceLocation id = ResourceLocation.tryParse(ids[slot]);
+        ResourceLocation id = ResourceLocation.tryParse(custom[slot]);
         return id == null ? null : ComponentSupplyCatalog.byId(id);
     }
 
     /** Puts {@code entry} in {@code slot}, emptying any other slot that held it. */
-    public static void assign(int slot, ComponentSupplyEntry entry) {
+    public void assign(int slot, ComponentSupplyEntry entry) {
         String[] ids = editable();
         String id = entry.id().toString();
         for (int i = 0; i < SIZE; i++)
@@ -42,7 +44,7 @@ public final class ComponentSupplyHotbar {
         save(ids);
     }
 
-    public static void clear(int slot) {
+    public void clear(int slot) {
         String[] ids = editable();
         if (ids[slot].isEmpty()) return;
         ids[slot] = "";
@@ -50,25 +52,15 @@ public final class ComponentSupplyHotbar {
     }
 
     /** The stored ids, materialised from the default arrangement on the first edit. */
-    private static String[] editable() {
-        String[] ids = custom();
-        if (ids != null) return ids;
-        ids = new String[SIZE];
+    private String[] editable() {
+        if (custom != null) return custom;
+        String[] ids = new String[SIZE];
         for (int i = 0; i < SIZE; i++) {
             ComponentSupplyEntry entry = get(i);
             ids[i] = entry == null ? "" : entry.id().toString();
         }
         custom = ids;
         return ids;
-    }
-
-    @Nullable
-    private static String[] custom() {
-        if (!loaded) {
-            custom = read(ClientSettings.componentSupplyHotbar());
-            loaded = true;
-        }
-        return custom;
     }
 
     @Nullable
@@ -80,7 +72,7 @@ public final class ComponentSupplyHotbar {
         return ids;
     }
 
-    private static void save(String[] ids) {
-        ClientSettings.setComponentSupplyHotbar(Arrays.asList(ids));
+    private void save(String[] ids) {
+        settings.setComponentSupplyHotbar(Arrays.asList(ids));
     }
 }

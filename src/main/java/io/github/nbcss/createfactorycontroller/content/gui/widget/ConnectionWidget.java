@@ -158,10 +158,9 @@ public class ConnectionWidget {
     }
 
     /** Draws this connection in its normal (non-hovered) state. */
-    public void render(GuiGraphics gfx, ComponentHolder holder) {
+    public void render(GuiGraphics gfx, ComponentHolder holder, long gameTime) {
         int color = connection.getConnectionColor(holder);
-        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
-        long animationTick = connection.getFlashTick(holder, level != null ? level.getGameTime() : -1);
+        long animationTick = connection.getFlashTick(holder, gameTime);
         boolean flashing = animationTick >= 0;
         if (flashing) {
             float age = animationTick + AnimationTickHolder.getPartialTicks();
