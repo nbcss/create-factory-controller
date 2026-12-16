@@ -79,7 +79,6 @@ public class PonderControllerMenu extends FactoryControllerMenu {
 
     public void setStock(VirtualComponentPosition pos, int stock) {
         gauge(pos).stockLevel = stock;
-        updateStatus(gauge(pos));
     }
 
     /** Shows the gauge sending one successful request: its ingredient wires flash and the output becomes promised. */
@@ -87,14 +86,18 @@ public class PonderControllerMenu extends FactoryControllerMenu {
         VirtualGaugeBehaviour gauge = gauge(pos);
         gauge.lastRequestTick = gameTime;
         gauge.promisedCount += gauge.recipeOutput;
-        updateStatus(gauge);
         gauge.incomingConnections().forEach(wire -> {
             if (wire instanceof LogisticsConnection ingredient) ingredient.success = true;
         });
     }
 
-    private static void updateStatus(VirtualGaugeBehaviour gauge) {
-        gauge.satisfied = gauge.stockLevel >= gauge.effectiveDemandBase();
-        gauge.promisedSatisfied = gauge.stockLevel + gauge.promisedCount >= gauge.effectiveDemandBase();
+    /** Works out which gauges are satisfied, as the server's monitor would. Call after every board change. */
+    void updateStatuses() {
+        for (var component : components) {
+            if (!(component instanceof VirtualGaugeBehaviour gauge)) continue;
+            long demand = gauge.effectiveDemandBase();
+            gauge.satisfied = gauge.filter.isEmpty() || gauge.stockLevel >= demand;
+            gauge.promisedSatisfied = gauge.filter.isEmpty() || gauge.stockLevel + gauge.promisedCount >= demand;
+        }
     }
 }

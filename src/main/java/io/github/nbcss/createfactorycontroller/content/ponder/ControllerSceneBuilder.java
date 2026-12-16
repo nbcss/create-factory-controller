@@ -46,6 +46,7 @@ public final class ControllerSceneBuilder {
     public void edit(Consumer<PonderControllerMenu> change) {
         step(session -> {
             change.accept(session.menu);
+            session.menu.updateStatuses();
             session.board.onPanelSync();
         });
     }

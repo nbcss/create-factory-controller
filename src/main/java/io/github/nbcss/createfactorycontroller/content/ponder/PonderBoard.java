@@ -50,6 +50,7 @@ public record PonderBoard(@Nullable ResourceLocation blueprint, String name, Lis
                 }
             }
             initialState.accept(menu);
+            menu.updateStatuses();
             return menu;
         } catch (IOException | RuntimeException e) {
             LogUtils.getLogger().error("Could not load ponder board {}", blueprint, e);
