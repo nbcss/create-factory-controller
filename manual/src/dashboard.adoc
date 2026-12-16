@@ -79,6 +79,8 @@ Holding kbd:[Shift] and clicking on a component removes it from the controller a
 Either left- or right-clicking a component opens its configuration screen. To move a component, open its screen and click the image:btn-relocate.png[,18,18] "relocate" button, then click on a new location for the component. Alternatively, press the kbd:[Q] key while hovering the component, then click a new location.
 
 [#selecting]
+=== Selecting Multiple Components
+
 Multiple components may be selected. Hold kbd:[Ctrl] and drag with the left mouse button to select all components within a rectangular area. Selected components are indicated with a green outline. To add and remove individual components from the selection, hold kbd:[Ctrl] and left-click them.
 
 .Rectangle-selecting multiple components

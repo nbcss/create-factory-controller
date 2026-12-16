@@ -96,7 +96,7 @@ In its default mode (⓬), a factory gauge repeatedly checks whether its <<term-
 
 The [#term-recipe]_recipe_ of a gauge defines the set of ingredients and their amounts sent per request (❷), as well as the type and number of output items expected (❶). The number of each ingredient may be adjusted by scrolling on ❷, and can be more than 1 stack, but the total number of all ingredients is limited to 9 stacks. The number of output items can also be adjusted by scrolling on ❶, limited to 64 stacks.
 
-.Examples
+.Recipe examples
 [%autowidth,cols="2*.^"]
 |===
 | Smelting raw iron to ingots in 32-item batches
@@ -147,7 +147,7 @@ image::gauge-crafting-batch-crushing-wheels.png[ ,340,154]
 When using batch crafting, the total number of ingredients in a recipe may exceed 9 stacks, in which case the ingredients are split into multiple packages. This is allowed because the repackager outputs only packages containing ingredients to craft one time, not the entire recipe.
 
 [#ingredient-arrange]
-== Specify Ingredient Arrangement
+== Custom Ingredient Arrangement
 
 By default, when packages created by factory gauges are unpacked, the contents are not arranged in any specific order. Clicking <<figure-arrange-deployer>> ❶ enables custom arrangement, allowing the <<term-recipe,recipe>> to assign each ingredient to any of the 9 slots. This is similar to <<crafting,mechanical crafting>>, but the arrangements may be arbitrary, and are not limited to crafting recipes.
 
@@ -157,12 +157,12 @@ image::gauge-arrange-deployer.svg[ ,340,154]
 
 When custom arrangement is enabled, each ingredient in the recipe (❷) may be dragged with the left mouse button to be moved to another slot, or dragged with the right mouse button to be duplicated. The number of each duplicated item stack of one ingredient can be adjusted independently.
 
-Using a repackager is required for the custom arrangement to take effect, even if one package already contains all the ingredients of a recipe. The ingredients are repackaged into one package, which can then be unpacked into any container block. Ingredients are unpacked into their assigned slot(s). In the example given by <<figure-arrange-deployer>>, the sandpapers are unpacked into the 1st-3rd slots of the container, and the rose quartz are unpack into the 9th slot. The receiving end may then be set up to transfer the items in the 1st-3rd slots onto a deployer, and the items in the 9th slot under the deployer.
+Using a repackager is required for the custom arrangement to take effect, even if one package already contains all the ingredients of a recipe. The ingredients are repackaged into one package, which can then be unpacked into any container block. Each item stack specified in ❷ are unpacked into each of the first 9 slots of the container. In the example given by <<figure-arrange-deployer>>, the sandpapers are unpacked into the 1st-3rd slots of the container, and the rose quartz are unpack into the 9th slot. The receiving end may then be set up to transfer the items in the 1st-3rd slots onto a deployer, and the items in the 9th slot under the deployer.
 
 .Contents of a package created by <<figure-arrange-deployer>> unpacked into an empty chest
 image::gauge-arrange-deployer-unpacked.png[ ,352,76]
 
-For unpacking to be possible, each item stack specified in ❷ must be unpacked into each of the first 9 slots of the target container. It may stack with existing items in the slot, if they are stackable and do not exceed the stack size. Item stacks do not overflow to another slot. The target container may have fewer than 9 slots, if the custom arrangement does not make use of the slots beyond what is available in the container.
+For unpacking to be possible, each item stack specified in ❷ must be unpacked into its assigned slot. Each unpacked item stack may stack with existing items in the slot, if they are stackable and do not exceed the stack size. Item stacks do not overflow to another slot. The target container may have fewer than 9 slots, if the custom arrangement does not make use of the slots beyond what is available in the container.
 
 A package with custom arrangement may be unpacked into any block supported by packagers. The contents are unpacked according to the number and order of slots made available by the target block. For example, such packages may be unpacked directly onto a vanilla crafter to perform batch crafting; but a package containing both a smeltable item and a fuel may not be unpacked onto a furnace, because a packager may only access one of the slots in the furnace depending on the side it is attached to.
 
@@ -175,7 +175,7 @@ By default, a factory gauge operates in image:btn-maintain-stock.png[18,18] "mai
 .A gauge producing oak planks in "follow demand" mode
 image::gauge-follow-demand-mode.svg[ ,296,48]
 
-The downstream [#term-demand]_demand_ is calculated by observing all of its currently <<term-active,active>> <<term-consumer-gauge,consumer gauges>>, and calculating the total quantity of the item produced by this gauge defined in their <<term-recipe,recipes>>. The gauge activates when the storage amount is below either the demand or the minimum target stock amount (❶).
+The downstream [#term-demand]_demand_ is calculated by observing all of its currently <<term-active,active>> <<term-consumer-gauge,consumer gauges>>, and calculating the total quantity of the item produced by this gauge defined in the <<term-recipe,recipes>> of the consumers. The gauge activates when the storage amount is below either the demand or the minimum target stock amount (❶).
 
 .An example setup to produce barrels from oak logs
 image::gauge-follow-demand-barrel-example.png[ ,329,198]

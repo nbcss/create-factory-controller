@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-04 18:00+1100\n"
+"POT-Creation-Date: 2026-12-16 22:31+1100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -104,7 +104,7 @@ msgid "Remove component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:26 ../src/dashboard.adoc:157
+#: ../src/dashboard.adoc:26 ../src/dashboard.adoc:159
 #, no-wrap
 msgid "kbd:[Shift] + Click"
 msgstr ""
@@ -238,8 +238,14 @@ msgid ""
 "component, then click a new location."
 msgstr ""
 
+#. type: Title ===
+#: ../src/dashboard.adoc:82
+#, no-wrap
+msgid "Selecting Multiple Components"
+msgstr ""
+
 #. type: #selecting
-#: ../src/dashboard.adoc:83
+#: ../src/dashboard.adoc:85
 msgid ""
 "Multiple components may be selected. Hold kbd:[Ctrl] and drag with the left "
 "mouse button to select all components within a rectangular area. Selected "
@@ -248,13 +254,13 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:84
+#: ../src/dashboard.adoc:86
 #, no-wrap
 msgid "Rectangle-selecting multiple components"
 msgstr ""
 
 #. type: #selecting
-#: ../src/dashboard.adoc:88
+#: ../src/dashboard.adoc:90
 msgid ""
 "When components are selected, drag on any of them to move all selected "
 "components. Likewise, kbd:[Shift]-clicking on any of them removes all "
@@ -263,13 +269,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:90
+#: ../src/dashboard.adoc:92
 #, no-wrap
 msgid "Creating and Modifying Connections"
 msgstr ""
 
 #. type: #connections
-#: ../src/dashboard.adoc:93
+#: ../src/dashboard.adoc:95
 msgid ""
 "Components may be connected to one another, or to itself. Refer to a "
 "specific component's documentation for the functionality provided by "
@@ -277,7 +283,7 @@ msgid ""
 msgstr ""
 
 #. type: #connections
-#: ../src/dashboard.adoc:95
+#: ../src/dashboard.adoc:97
 msgid ""
 "To connect component A to B, click on B to open its UI, click on the "
 "image:btn-add-connection.png[,18,18] \"add connection\" button, and then "
@@ -289,7 +295,7 @@ msgid ""
 msgstr ""
 
 #. type: #connections
-#: ../src/dashboard.adoc:97
+#: ../src/dashboard.adoc:99
 msgid ""
 "Connections can be removed by hovering over them and kbd:[Shift]-clicking. "
 "When multiple connections overlap, hold kbd:[Shift] and scroll while "
@@ -297,13 +303,13 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:98
+#: ../src/dashboard.adoc:100
 #, no-wrap
 msgid "Selecting overlapping connections"
 msgstr ""
 
 #. type: #connections
-#: ../src/dashboard.adoc:102
+#: ../src/dashboard.adoc:104
 msgid ""
 "Connections automatically choose paths between their 2 ends. To customize "
 "this path, select from 4 path modes by hovering over a connection and "
@@ -313,25 +319,25 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:103
+#: ../src/dashboard.adoc:105
 #, no-wrap
 msgid "Path modes"
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:107
+#: ../src/dashboard.adoc:109
 #, no-wrap
 msgid "Network Selector"
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:109
+#: ../src/dashboard.adoc:111
 #, no-wrap
 msgid "Network selector with no network"
 msgstr ""
 
 #. type: #network-selector
-#: ../src/dashboard.adoc:113
+#: ../src/dashboard.adoc:115
 msgid ""
 "Factory gauges need to be tuned to a network before being placed in the "
 "controller. The first gauge needs to be tuned the usual way (e.g. by "
@@ -340,13 +346,13 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:114
+#: ../src/dashboard.adoc:116
 #, no-wrap
 msgid "Network selector with a network selected"
 msgstr ""
 
 #. type: #network-selector
-#: ../src/dashboard.adoc:118
+#: ../src/dashboard.adoc:120
 msgid ""
 "With an empty cursor, scrolling with the mouse wheel selects one of the "
 "tuned networks, highlighting all components tuned to that network with a "
@@ -355,7 +361,7 @@ msgid ""
 msgstr ""
 
 #. type: #network-selector
-#: ../src/dashboard.adoc:120
+#: ../src/dashboard.adoc:122
 msgid ""
 "While holding a factory gauge item, scrolling on the network selector "
 "changes the network this item is tuned to, allowing you to quickly tune a "
@@ -364,13 +370,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:122
+#: ../src/dashboard.adoc:124
 #, no-wrap
 msgid "Additional Interactions"
 msgstr ""
 
 #. type: #additional-interactions
-#: ../src/dashboard.adoc:125
+#: ../src/dashboard.adoc:127
 msgid ""
 "Some components, like the xref:redstone-link.adoc[redstone link], have modes "
 "of operation that can be switched either by pressing the kbd:[F] key while "
@@ -378,7 +384,7 @@ msgid ""
 msgstr ""
 
 #. type: #additional-interactions
-#: ../src/dashboard.adoc:127
+#: ../src/dashboard.adoc:129
 msgid ""
 "Each factory gauge displays a label, providing relevant information (e.g. "
 "items in stock) at a glance. When the labels become distracting or obstruct "
@@ -388,163 +394,163 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:128
+#: ../src/dashboard.adoc:130
 #, no-wrap
 msgid "Summary"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:132
+#: ../src/dashboard.adoc:134
 #, no-wrap
 msgid "Move component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:134
+#: ../src/dashboard.adoc:136
 #, no-wrap
 msgid "kbd:[Q] on component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:135
+#: ../src/dashboard.adoc:137
 #, no-wrap
 msgid "Rectangle select"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:137
+#: ../src/dashboard.adoc:139
 #, no-wrap
 msgid "kbd:[Ctrl] + Drag with left mouse button"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:138
+#: ../src/dashboard.adoc:140
 #, no-wrap
 msgid "Add to selection"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:140
+#: ../src/dashboard.adoc:142
 #, no-wrap
 msgid "kbd:[Ctrl] + Click component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:142
+#: ../src/dashboard.adoc:144
 #, no-wrap
 msgid "Remove from selection"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:143
+#: ../src/dashboard.adoc:145
 #, no-wrap
 msgid "Move selected components"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:145
+#: ../src/dashboard.adoc:147
 #, no-wrap
 msgid "Drag on a selected component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:146
+#: ../src/dashboard.adoc:148
 #, no-wrap
 msgid "Remove selected components"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:148
+#: ../src/dashboard.adoc:150
 #, no-wrap
 msgid "kbd:[Shift] + Click on a selected component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:149
+#: ../src/dashboard.adoc:151
 #, no-wrap
 msgid "Create connection"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:151
+#: ../src/dashboard.adoc:153
 #, no-wrap
 msgid "kbd:[C] on component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:152
+#: ../src/dashboard.adoc:154
 #, no-wrap
 msgid "Select overlapping connection"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:154
+#: ../src/dashboard.adoc:156
 #, no-wrap
 msgid "kbd:[Shift] + Scroll"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:155
+#: ../src/dashboard.adoc:157
 #, no-wrap
 msgid "Remove connection"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:158
+#: ../src/dashboard.adoc:160
 #, no-wrap
 msgid "Change connection shape"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:160
+#: ../src/dashboard.adoc:162
 #, no-wrap
 msgid "kbd:[R] on component or connection"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:161
+#: ../src/dashboard.adoc:163
 #, no-wrap
 msgid "Change component mode"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:163
+#: ../src/dashboard.adoc:165
 #, no-wrap
 msgid "kbd:[F] on component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:164
+#: ../src/dashboard.adoc:166
 #, no-wrap
 msgid "Tune item to network"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:166
+#: ../src/dashboard.adoc:168
 #, no-wrap
 msgid "Hold item + kbd:[Shift] + Scroll"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:167
+#: ../src/dashboard.adoc:169
 #, no-wrap
 msgid "Toggle gauge labels"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:168
+#: ../src/dashboard.adoc:170
 #, no-wrap
 msgid "kbd:[Alt]"
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:171
+#: ../src/dashboard.adoc:173
 #, no-wrap
 msgid "Notices"
 msgstr ""
 
 #. type: #notices
-#: ../src/dashboard.adoc:174
+#: ../src/dashboard.adoc:176
 msgid ""
 "When a xref:factory-gauge.adoc[factory gauge] is tuned to a network that "
 "contains stock links in unloaded chunks, the gauge stops functioning and "
@@ -555,7 +561,7 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:175
+#: ../src/dashboard.adoc:177
 #, no-wrap
 msgid "Notice about unloaded stock links"
 msgstr ""
