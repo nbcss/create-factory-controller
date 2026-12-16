@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-04 18:00+1100\n"
+"POT-Creation-Date: 2026-12-16 22:23+1100\n"
 "PO-Revision-Date: 2026-12-04 07:52+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/factory-gauge/zh_Hans/>\n"
@@ -218,8 +218,9 @@ msgstr "仪表的[#term-recipe]__配方__定义了每次请求发送的材料及
 
 #. type: Block title
 #: ../src/factory-gauge.adoc:99
-#, no-wrap
-msgid "Examples"
+#, fuzzy, no-wrap
+#| msgid "Examples"
+msgid "Recipe examples"
 msgstr "示例"
 
 #. type: Table
@@ -334,8 +335,9 @@ msgstr "使用批量合成时，配方中所有材料的总和可以超过 9 组
 
 #. type: Title ==
 #: ../src/factory-gauge.adoc:150
-#, no-wrap
-msgid "Specify Ingredient Arrangement"
+#, fuzzy, no-wrap
+#| msgid "Specify Ingredient Arrangement"
+msgid "Custom Ingredient Arrangement"
 msgstr "指定材料布局"
 
 #. type: #ingredient-arrange
@@ -356,7 +358,9 @@ msgstr "启用自定义布局时，配方中的每种材料（❷）都可以用
 
 #. type: #figure-arrange-deployer
 #: ../src/factory-gauge.adoc:161
-msgid "Using a repackager is required for the custom arrangement to take effect, even if one package already contains all the ingredients of a recipe. The ingredients are repackaged into one package, which can then be unpacked into any container block. Ingredients are unpacked into their assigned slot(s). In the example given by <<figure-arrange-deployer>>, the sandpapers are unpacked into the 1st-3rd slots of the container, and the rose quartz are unpack into the 9th slot. The receiving end may then be set up to transfer the items in the 1st-3rd slots onto a deployer, and the items in the 9th slot under the deployer."
+#, fuzzy
+#| msgid "Using a repackager is required for the custom arrangement to take effect, even if one package already contains all the ingredients of a recipe. The ingredients are repackaged into one package, which can then be unpacked into any container block. Ingredients are unpacked into their assigned slot(s). In the example given by <<figure-arrange-deployer>>, the sandpapers are unpacked into the 1st-3rd slots of the container, and the rose quartz are unpack into the 9th slot. The receiving end may then be set up to transfer the items in the 1st-3rd slots onto a deployer, and the items in the 9th slot under the deployer."
+msgid "Using a repackager is required for the custom arrangement to take effect, even if one package already contains all the ingredients of a recipe. The ingredients are repackaged into one package, which can then be unpacked into any container block. Each item stack specified in ❷ are unpacked into each of the first 9 slots of the container. In the example given by <<figure-arrange-deployer>>, the sandpapers are unpacked into the 1st-3rd slots of the container, and the rose quartz are unpack into the 9th slot. The receiving end may then be set up to transfer the items in the 1st-3rd slots onto a deployer, and the items in the 9th slot under the deployer."
 msgstr "自定义布局必须使用理包机才能生效，即使一个包裹已包含配方中的所有材料。所有材料会被理包器输出至一个包裹中，然后它将能够被解包到任何容器方块中。每个材料会被解包到它们被指定的槽位中。在 <<figure-arrange-deployer>> 提供的示例中，砂纸被解包至容器的第 1 到 3 个槽位中，玫瑰石英被解包至第 9 个槽位中。包裹接收端可以建设设施，将第 1 到 3 个槽位中的物品运输至机械手中，并将第 9 个槽位中的物品运输至机械手下方。"
 
 #. type: Block title
@@ -367,7 +371,9 @@ msgstr "由 <<figure-arrange-deployer>> 创建的包裹被解压到一个空箱�
 
 #. type: #figure-arrange-deployer
 #: ../src/factory-gauge.adoc:166
-msgid "For unpacking to be possible, each item stack specified in ❷ must be unpacked into each of the first 9 slots of the target container. It may stack with existing items in the slot, if they are stackable and do not exceed the stack size. Item stacks do not overflow to another slot. The target container may have fewer than 9 slots, if the custom arrangement does not make use of the slots beyond what is available in the container."
+#, fuzzy
+#| msgid "For unpacking to be possible, each item stack specified in ❷ must be unpacked into each of the first 9 slots of the target container. It may stack with existing items in the slot, if they are stackable and do not exceed the stack size. Item stacks do not overflow to another slot. The target container may have fewer than 9 slots, if the custom arrangement does not make use of the slots beyond what is available in the container."
+msgid "For unpacking to be possible, each item stack specified in ❷ must be unpacked into its assigned slot. Each unpacked item stack may stack with existing items in the slot, if they are stackable and do not exceed the stack size. Item stacks do not overflow to another slot. The target container may have fewer than 9 slots, if the custom arrangement does not make use of the slots beyond what is available in the container."
 msgstr "为了能够解包，❷ 中指定的每组物品都必须一一解包到目标容器的前 9 个槽位中。如果被解包至一个槽位的物品可与目标槽位中已有的物品堆叠，且不会超过堆叠上限，解包则会成功。物品不会溢出到其他槽位。目标容器的槽位数量可以少于 9 个，如果该自定义布局没有利用容器可用槽位之外的槽位。"
 
 #. type: #figure-arrange-deployer
@@ -394,7 +400,9 @@ msgstr "处于按需生产模式的橡木木板仪表"
 
 #. type: #figure-follow-demand
 #: ../src/factory-gauge.adoc:179
-msgid "The downstream [#term-demand]_demand_ is calculated by observing all of its currently <<term-active,active>> <<term-consumer-gauge,consumer gauges>>, and calculating the total quantity of the item produced by this gauge defined in their <<term-recipe,recipes>>. The gauge activates when the storage amount is below either the demand or the minimum target stock amount (❶)."
+#, fuzzy
+#| msgid "The downstream [#term-demand]_demand_ is calculated by observing all of its currently <<term-active,active>> <<term-consumer-gauge,consumer gauges>>, and calculating the total quantity of the item produced by this gauge defined in their <<term-recipe,recipes>>. The gauge activates when the storage amount is below either the demand or the minimum target stock amount (❶)."
+msgid "The downstream [#term-demand]_demand_ is calculated by observing all of its currently <<term-active,active>> <<term-consumer-gauge,consumer gauges>>, and calculating the total quantity of the item produced by this gauge defined in the <<term-recipe,recipes>> of the consumers. The gauge activates when the storage amount is below either the demand or the minimum target stock amount (❶)."
 msgstr "下游[#term-demand]__需求__的计算方法是：观察此仪表所有<<term-active,被启用>>的<<term-consumer-gauge,消费端仪表>>，并计算其<<term-recipe,配方>>中定义的对此仪表的产品数量之和。当库存量低于需求或最低目标库存量（❶）时，此仪表将被启用。"
 
 #. type: Block title
