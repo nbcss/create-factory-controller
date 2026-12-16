@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-16 22:31+1100\n"
-"PO-Revision-Date: 2026-12-04 09:05+0000\n"
+"PO-Revision-Date: 2026-12-16 11:47+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/dashboard/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -214,10 +214,9 @@ msgstr "左键或右键单击组件都会打开其配置界面。若要移动组
 
 #. type: Title ===
 #: ../src/dashboard.adoc:82
-#, fuzzy, no-wrap
-#| msgid "Rectangle-selecting multiple components"
+#, no-wrap
 msgid "Selecting Multiple Components"
-msgstr "框选多个组件"
+msgstr "选择多个组件"
 
 #. type: #selecting
 #: ../src/dashboard.adoc:85
