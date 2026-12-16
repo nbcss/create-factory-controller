@@ -112,7 +112,7 @@ public record BoardView(FactoryControllerScreen screen) {
     }
 
     /** The largest view, up to {@code maxZoomLevel}, showing all of {@code cells} between the network selector and the
-     *  player inventory. */
+     *  collapsed player inventory. */
     public Viewport viewFitting(Collection<VirtualComponentPosition> cells, int maxZoomLevel) {
         if (cells.isEmpty()) return new Viewport();
         Vector2d min = new Vector2d(Double.MAX_VALUE), max = new Vector2d(-Double.MAX_VALUE);
@@ -122,7 +122,7 @@ public record BoardView(FactoryControllerScreen screen) {
         }
         Rect2i canvas = screen.canvasArea();
         Rect2i free = Rect2i.fromBounds(canvas.minX(), screen.networkSelector.getY() + screen.networkSelector.getHeight(),
-                canvas.maxX(), screen.playerInventory.getY());
+                canvas.maxX(), screen.playerInventory.collapsedY());   // expanding it must not move the board
         // Half a cell of margin on every side
         Vector2d size = new Vector2d(max).sub(min).add(1, 1).mul(CANVAS_COMPONENT_SIZE);
         double zoom = Math.min(free.w() / size.x, Math.max(1, free.h()) / size.y);

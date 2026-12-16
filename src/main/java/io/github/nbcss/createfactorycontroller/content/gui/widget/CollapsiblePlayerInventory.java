@@ -158,6 +158,11 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
         reposition();
     }
 
+    /** Top edge of the panel when collapsed, whether or not it is expanded now. */
+    public int collapsedY() {
+        return slotY() - TITLE_HEIGHT;
+    }
+
     public Vector2d expandCentre() {
         return new Vector2d(expandButtonX() + BUTTON_SIZE / 2., buttonY() + BUTTON_SIZE / 2.);
     }
@@ -219,7 +224,7 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
     /** Refits the panel; also needed after the mode changes. */
     public void reposition() {
         setX(menuLeft + slotOriginX - SLOT_LEFT);
-        setY(slotY() - TITLE_HEIGHT - upperHeight());
+        setY(collapsedY() - upperHeight());
         height = panelBottom() + POINTER_HEIGHT - POINTER_OVERLAP - getY();
         expandButton.setX(expandButtonX());
         expandButton.setY(buttonY());
