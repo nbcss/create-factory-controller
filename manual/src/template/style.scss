@@ -1,6 +1,9 @@
 @use "sass:map";
 @use "sass:color";
 
+@import "@fortawesome/fontawesome-free/css/fontawesome.css";
+@import "@fortawesome/fontawesome-free/css/solid.css";
+
 $content-width: 48rem;
 $nav-menu-width: 16rem;
 $sidebar-breakpoint: calc($content-width + $nav-menu-width * 2);
@@ -53,7 +56,7 @@ $colors-dark: (
 }
 
 html {
-  font-family: sans-serif;
+  font-family: "Noto Sans Symbols", sans-serif;
   font-size: 16px;
   line-height: 1.6;
   color: map.get($colors, text);
@@ -61,7 +64,6 @@ html {
   background: map.get($colors, background);
   background: var(--color-background);
 
-  font-synthesis-weight: none; // dont't smear circled digits
   image-rendering: pixelated; // images are mostly pixel art
 }
 
@@ -132,7 +134,11 @@ header {
 }
 
 header nav {
-  display: contents;
+  display: block;
+
+  @supports (display: contents) and (gap: 1rem) {
+    display: contents;
+  }
 
   ol, ul {
     list-style: none;
@@ -147,9 +153,12 @@ header nav {
 
   > ol {
     display: flex;
-    display: contents;
     gap: 0.5rem 1rem;
     flex-wrap: wrap;
+
+    @supports (display: contents) and (gap: 1rem) {
+      display: contents;
+    }
   }
 }
 
@@ -174,7 +183,8 @@ header nav {
 
     &::after {
       content: "⏷";
-      font-family: "Font Awesome 6 Solid";
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
       margin-left: 0.4rem;
     }
   }
@@ -190,10 +200,12 @@ header nav {
     }
   }
 
-  &:hover, &:focus-within {
-    .nav-menu-container {
-      display: flex;
-    }
+  &:hover .nav-menu-container {
+    display: flex;
+  }
+  // Separated to support browsers without :focus-within
+  &:focus-within .nav-menu-container {
+    display: flex;
   }
 }
 
@@ -347,7 +359,8 @@ header nav {
 
       &::before {
         content: "\f03a";
-        font-family: "Font Awesome 6 Solid";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
         margin-right: 0.5em;
       }
     }
@@ -559,7 +572,8 @@ dd {
 
 .action-list > ::marker {
   content: "\f061  ";
-  font-family: "Font Awesome 6 Solid";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
 }
 
 // Fragment target
@@ -573,14 +587,17 @@ main :target {
   }
 }
 
-// Font Awesome
+// Noto Sans Symbols
 
-@font-face {
-  font-family: "Font Awesome 6 Solid";
-  src: url("fonts/fa-solid-900.woff2");
-}
-
-.fa-solid {
-  font-family: "Font Awesome 6 Solid";
-  font-style: normal;
+@for $i from 1 through 9 {
+  @font-face {
+    font-family: "Noto Sans Symbols";
+    font-style: normal;
+    font-display: swap;
+    font-weight: #{$i * 100};
+    src: url("@fontsource/noto-sans-symbols/files/noto-sans-symbols-symbols-#{$i * 100}-normal.woff2") format("woff2"),
+        url("@fontsource/noto-sans-symbols/files/noto-sans-symbols-symbols-#{$i * 100}-normal.woff") format("woff");
+    // Circled callout digits used throughout the manual.
+    unicode-range: U+24EB-24F4, U+24FF, U+2776-277F;
+  }
 }

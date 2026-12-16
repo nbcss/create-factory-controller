@@ -6,8 +6,6 @@ require 'asciidoctor'
 require 'asciidoctor-html5s'
 require 'nokogiri'
 require 'gettext/po_parser'
-require 'sass-embedded'
-require 'font-awesome-sass'
 require_relative 'lib/replacements'
 require_relative 'lib/util'
 require_relative 'lib/erb-context'
@@ -238,7 +236,6 @@ task :assets
 # Define assets to be copied to `build`
 {
   'build/images' => 'src/images',
-  'build/fonts/fa-solid-900.woff2' => "#{FontAwesome::Sass.fonts_path}/font-awesome/fa-solid-900.woff2",
 }
 .each do |dest, src|
   task :assets => dest
@@ -252,15 +249,12 @@ task :assets
   end
 end
 
-# Compile SCSS
-task :assets => 'build/style.css'
-file 'build/style.css' => 'src/template/style.scss' do |task|
-  verbose(false) { mkdir_p 'build' }
-  dest, src = task.name, task.prereqs[0]
-  puts "sass #{src} > #{dest}" if verbose
-  result = Sass.compile(src, source_map: true, source_map_include_sources: true)
-  File.write dest, result.css + "\n/*# sourceMappingURL=#{File.basename dest}.map */"
-  File.write "#{dest}.map", result.source_map
+task :assets => 'assets:esbuild'
+namespace :assets do
+  desc 'Bundle assets with esbuild'
+  task :esbuild do
+    sh 'node', 'lib/esbuild.mjs'
+  end
 end
 
 

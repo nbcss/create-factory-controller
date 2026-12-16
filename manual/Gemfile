@@ -9,7 +9,4 @@ gem 'gettext', '~> 3.5'
 gem 'nokogiri', '~> 1.19.4'
 gem 'ffi-icu', '~> 0.6.1'
 
-gem 'sass-embedded', '~> 1.101.6'
-
-gem 'font-awesome-sass', '~> 6.7.2'
 gem 'pagefind', '~> 1.6', group: 'pagefind'

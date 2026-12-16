@@ -1,19 +1,28 @@
 # Container to ease building the manual
 
-FROM docker.io/library/ruby:3.4-alpine3.24
+FROM docker.io/library/ruby:3.4-alpine3.24 AS base
 
+FROM base AS node-dependencies
 WORKDIR /work/manual
+RUN apk add --no-cache npm
+COPY package.json package-lock.json ./
+RUN npm ci
 
-RUN apk add --no-cache git icu-libs icu-data-full po4a perl-yaml-tiny
+FROM base AS ruby-dependencies
+WORKDIR /work/manual
+RUN apk add --no-cache build-base libffi-dev
+COPY Gemfile Gemfile.lock ./
+RUN bundle install && rm -rf "$GEM_HOME/cache"
 
-ADD Gemfile Gemfile.lock ./
-
+FROM base
+WORKDIR /work/manual
 RUN <<END
 set -e
-apk add --no-cache build-base libffi-dev
-bundle install
-apk del --no-cache build-base libffi-dev
+apk add --no-cache git icu-libs icu-data-full nodejs po4a perl-yaml-tiny
 git config --system --add safe.directory /work
 END
+
+COPY --from=node-dependencies /work/manual/node_modules /node_modules
+COPY --from=ruby-dependencies /usr/local/bundle /usr/local/bundle
 
 CMD ["rake"]

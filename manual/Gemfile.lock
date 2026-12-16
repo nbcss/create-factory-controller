@@ -20,8 +20,6 @@ GEM
       ffi (~> 1.0, >= 1.0.9)
       stringio (~> 3.0)
     fiddle (1.1.9)
-    font-awesome-sass (6.7.2)
-      sassc (~> 2.0)
     forwardable (1.4.0)
     gettext (3.5.2)
       erubi
@@ -29,27 +27,6 @@ GEM
       prime
       racc
       text (>= 1.3.0)
-    google-protobuf (4.35.1)
-      bigdecimal
-      rake (~> 13.3)
-    google-protobuf (4.35.1-aarch64-linux-gnu)
-      bigdecimal
-      rake (~> 13.3)
-    google-protobuf (4.35.1-aarch64-linux-musl)
-      bigdecimal
-      rake (~> 13.3)
-    google-protobuf (4.35.1-arm64-darwin)
-      bigdecimal
-      rake (~> 13.3)
-    google-protobuf (4.35.1-x86_64-darwin)
-      bigdecimal
-      rake (~> 13.3)
-    google-protobuf (4.35.1-x86_64-linux-gnu)
-      bigdecimal
-      rake (~> 13.3)
-    google-protobuf (4.35.1-x86_64-linux-musl)
-      bigdecimal
-      rake (~> 13.3)
     locale (2.1.5)
       fiddle
     nokogiri (1.19.4-aarch64-linux-gnu)
@@ -79,24 +56,6 @@ GEM
       singleton
     racc (1.8.1)
     rake (13.4.2)
-    sass-embedded (1.101.6-aarch64-linux-gnu)
-      google-protobuf (~> 4.31)
-    sass-embedded (1.101.6-aarch64-linux-musl)
-      google-protobuf (~> 4.31)
-    sass-embedded (1.101.6-arm-linux-gnueabihf)
-      google-protobuf (~> 4.31)
-    sass-embedded (1.101.6-arm-linux-musleabihf)
-      google-protobuf (~> 4.31)
-    sass-embedded (1.101.6-arm64-darwin)
-      google-protobuf (~> 4.31)
-    sass-embedded (1.101.6-x86_64-darwin)
-      google-protobuf (~> 4.31)
-    sass-embedded (1.101.6-x86_64-linux-gnu)
-      google-protobuf (~> 4.31)
-    sass-embedded (1.101.6-x86_64-linux-musl)
-      google-protobuf (~> 4.31)
-    sassc (2.4.0)
-      ffi (~> 1.9)
     singleton (0.3.0)
     stringio (3.2.0)
     text (1.3.1)
@@ -116,13 +75,11 @@ DEPENDENCIES
   asciidoctor (~> 2.0.26)
   asciidoctor-html5s (~> 0.5.1)
   ffi-icu (~> 0.6.1)
-  font-awesome-sass (~> 6.7.2)
   gettext (~> 3.5)
   nokogiri (~> 1.19.4)
   ostruct (>= 0.6.3)
   pagefind (~> 1.6)
   rake (~> 13.4.2)
-  sass-embedded (~> 1.101.6)
 
 CHECKSUMS
   asciidoctor (2.0.26) sha256=16e3accf1fc206bbd6335848649d7fd65f31d2daa60d85af13d47a8ee4b071c1
@@ -139,16 +96,8 @@ CHECKSUMS
   ffi (1.17.4-x86_64-linux-musl) sha256=3fdf9888483de005f8ef8d1cf2d3b20d86626af206cbf780f6a6a12439a9c49e
   ffi-icu (0.6.1) sha256=8b8db93aae917ba88b63c7f8f09613b52a669b985307acf8a643b6feb0d8ef57
   fiddle (1.1.9) sha256=1caf25cf1d98005b30de44dc6a5f9db7b3bc599e880a30596b9ecdc1376904e2
-  font-awesome-sass (6.7.2) sha256=31cf171c593cda4118bf5efbf9e4eb6abc8b15fd4d6acd5f000026356ee0005d
   forwardable (1.4.0) sha256=f1cd40cc9812937980e1c76f1aa053660990a7c9b6a98fc37d945468afcce838
   gettext (3.5.2) sha256=ada02c59aa7e9f56bd2522faedaed16421dd2f3ddb5fe28628c0be5abcbf3c74
-  google-protobuf (4.35.1) sha256=a3a6471331d918f58dfa4d014a8f6286f0af2cf4840216bde52fcf2ea3fe3726
-  google-protobuf (4.35.1-aarch64-linux-gnu) sha256=50ca44d0eeff3f8475e630a1accdd974256f3510694d574e2c9d6119ea8bc9e1
-  google-protobuf (4.35.1-aarch64-linux-musl) sha256=d5c65cef6bd6498a9e5ed5f88cf6cf7e341c10b0a005e32137d5d1a2b6e8c18a
-  google-protobuf (4.35.1-arm64-darwin) sha256=d9c957df04fa89c749fa9a72a7b383eb4296efc9b2303dc6fd6fbe39c698ad6b
-  google-protobuf (4.35.1-x86_64-darwin) sha256=66b62b4df00931018a692806df66393efa960d6d2b7da69735187249f950d3ee
-  google-protobuf (4.35.1-x86_64-linux-gnu) sha256=c786439087512a3fbd199e9897d265b855f951d4027e218ea55e858d45969edd
-  google-protobuf (4.35.1-x86_64-linux-musl) sha256=91890eb0002934a339fdb7d77a147c46b7474b6799db27872b747b905837f744
   locale (2.1.5) sha256=1c6803e8aa6bdb2c29e91945d095050601bf6d58474993575adf6f3b89b32ef4
   nokogiri (1.19.4-aarch64-linux-gnu) sha256=1269fb644a6de405057a53dd5c762b1209b43ca7424f839454d3dbc677c31a8f
   nokogiri (1.19.4-aarch64-linux-musl) sha256=35c65b9ce72b3bb03207bdbe7067915019dc18c1b9b59139684bd6690fdd01af
@@ -167,15 +116,6 @@ CHECKSUMS
   prime (0.1.4) sha256=4d755ebf7c2994a6f3a3fee0d072063be3fff2d4042ebff6cd5eebd4747a225e
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
-  sass-embedded (1.101.6-aarch64-linux-gnu) sha256=6835585750627925a35070485d7fa055dcc39fe1713a596af15589d62ce4f9d3
-  sass-embedded (1.101.6-aarch64-linux-musl) sha256=d4b91da97d247d9298dfc78efbe9bc9859078efe12c9e4a9be96a178dcc48fb3
-  sass-embedded (1.101.6-arm-linux-gnueabihf) sha256=f3a6323bcf6761bab1e94379fe4df3582f53664fc9ecb506878f0369a7e8b5b5
-  sass-embedded (1.101.6-arm-linux-musleabihf) sha256=5f59087981a7a23f6165cf55e6d95043e8cd6384e70781701a5d3fa89786cbc4
-  sass-embedded (1.101.6-arm64-darwin) sha256=ea15579c067d794893b8259799434423f282646b64ceb434980bf4443be81888
-  sass-embedded (1.101.6-x86_64-darwin) sha256=7307b9fb7e164759ef95ad7ce4a28c6ffe5be5a70aa9b11de3b15d9e5c62b3d5
-  sass-embedded (1.101.6-x86_64-linux-gnu) sha256=f742f71ce987d201c7832618b0c00aa95c7e1baafe69897ea320fef056a661e2
-  sass-embedded (1.101.6-x86_64-linux-musl) sha256=c11a4a205cfa1b50d699eec412bf680b4e7c96cb9a3f3aad91461aef6d3bb267
-  sassc (2.4.0) sha256=4c60a2b0a3b36685c83b80d5789401c2f678c1652e3288315a1551d811d9f83e
   singleton (0.3.0) sha256=83ea1bca5f4aa34d00305ab842a7862ea5a8a11c73d362cb52379d94e9615778
   stringio (3.2.0) sha256=c37cb2e58b4ffbd33fe5cd948c05934af997b36e0b6ca6fdf43afa234cf222e1
   text (1.3.1) sha256=2fbbbc82c1ce79c4195b13018a87cbb00d762bda39241bb3cdc32792759dd3f4
