@@ -71,7 +71,8 @@ public final class SearchState implements ControllerScreenElement {
             {"\"two words\"", "quote"},
             {"!component:name", "component"},
             {"!#address", "address"},
-            {"!unsatisfied", "unsatisfied"}};
+            {"!unsatisfied", "unsatisfied"},
+            {"!promised", "promised"}};
     private static final Style ERROR_STYLE = Style.EMPTY.withColor(0xFF5555);
     private static final int VEIL_Z = 400;
     private static final int MASK_Z = 500;
@@ -88,7 +89,7 @@ public final class SearchState implements ControllerScreenElement {
             Comparator.comparingInt(VirtualComponentPosition::y).thenComparingInt(VirtualComponentPosition::x);
     /** Above this many changed cells, one full pass beats re-testing them one by one. */
     private static final int INCREMENTAL_LIMIT = 32;
-    /** Least time between full passes for a state-reading term ({@code !unsatisfied}). */
+    /** Least time between full passes for a state-reading term ({@code !unsatisfied}, {@code !promised}). */
     private static final long STATE_REFRESH_MS = 1000;
 
     private final Supplier<Collection<VirtualComponentWidget>> components;

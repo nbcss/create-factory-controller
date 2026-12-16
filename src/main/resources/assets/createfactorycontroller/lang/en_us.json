@@ -118,6 +118,7 @@
   "createfactorycontroller.gui.search.help.component": "component id or name",
   "createfactorycontroller.gui.search.help.address": "address (* wildcard)",
   "createfactorycontroller.gui.search.help.unsatisfied": "gauge below demand",
+  "createfactorycontroller.gui.search.help.promised": "gauge with promises",
   "createfactorycontroller.gui.redstone_link.send_mode": "Send Mode",
   "createfactorycontroller.gui.redstone_link.receive_mode": "Receive Mode",
   "createfactorycontroller.gui.redstone_link.mode.send": "Send",

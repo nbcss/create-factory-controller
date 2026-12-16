@@ -28,20 +28,21 @@ public final class SearchQuery {
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final Pattern MOD_NAME_WORDS = Pattern.compile("(?=[A-Z_-])|\\s+");
     private static final Map<String, List<String>> MOD_STRINGS = new HashMap<>();
-    public static final String COMPONENT = "!component:", ADDRESS = "!#", UNSATISFIED = "!unsatisfied";
-    public static final List<String> SPECIALS = List.of(COMPONENT, ADDRESS, UNSATISFIED);
+    public static final String COMPONENT = "!component:", ADDRESS = "!#",
+            UNSATISFIED = "!unsatisfied", PROMISED = "!promised";
+    public static final List<String> SPECIALS = List.of(COMPONENT, ADDRESS, UNSATISFIED, PROMISED);
 
     private final List<List<String>> alternatives;
     /** Character indices of the text that belong to invalid tokens. */
     private final BitSet errors;
-    /** Reads synced runtime state ({@code !unsatisfied}), which changes without the component being replaced. */
+    /** Reads synced runtime state (a {@link #isStateTerm}), which changes without the component being replaced. */
     private final boolean usesState;
 
     private SearchQuery(List<List<String>> alternatives, BitSet errors) {
         this.alternatives = alternatives;
         this.errors = errors;
         usesState = alternatives.stream().flatMap(List::stream)
-                .anyMatch(token -> token.equals(UNSATISFIED) || token.equals("-" + UNSATISFIED));
+                .anyMatch(token -> isStateTerm(token.startsWith("-") ? token.substring(1) : token));
     }
 
     public static SearchQuery parse(String text) {
@@ -97,7 +98,11 @@ public final class SearchQuery {
     /** A complete {@code !} term: the address with any value, a component with a value, or the keyword. */
     private static boolean isSpecial(String token) {
         return token.startsWith(ADDRESS) || token.startsWith(COMPONENT) && token.length() > COMPONENT.length()
-                || token.equals(UNSATISFIED);
+                || isStateTerm(token);
+    }
+
+    private static boolean isStateTerm(String token) {
+        return token.equals(UNSATISFIED) || token.equals(PROMISED);
     }
 
     public boolean matches(VirtualComponentBehaviour behaviour) {
@@ -170,9 +175,10 @@ public final class SearchQuery {
             if (value.isEmpty()) return !address.isBlank();
             return value.contains("*") ? PackageItem.matchAddress(address, value) : JecharactersCompat.contains(address, value);
         }
+        if (!(behaviour instanceof VirtualGaugeBehaviour gauge)) return false;
+        if (token.equals(PROMISED)) return gauge.promisedCount > 0;
         // Stock below demand, promised or not.
-        return token.equals(UNSATISFIED) && behaviour instanceof VirtualGaugeBehaviour gauge
-                && gauge.getTargetCount() > 0 && !gauge.satisfied && !gauge.waitingForNetwork;
+        return token.equals(UNSATISFIED) && gauge.getTargetCount() > 0 && !gauge.satisfied && !gauge.waitingForNetwork;
     }
 
     /** A mod's id, display name and JEI-style short names (word initials, then first two letters), spaces removed. */
