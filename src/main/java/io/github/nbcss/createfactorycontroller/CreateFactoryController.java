@@ -156,7 +156,7 @@ public class CreateFactoryController {
             modEventBus.addListener(this::registerClientReloadListener);
         }
 
-        Connection.Type.registerConnections();
+        Connection.Type.registerBuiltInConnections();
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

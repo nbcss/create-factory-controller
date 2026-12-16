@@ -136,7 +136,7 @@ public abstract class Connection {
     }
 
     /**
-     * The category of a connection between two components — <i>what flows</i> along the wire.
+     * The category of a connection between two components.
      */
     public static abstract class Type {
         private final String name;
@@ -177,10 +177,11 @@ public abstract class Connection {
 
         private static final Map<String, Type> REGISTRY = new LinkedHashMap<>();
 
-        public static void registerConnections() {
+        public static void registerBuiltInConnections() {
             registerType(LogisticsConnection.TYPE);
             registerType(RedstoneConnection.TYPE);
             registerType(NumberConnection.TYPE);
+            registerType(TextConnection.TYPE);
         }
 
         public static void registerType(Connection.Type type) {
