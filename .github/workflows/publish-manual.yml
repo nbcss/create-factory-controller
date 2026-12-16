@@ -52,6 +52,8 @@ jobs:
               - manual/Containerfile
               - manual/Gemfile
               - manual/Gemfile.lock
+              - manual/package.json
+              - manual/package-lock.json
 
       - name: Build manual-builder image
         if: steps.filter.outputs.container == 'true'
@@ -96,7 +98,7 @@ jobs:
 
       - *podman_login_step
 
-      - name: Determine variables
+      - name: Build manual
         shell: bash
         run: |
           RAKE_ARGS=()
@@ -120,11 +122,10 @@ jobs:
             build)
 
           echo "DISPLAY_BRANCH=$DISPLAY_BRANCH" | tee -a "$GITHUB_ENV"
-          echo "RAKE_ARGS=${RAKE_ARGS[*]}" | tee -a "$GITHUB_ENV"
+          echo "RAKE_ARGS=${RAKE_ARGS[*]}"
 
-      - name: Build manual
-        run: |
-          podman run --rm --volume "$GITHUB_WORKSPACE:/work" "ghcr.io/$GITHUB_REPOSITORY/manual-builder:latest" rake $RAKE_ARGS
+          podman run --rm --volume "$GITHUB_WORKSPACE:/work" "ghcr.io/$GITHUB_REPOSITORY/manual-builder:latest" \
+            rake "${RAKE_ARGS[@]}"
 
       - name: Upload OCI artifact
         run: |

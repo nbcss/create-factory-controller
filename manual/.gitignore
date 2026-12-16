@@ -1,5 +1,6 @@
 /vendor/
 /.bundle/
+/node_modules/
 /l10n/po4a.cfg
 /translated/
 /build/
