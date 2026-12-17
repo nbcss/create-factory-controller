@@ -4,6 +4,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.widget.GraphicButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerScreenElement;
 import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -68,6 +69,10 @@ public class ControllerToolbar implements ControllerScreenElement {
     /** The buttons, for the screen to register as widgets (they take their own clicks). */
     public List<GraphicButton> buttons() {
         return buttons;
+    }
+
+    public LayoutElement getBlueprintButton() {
+        return save.visible ? save : load;
     }
 
     public void setSelecting(boolean selecting) {

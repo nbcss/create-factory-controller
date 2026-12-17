@@ -405,6 +405,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         syncHeader();   // push the new powered state to any open GUI
     }
 
+    @Override
     public boolean isRedstonePowered() {
         return redstonePowered;
     }

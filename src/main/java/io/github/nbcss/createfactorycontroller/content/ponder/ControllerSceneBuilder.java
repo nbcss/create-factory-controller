@@ -16,6 +16,8 @@ import java.util.function.Function;
 
 
 public final class ControllerSceneBuilder {
+    public enum Placement { LEFT, UPPER_LEFT, RIGHT, ABOVE, BELOW }
+
     private final SceneBuilder scene;
     private final ControllerScreenElement element;
 
@@ -65,12 +67,12 @@ public final class ControllerSceneBuilder {
         step(session -> session.moveCursor(target, ticks));
     }
 
-    void travel(int ticks, Anchor target) {
+    public void travel(int ticks, Anchor target) {
         moveCursor(ticks, target);
         scene.idle(ticks);
     }
 
-    void travel(int ticks, VirtualComponentPosition cell) {
+    public void travel(int ticks, VirtualComponentPosition cell) {
         travel(ticks, Anchor.cell(cell));
     }
 
@@ -92,27 +94,31 @@ public final class ControllerSceneBuilder {
     }
 
     public void caption(int ticks, KeyMapping... keys) {
-        Object[] names = Arrays.stream(keys).map(key -> key.getTranslatedKeyMessage().getString()).toArray();
-        Callout caption = new Callout(element, null, scene.getScene().registerText("", names), false);
-        scene.addInstruction(new TextInstruction(caption, ticks));
+        callout(ticks, null, Placement.BELOW, "", keys);
     }
 
     /** Shows a text box beside the target. */
-    public void callout(int ticks, Anchor target, String text) {
-        callout(ticks, target, text, false);
+    public void callout(int ticks, Anchor target, String text, KeyMapping... keys) {
+        callout(ticks, target, Placement.RIGHT, text, keys);
+    }
+
+    /** Keeps the target's tooltip or the rest of the demonstration visible on its right. */
+    public void calloutLeft(int ticks, Anchor target, String text, KeyMapping... keys) {
+        callout(ticks, target, Placement.LEFT, text, keys);
     }
 
     /** Shows a text box under the target, leaving what is beside it visible. */
     public void calloutBelow(int ticks, Anchor target, String text) {
-        callout(ticks, target, text, true);
+        callout(ticks, target, Placement.BELOW, text);
     }
 
-    private void callout(int ticks, Anchor target, String text, boolean below) {
-        Callout callout = new Callout(element, target, scene.getScene().registerText(text), below);
+    public void callout(int ticks, @Nullable Anchor target, Placement side, String text, KeyMapping... keys) {
+        Object[] names = Arrays.stream(keys).map(key -> key.getTranslatedKeyMessage().getString()).toArray();
+        Callout callout = new Callout(element, target, scene.getScene().registerText(text, names), side);
         scene.addInstruction(new TextInstruction(callout, ticks));
     }
 
-    void step(Consumer<ControllerSession> action) {
+    public void step(Consumer<ControllerSession> action) {
         scene.addInstruction(s -> {
             ControllerSession session = element.session();
             if (session != null) action.accept(session);

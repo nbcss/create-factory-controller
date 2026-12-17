@@ -51,6 +51,7 @@ import net.createmod.catnip.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -186,6 +187,10 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     private InteractiveAreaWidget multiplierArea;
     private InteractiveAreaWidget countArea;
     private InteractiveAreaWidget ingredientArea;
+
+    public LayoutElement getAddConnectionButton() {
+        return newInputButton;
+    }
 
     public ConfigureRecipeScreen(FactoryControllerScreen controller, VirtualComponentPosition gaugePos) {
         super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),

@@ -6,8 +6,10 @@ import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
+import io.github.nbcss.createfactorycontroller.content.block.ComponentHolder;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintStorage;
+import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.PanelSyncListener;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconButton;
@@ -25,6 +27,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultilineTextField;
+import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
@@ -38,8 +42,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @IPNIgnore
 public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
@@ -84,6 +90,7 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
     private static final int COMPACT_FONT_COLOR = 0xFFDDE5FF;
 
     protected final FactoryControllerScreen controller;
+    protected final BlueprintContext context;
 
     private HelpButton helpButton;
     private CenteredEditBox nameBox;
@@ -118,8 +125,9 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
     private Component errorMessage;
 
     protected BlueprintFormScreen(FactoryControllerScreen controller, Component title) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(), title);
+        super(controller.getMenu(), controller.getMenu().playerInventory(), title);
         this.controller = controller;
+        this.context = controller.blueprintContext();
     }
 
     protected static ResourceLocation resource(String path) {
@@ -301,7 +309,28 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
     private void refreshOverwriteState() {
         updateNameValidity();
         overwriteExisting = editable() && validName && !isOwnName(nameBox.getValue())
-                && BlueprintStorage.blueprintExists(nameBox.getValue());
+                && context.storage().exists(nameBox.getValue());
+    }
+
+    public LayoutElement getNameBox() {
+        int scroll = Math.round(scrollView.getScroll());
+        if (scroll == 0) return nameBox;
+        return new SpacerElement(nameBox.getX(), nameBox.getY() - scroll, nameBox.getWidth(), nameBox.getHeight());
+    }
+
+    public LayoutElement getConfirmButton() {
+        return confirmButton;
+    }
+
+    public LayoutElement getNetworkSlot(int slot) {
+        int x = panelX + ELEMENT_X + slot % SLOTS_PER_ROW * SLOT;
+        int y = viewportY + networkBoxY + slot / SLOTS_PER_ROW * NETWORK_ROW_STEP + NETWORK_SLOT_Y;
+        return new SpacerElement(x, y - Math.round(scrollView.getScroll()), SLOT, SLOT);
+    }
+
+    public void revealNetworks() {
+        clearTextFocus();
+        scrollView.scrollToBottom();
     }
 
     private void relayout() {
@@ -400,9 +429,20 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
         if (canConfirm()) confirm();
     }
 
+    protected void saveBlueprint(ComponentHolder source, List<VirtualComponentPosition> positions, List<UUID> networks) {
+        try {
+            context.storage().save(source, positions, networks, blueprintName(), blueprintNote(),
+                    menu.playerInventory().player.registryAccess());
+            context.saved(controller, blueprintName());
+            context.show(controller);
+        } catch (IOException | RuntimeException exception) {
+            showError(BlueprintErrors.describe("createfactorycontroller.gui.blueprint.save_failed", exception));
+        }
+    }
+
     private void discard() {
         onDiscard();
-        Minecraft.getInstance().setScreen(previousScreen());
+        context.show(previousScreen());
     }
 
     @Override

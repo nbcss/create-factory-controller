@@ -10,9 +10,7 @@ import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintStorag
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipScrollList;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettings;
-import io.github.nbcss.createfactorycontroller.content.packet.BlueprintPlacePacket;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.Component;
@@ -26,7 +24,6 @@ import org.joml.Matrix4f;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 public class BlueprintPlaceScreen extends BlueprintFormScreen {
@@ -60,7 +57,7 @@ public class BlueprintPlaceScreen extends BlueprintFormScreen {
 
     @Override
     protected int materialCountColor(BlueprintStorage.Material material) {
-        return BlueprintPlacement.isMaterialSufficient(Minecraft.getInstance().player, inventoryCounts, material)
+        return BlueprintPlacement.isMaterialSufficient(context.isCreative(), inventoryCounts, material)
                 ? BlueprintPlacement.MATERIAL_HELD_COLOR : BlueprintPlacement.MATERIAL_MISSING_COLOR;
     }
 
@@ -110,7 +107,7 @@ public class BlueprintPlaceScreen extends BlueprintFormScreen {
     }
 
     private List<UUID> options() {
-        return placement.networkOptions(menu, Minecraft.getInstance().player, controller.blueprintAdjacentNetworks());
+        return placement.networkOptions(menu, controller.blueprintAdjacentNetworks());
     }
 
     private boolean isNewNetwork(UUID network) {
@@ -120,7 +117,7 @@ public class BlueprintPlaceScreen extends BlueprintFormScreen {
     // ── Network slots ─────────────────────────────────────────────────────────
 
     @Override
-    protected boolean scrollNetworkSlot(int slot, double direction) {
+    public boolean scrollNetworkSlot(int slot, double direction) {
         List<UUID> options = options();
         if (options.isEmpty()) return false;
         // Index 0 is the unassigned state, so the options themselves start at 1.
@@ -203,7 +200,7 @@ public class BlueprintPlaceScreen extends BlueprintFormScreen {
         return placement.hasKnownItems()
                 && placement.allNetworksAssigned()
                 && placement.hasCapacity(menu)
-                && placement.hasMaterials(Minecraft.getInstance().player, inventoryCounts);
+                && placement.hasMaterials(context.isCreative(), inventoryCounts);
     }
 
     @Nullable
@@ -213,7 +210,7 @@ public class BlueprintPlaceScreen extends BlueprintFormScreen {
             return Component.translatable("createfactorycontroller.gui.blueprint.unknown_items");
         if (!placement.hasCapacity(menu))
             return Component.translatable("createfactorycontroller.gui.blueprint.capacity_reached");
-        if (!placement.hasMaterials(Minecraft.getInstance().player, inventoryCounts))
+        if (!placement.hasMaterials(context.isCreative(), inventoryCounts))
             return Component.translatable("createfactorycontroller.gui.blueprint.missing_materials");
         if (!placement.allNetworksAssigned())
             return Component.translatable("createfactorycontroller.gui.blueprint.assign_networks");
@@ -222,12 +219,9 @@ public class BlueprintPlaceScreen extends BlueprintFormScreen {
 
     @Override
     protected void confirm() {
-        menu.send(new BlueprintPlacePacket(menu.controllerPos, anchor,
-                placement.payload(), placement.assignments(),
-                Optional.ofNullable(placement.boxMin()), Optional.ofNullable(placement.boxMax()),
-                controller.usesAdjacentStock()));
+        context.place(controller, placement, anchor);
         controller.abortBlueprintPlacement();
-        Minecraft.getInstance().setScreen(controller);
+        context.show(controller);
     }
 
     @Override

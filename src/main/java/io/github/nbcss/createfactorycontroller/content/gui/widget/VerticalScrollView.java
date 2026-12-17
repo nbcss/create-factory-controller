@@ -47,6 +47,10 @@ public class VerticalScrollView extends AbstractWidget {
         scroll.chase(0, 0.5, Chaser.EXP);
     }
 
+    public void scrollToBottom() {
+        scroll.chase(maxScroll(), 0.5, Chaser.EXP);
+    }
+
     /** Advance and clamp the smooth scroll animation. */
     public void tick() {
         scroll.tickChaser();

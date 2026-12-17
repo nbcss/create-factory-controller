@@ -25,10 +25,10 @@ import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.createmod.catnip.gui.element.ScreenElement;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -42,13 +42,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.lang.ref.WeakReference;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /** Displays the reusable component blueprints available to the controller. */
@@ -82,6 +78,7 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
     private static final int MATERIAL_MISSING_COLOR = BlueprintPlacement.MATERIAL_MISSING_COLOR;
 
     private final FactoryControllerScreen controller;
+    private final BlueprintContext context;
     private final LerpedFloat scroll = LerpedFloat.linear().startWithValue(0);
     private final List<EntryWidget> entryWidgets = new ArrayList<>();
     private final ActionPromptWidget actionPrompt = new ActionPromptWidget();
@@ -92,8 +89,7 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
     private TooltipIconButton openFolderButton;
     private TooltipIconButton closeButton;
     private SchematicImport.Scan importScan;
-    private int importIconX;
-    private int importIconY;
+    private InteractiveAreaWidget importArea;
     private int panelX;
     private int panelY;
     private int panelH;
@@ -106,9 +102,10 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
     private int firstEntryWidgetIndex;
 
     public BlueprintLibraryScreen(FactoryControllerScreen controller) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
+        super(controller.getMenu(), controller.getMenu().playerInventory(),
                 Component.translatable("createfactorycontroller.gui.blueprint.library_title"));
         this.controller = controller;
+        this.context = controller.blueprintContext();
     }
 
     private static ResourceLocation resource(String path) {
@@ -121,13 +118,13 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         setWindowOffset(0, 0);
         super.init();
         menu.repositionSlots(-2000, -2000, false);
-        importScan = SchematicImport.scan(Minecraft.getInstance().level);
+        importScan = context.scanSelection();
         blueprints = buildEntries();
         entryWidgets.clear();
         refreshInventoryCounts();
 
         openFolderButton = new TooltipIconButton(0, 0, AllIcons.I_OPEN_FOLDER);
-        openFolderButton.withCallback(this::openBlueprintFolder);
+        openFolderButton.withCallback(context.storage()::openFolder);
         openFolderButton.setToolTip(Component.translatable("createfactorycontroller.gui.blueprint.open_folder"));
         addWidget(openFolderButton);
 
@@ -136,8 +133,8 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         closeButton.setToolTip(Component.translatable("createfactorycontroller.gui.blueprint.close_library"));
         addWidget(closeButton);
 
+        importArea = addRenderableOnly(new InteractiveAreaWidget(0, 0, 16, 16, this::importTooltip));
         relayout();
-        addRenderableOnly(new InteractiveAreaWidget(importIconX, importIconY, 16, 16, this::importTooltip));
 
         helpButton = new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 5, panelY + 3,
                 "general", "blueprint.html");
@@ -160,8 +157,7 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         openFolderButton.setY(panelY + panelH - 24);
         closeButton.setX(panelX + PANEL_W - 25);
         closeButton.setY(panelY + panelH - 24);
-        importIconX = panelX + 7;
-        importIconY = panelY + panelH - 24;
+        importArea.setPosition(panelX + 7, panelY + panelH - 24);
         updateEntryWidgets(renderedScroll);
     }
 
@@ -220,7 +216,7 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
             SchematicEntry paste = buildSchematicEntry(importScan.board());
             if (paste != null) entries.add(paste);
         }
-        entries.addAll(enumerateBlueprints());
+        for (String name : context.storage().names()) entries.add(new StoredEntry(name));
         return entries;
     }
 
@@ -230,7 +226,7 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
             String note = Component.translatable("createfactorycontroller.gui.blueprint.schematic_note",
                     coords(board.boxMin), coords(board.boxMax)).getString();
             BlueprintStorage.Paste paste = BlueprintStorage.buildPaste(board, board.positions, board.networks,
-                    note, Minecraft.getInstance().level.registryAccess());
+                    note, menu.playerInventory().player.registryAccess());
             return new SchematicEntry(paste, board);
         } catch (IOException | RuntimeException ignored) {
             return null;
@@ -239,25 +235,6 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
 
     private static String coords(BlockPos pos) {
         return pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
-    }
-
-    private List<FileEntry> enumerateBlueprints() {
-        Path directory = BlueprintStorage.blueprintDirectory();
-        if (!Files.isDirectory(directory)) return List.of();
-        try (var files = Files.list(directory)) {
-            return files.filter(Files::isRegularFile)
-                    .filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT)
-                            .endsWith(BlueprintStorage.EXTENSION))
-                    .sorted(Comparator.comparing(path -> path.getFileName().toString().toLowerCase(Locale.ROOT)))
-                    .map(path -> {
-                        String fileName = path.getFileName().toString();
-                        return new FileEntry(fileName.substring(0,
-                                fileName.length() - BlueprintStorage.EXTENSION.length()));
-                    })
-                    .toList();
-        } catch (IOException ignored) {
-            return List.of();
-        }
     }
 
     private double maxScroll() {
@@ -282,14 +259,11 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
 
     private void refreshInventoryCounts() {
         inventoryCounts.clear();
-        assert Minecraft.getInstance().player != null;
         inventoryCounts.putAll(controller.blueprintMaterialCounts());
     }
 
     private boolean isMaterialSufficient(BlueprintStorage.Material material) {
-        assert Minecraft.getInstance().player != null;
-        return BlueprintPlacement.isMaterialSufficient(
-                Minecraft.getInstance().player, inventoryCounts, material);
+        return BlueprintPlacement.isMaterialSufficient(context.isCreative(), inventoryCounts, material);
     }
 
     @Override
@@ -302,18 +276,31 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         controller.onPanelSync();
     }
 
-    private void openBlueprintFolder() {
-        Path directory = BlueprintStorage.blueprintDirectory();
-        try {
-            Files.createDirectories(directory);
-        } catch (IOException ignored) {
-            return;
-        }
-        Util.getPlatform().openUri(directory.toUri());
+    public LayoutElement getOpenFolderButton() {
+        return openFolderButton;
+    }
+
+    public LayoutElement getImportArea() {
+        return importArea;
+    }
+
+    @Nullable
+    public LayoutElement getFirstEntryWidget() {
+        return firstEntryWidgetIndex == 0 && !entryWidgets.isEmpty() ? entryWidgets.getFirst() : null;
+    }
+
+    @Nullable
+    public LayoutElement getFirstEntryPlaceButton() {
+        return getFirstEntryWidget() == null ? null : entryWidgets.getFirst().placeButton;
+    }
+
+    private void startPlacement(BlueprintPlacement placement) {
+        controller.beginBlueprintPlacement(placement);
+        closeLibrary();
     }
 
     private void closeLibrary() {
-        Minecraft.getInstance().setScreen(controller);
+        context.show(controller);
     }
 
     /** A small green tick badge at the icon's bottom-right, shown when the selection is importable. */
@@ -380,10 +367,10 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         openFolderButton.render(gfx, mouseX, mouseY, partialTick);
         closeButton.render(gfx, mouseX, mouseY, partialTick);
         helpButton.render(gfx, mouseX, mouseY, partialTick);
-        AllIcons.I_SCHEMATIC.render(gfx, importIconX, importIconY);
+        AllIcons.I_SCHEMATIC.render(gfx, importArea.getX(), importArea.getY());
         if (importScan.ready()) {
             gfx.pose().pushPose();
-            gfx.pose().translate(importIconX + 10, importIconY + 10, 300);
+            gfx.pose().translate(importArea.getX() + 10, importArea.getY() + 10, 300);
             gfx.pose().scale(0.65f, 0.65f, 1f);
             gfx.drawString(font, "✔", 0, 0, 0x33FF33);
             gfx.pose().popPose();
@@ -729,12 +716,12 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         void edit();
     }
 
-    private class FileEntry implements LibraryEntry {
+    private class StoredEntry implements LibraryEntry {
         private final String name;
         private WeakReference<BlueprintStorage.Info> infoCache = new WeakReference<>(null);
         private long fileSize = -1;
 
-        private FileEntry(String name) {
+        private StoredEntry(String name) {
             this.name = name;
         }
 
@@ -747,10 +734,9 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         public BlueprintStorage.Info info() {
             BlueprintStorage.Info cached = infoCache.get();
             if (cached != null) return cached;
-            Path path = BlueprintStorage.blueprintPath(name);
             try {
-                cached = BlueprintStorage.read(path);
-                fileSize = Files.size(path);
+                cached = context.storage().read(name);
+                fileSize = context.storage().size(name);
             } catch (IOException | RuntimeException ignored) {
                 cached = BlueprintStorage.Info.EMPTY;
                 fileSize = -1;
@@ -769,27 +755,26 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         public void place() {
             byte[] payload;
             try {
-                payload = BlueprintStorage.payload(BlueprintStorage.blueprintPath(name));
+                payload = context.storage().payload(name);
             } catch (IOException | RuntimeException exception) {
                 actionPrompt.show(BlueprintErrors.describe(
                         "createfactorycontroller.gui.blueprint.load_failed", exception));
                 return;
             }
-            controller.beginBlueprintPlacement(new BlueprintPlacement(name, info(), payload));
-            Minecraft.getInstance().setScreen(controller);
+            startPlacement(new BlueprintPlacement(name, info(), payload));
         }
 
         @Override
         public void edit() {
             BlueprintStorage.Info loaded;
             try {
-                loaded = BlueprintStorage.read(BlueprintStorage.blueprintPath(name));
+                loaded = context.storage().read(name);
             } catch (IOException | RuntimeException exception) {
                 actionPrompt.show(BlueprintErrors.describe(
                         "createfactorycontroller.gui.blueprint.load_failed", exception));
                 return;
             }
-            Minecraft.getInstance().setScreen(new BlueprintEditScreen(controller, name, loaded));
+            context.show(new BlueprintEditScreen(controller, name, loaded));
         }
     }
 
@@ -824,15 +809,14 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
 
         @Override
         public void place() {
-            controller.beginBlueprintPlacement(BlueprintPlacement.schematic(
+            startPlacement(BlueprintPlacement.schematic(
                     name(), paste.info(), paste.payload(), board.networks, board.boxMin, board.boxMax));
-            Minecraft.getInstance().setScreen(controller);
         }
 
         /** "Save": open the import save screen (name / note / materials) — the old import button's action. */
         @Override
         public void edit() {
-            Minecraft.getInstance().setScreen(new BlueprintImportScreen(controller, board));
+            context.show(new BlueprintImportScreen(controller, board));
         }
     }
 }

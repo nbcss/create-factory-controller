@@ -57,7 +57,7 @@ public class PonderControllerMenu extends FactoryControllerMenu {
         return (VirtualGaugeBehaviour) componentAt(pos);
     }
 
-    void move(Map<VirtualComponentPosition, VirtualComponentPosition> moves) {
+    public void move(Map<VirtualComponentPosition, VirtualComponentPosition> moves) {
         var snapshot = List.copyOf(components);
         List<Connection> wires = snapshot.stream().flatMap(c -> c.outgoingConnections().stream()).toList();
         for (var component : snapshot)

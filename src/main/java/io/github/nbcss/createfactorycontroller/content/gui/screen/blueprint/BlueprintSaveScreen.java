@@ -5,14 +5,11 @@ import io.github.nbcss.createfactorycontroller.content.component.VirtualComponen
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettings;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 
-import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -82,13 +79,6 @@ public class BlueprintSaveScreen extends BlueprintFormScreen {
 
     @Override
     protected void confirm() {
-        try {
-            Path saved = BlueprintStorage.save(menu, selected, networks, blueprintName(),
-                    blueprintNote(), Minecraft.getInstance().level.registryAccess());
-            controller.showBlueprintSaved(saved.getFileName().toString());
-            Minecraft.getInstance().setScreen(controller);
-        } catch (IOException | RuntimeException exception) {
-            showError(BlueprintErrors.describe("createfactorycontroller.gui.blueprint.save_failed", exception));
-        }
+        saveBlueprint(menu, selected, networks);
     }
 }

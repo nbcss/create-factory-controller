@@ -25,6 +25,7 @@ import net.createmod.catnip.gui.element.GuiGameElement;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.PlayerInventoryWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -161,6 +162,10 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
 
         extraAreas = List.of(new Rect2i(panelX + bg.getWidth(),
                 panelY + bg.getHeight() - 30, 40, 20));
+    }
+
+    public LayoutElement getRelocateButton() {
+        return relocateButton;
     }
 
     private void updateIgnoreDataButtons() {

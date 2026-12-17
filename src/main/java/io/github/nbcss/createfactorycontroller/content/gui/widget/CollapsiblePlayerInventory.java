@@ -19,6 +19,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderType;
@@ -29,7 +31,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector2d;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -163,25 +164,20 @@ public class CollapsiblePlayerInventory extends AbstractWidget implements Contro
         return slotY() - TITLE_HEIGHT;
     }
 
-    public Vector2d expandCentre() {
-        return new Vector2d(expandButtonX() + BUTTON_SIZE / 2., buttonY() + BUTTON_SIZE / 2.);
+    public LayoutElement getExpandButton() {
+        return expandButton;
     }
 
-    public Vector2d adjacentCentre() {
-        return new Vector2d(adjacentContainersButtonX() + BUTTON_SIZE / 2., buttonY() + BUTTON_SIZE / 2.);
+    public LayoutElement getAdjacentContainersButton() {
+        return adjacentContainersButton;
     }
 
-    public Vector2d supplyTabCentre() {
-        return new Vector2d(tabX() + TAB_WIDTH / 2., tabY(true) + TAB_HEIGHT / 2.);
+    public LayoutElement getComponentSupplyTab() {
+        return new SpacerElement(tabX(), tabY(true), TAB_WIDTH, TAB_HEIGHT);
     }
 
-    public Vector2d slotCentre(int column) {
-        return new Vector2d(slotX(column) + 8, slotY() + 8);
-    }
-
-    public Vector2d catalogCentre(ComponentSupplyEntry entry) {
-        int index = ComponentSupplyCatalog.entries().indexOf(entry);
-        return new Vector2d(slotX(index % SLOT_COUNT) + 8, upperRowY(index / SLOT_COUNT) + 8);
+    public LayoutElement getHotbarSlot(int column) {
+        return new SpacerElement(slotX(column) - 1, slotY() - 1, SLOT_SPACING, SLOT_SPACING);
     }
 
     public void assignSlot(int slot, ComponentSupplyEntry entry) {

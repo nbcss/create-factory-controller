@@ -1,6 +1,7 @@
 package io.github.nbcss.createfactorycontroller.content.ponder;
 
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
+import io.github.nbcss.createfactorycontroller.content.blueprint.SchematicImport;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
@@ -30,7 +31,8 @@ public final class ControllerSession {
     public final PonderControllerMenu menu;
     /** Always alive: component screens draw it as their background. */
     public final FactoryControllerScreen board;
-    final BoardView view;
+    public final BoardView view;
+    private final PonderBlueprintContext blueprints = new PonderBlueprintContext(this);
     private Screen screen;
     private int width, height;
 
@@ -47,13 +49,17 @@ public final class ControllerSession {
         this.width = width;
         this.height = height;
         camera = new Glide<>(new Focus(menu.components.stream().map(VirtualComponentBehaviour::position).toList(), MAX_ZOOM_LEVEL));
-        board = new FactoryControllerScreen(menu, menu.playerInventory(), Component.empty());
+        board = FactoryControllerScreen.withBlueprintContext(menu, Component.empty(), blueprints);
         view = new BoardView(board);
         show(board);
     }
 
     public Screen screen() {
         return screen;
+    }
+
+    public void setSchematicSelection(SchematicImport.Scan selection) {
+        blueprints.selection = selection;
     }
 
     void show(Function<FactoryControllerScreen, Screen> componentScreen) {
@@ -65,7 +71,7 @@ public final class ControllerSession {
         show(board);
     }
 
-    private void show(Screen next) {
+    public void show(Screen next) {
         if (cursor.to() != null && screen != null) {
             applyCamera(0);   // seeking can reach this step without rendering a frame
             Vector2d rest = cursorPosition(0);
@@ -75,11 +81,11 @@ public final class ControllerSession {
         asCurrentScreen(() -> next.init(Minecraft.getInstance(), width, height));
     }
 
-    void focus(Collection<VirtualComponentPosition> cells, int ticks) {
+    public void focus(Collection<VirtualComponentPosition> cells, int ticks) {
         focus(cells, ticks, MAX_ZOOM_LEVEL);
     }
 
-    void focus(Collection<VirtualComponentPosition> cells, int ticks, int maxZoom) {
+    public void focus(Collection<VirtualComponentPosition> cells, int ticks, int maxZoom) {
         camera.start(new Focus(cells, maxZoom), ticks);
     }
 
@@ -150,19 +156,29 @@ public final class ControllerSession {
         return from.lerp(to, progress, new Vector2d());
     }
 
-    void renderCursor(GuiGraphics graphics) {
+    @Nullable
+    Vector2d cursor() {
+        return frameCursor;
+    }
+
+    void renderCursor(GuiGraphics graphics, ControllerScreenElement owner) {
         if (frameCursor == null && clickTicks == 0) return;
         graphics.pose().pushPose();
-        int xPos = frameCursor == null ? width / 2 : (int) frameCursor.x;
-        int yPos = frameCursor == null ? height / 2 : (int) frameCursor.y;
+        Vector2d point = owner.onScreen(
+                frameCursor == null ? new Vector2d(width / 2., height / 2.) : frameCursor);
+        int xPos = (int) point.x;
+        int yPos = (int) point.y;
         graphics.pose().translate(xPos, yPos, 0);
         if (clickTicks > 0) {
             var font = Minecraft.getInstance().font;
             int w = font.width(keys) + (clickIcon == null ? 0 : 16) + 6;
-            int x = xPos > w + 7 ? -w - 5 : 13;
-            graphics.fill(x, -3, x + w, 15, 0xEE171B23);
-            if (clickIcon != null) clickIcon.render(graphics, x + 1, -2);
-            graphics.drawString(font, keys, x + w - 3 - font.width(keys), 2, 0xFFFFD483);
+            // Keep long modifier hints outside the selection or row of connection targets.
+            boolean right = !keys.isEmpty() && xPos >= width / 2 && xPos + w + 15 < width;
+            int x = right || xPos <= w + 7 ? 13 : -w - 5;
+            int y = clickIcon != null && !keys.isEmpty() ? -20 : 0;
+            graphics.fill(x, y - 3, x + w, y + 15, 0xEE171B23);
+            if (clickIcon != null) clickIcon.render(graphics, x + 1, y - 2);
+            graphics.drawString(font, keys, x + w - 3 - font.width(keys), y + 2, 0xFFFFD483);
         }
         if (frameCursor != null) graphics.blitSprite(CURSOR_SPRITE, 0, 0, 9, 14);
         graphics.pose().popPose();

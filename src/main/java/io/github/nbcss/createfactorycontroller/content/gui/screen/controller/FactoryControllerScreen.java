@@ -27,6 +27,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.ConnectionPath
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ControllerSettingScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.NetworkSettingsScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.PanelSyncListener;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.blueprint.BlueprintContext;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.blueprint.BlueprintLibraryScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.blueprint.BlueprintPlaceScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.blueprint.BlueprintSaveScreen;
@@ -180,6 +181,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     final ConnectionModeState connectionMode = new ConnectionModeState();
     @Nullable VirtualComponentPosition pendingRelocateTarget = null;
+    private final BlueprintContext blueprintContext;
     @Nullable private BlueprintPlacement pendingPlacement = null;
     /** The component this client is holding down; released on mouse-up, screen close or retarget. */
     @Nullable private VirtualComponentPosition heldPress = null;
@@ -227,15 +229,26 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     final ControllerToolbar toolbar = new ControllerToolbar(() -> {
         clearSelection();   // entering an overlay clears the selection
         Minecraft.getInstance().setScreen(new ControllerSettingScreen(this));
-    }, () -> Minecraft.getInstance().setScreen(new BlueprintLibraryScreen(this)),
-            () -> Minecraft.getInstance().setScreen(new BlueprintSaveScreen(this, new LinkedHashSet<>(selected))));
+    }, () -> blueprintContext().show(new BlueprintLibraryScreen(this)),
+            () -> blueprintContext().show(new BlueprintSaveScreen(this, new LinkedHashSet<>(selected))));
     private final BoardStatusLabels statusLabels = new BoardStatusLabels(menu, viewport::getZoomFactor,
             search::coversLabels);
     /** Chrome over the board, top-most first: the tooltip, canvas-blocking and click order. Rebuilt in {@link #init()}. */
     private final List<ControllerScreenElement> elements = new ArrayList<>();
 
     public FactoryControllerScreen(FactoryControllerMenu menu, Inventory inventory, Component title) {
+        this(menu, inventory, title, new BlueprintContext.Client());
+    }
+
+    public static FactoryControllerScreen withBlueprintContext(FactoryControllerMenu menu, Component title,
+                                                               BlueprintContext context) {
+        return new FactoryControllerScreen(menu, menu.playerInventory(), title, context);
+    }
+
+    private FactoryControllerScreen(FactoryControllerMenu menu, Inventory inventory, Component title,
+                                    BlueprintContext blueprintContext) {
         super(menu, inventory, title);
+        this.blueprintContext = blueprintContext;
         // Restore this controller's last-session pan/zoom (clampView in init() re-fits it to the window).
         viewport.changedEvent.add(this::onViewportChanged);
         viewport.set(Optional.ofNullable(VIEW_CACHE.getIfPresent(menu.viewKey())).orElseGet(Viewport::new));
@@ -1244,13 +1257,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     public Map<Item, Integer> blueprintMaterialCounts() {
         Map<Item, Integer> counts = new HashMap<>();
         if (usesAdjacentStock()) counts.putAll(menu.componentSupplyStock.counts());
-        var player = Minecraft.getInstance().player;
-        if (player != null && canTransferItems()) {
-            Map<Item, Integer> invCounts = new HashMap<>();
-            for (ItemStack stack : player.getInventory().items)
+        if (canTransferItems()) {
+            for (ItemStack stack : menu.playerInventory().items)
                 if (!stack.isEmpty() && !ComponentRegistry.isPreconfigured(stack))
-                    invCounts.merge(stack.getItem(), stack.getCount(), Integer::sum);
-            invCounts.forEach((item, count) -> counts.merge(item, count, Integer::sum));
+                    counts.merge(stack.getItem(), stack.getCount(), Integer::sum);
         }
         return counts;
     }
@@ -1271,6 +1281,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         return true;
     }
 
+    public BlueprintContext blueprintContext() {
+        return blueprintContext;
+    }
+
     public void beginBlueprintPlacement(BlueprintPlacement placement) {
         if (denyFor(stockAwareDeniedReason())) return;
         clearSelection();
@@ -1289,10 +1303,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     }
 
     /** Opens the placement confirmation when the blueprint fits at {@code cell}. */
-    private boolean tryConfirmBlueprintPlacement(VirtualComponentPosition cell) {
+    public boolean tryConfirmBlueprintPlacement(VirtualComponentPosition cell) {
+        if (pendingPlacement == null) return false;
         VirtualComponentPosition anchor = pendingPlacement.anchorFor(cell);
         if (!pendingPlacement.fits(anchor, menu)) return false;
-        Minecraft.getInstance().setScreen(new BlueprintPlaceScreen(this, pendingPlacement, anchor));
+        blueprintContext.show(new BlueprintPlaceScreen(this, pendingPlacement, anchor));
         return true;
     }
 

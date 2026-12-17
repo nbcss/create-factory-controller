@@ -107,7 +107,11 @@ public final class SchematicImport {
 
     public static Scan scan(Level level) {
         SchematicAndQuillHandler handler = CreateClient.SCHEMATIC_AND_QUILL_HANDLER;
-        BlockPos corner1 = handler.firstPos, corner2 = handler.secondPos;
+        return scan(level, handler.firstPos, handler.secondPos);
+    }
+
+    /** Scan an explicit selection, including a selection in a Ponder level. */
+    public static Scan scan(Level level, @Nullable BlockPos corner1, @Nullable BlockPos corner2) {
         if (corner1 == null || corner2 == null) return Scan.notReady(Requirements.NONE);
 
         BoundingBox box = BoundingBox.fromCorners(corner1, corner2);

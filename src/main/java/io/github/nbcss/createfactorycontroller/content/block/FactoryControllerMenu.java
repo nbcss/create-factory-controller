@@ -422,6 +422,7 @@ public class FactoryControllerMenu extends AbstractContainerMenu implements Comp
         buf.writeBoolean(useAdjacentContainers);
     }
 
+    @Override
     public boolean isRedstonePowered() {
         return controllerPowered;
     }

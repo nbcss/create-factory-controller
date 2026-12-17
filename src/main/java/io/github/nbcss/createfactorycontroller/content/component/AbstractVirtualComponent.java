@@ -74,6 +74,10 @@ public abstract class AbstractVirtualComponent implements VirtualComponentBehavi
         return holder == null ? null : holder.componentAt(pos);
     }
 
+    protected boolean isControllerPowered() {
+        return holder != null && holder.isRedstonePowered();
+    }
+
     // No connection capabilities by default
     @Override public List<ConnectionCapability> ports() { return List.of(); }
 

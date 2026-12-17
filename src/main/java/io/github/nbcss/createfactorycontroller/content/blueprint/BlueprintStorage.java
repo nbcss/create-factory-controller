@@ -8,11 +8,9 @@ import io.github.nbcss.createfactorycontroller.content.component.VirtualComponen
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.helper.GaugeMigration;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,11 +19,8 @@ import net.minecraft.world.item.Items;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -35,15 +30,25 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
-/** Client-local persistence for reusable Factory Controller component blueprints. */
-public final class BlueprintStorage {
+/** Blueprint format and operations shared by the client library and in-memory libraries. */
+public abstract class BlueprintStorage {
     public static final int FORMAT_VERSION = 2;
     public static final String EXTENSION = ".nbt";
     public static final int MAX_NAME_LENGTH = 50;
     public static final int MAX_NOTE_LENGTH = 500;
 
-    private BlueprintStorage() {}
+    public abstract List<String> names();
+    public abstract void openFolder();
+    public abstract boolean exists(String name);
+    public abstract boolean sameBlueprint(String first, String second);
+    public abstract long size(String name) throws IOException;
+    public abstract byte[] payload(String name) throws IOException;
+
+    protected abstract CompoundTag readTag(String name) throws IOException;
+    protected abstract void writeTag(String name, CompoundTag root) throws IOException;
+    protected abstract void delete(String name) throws IOException;
 
     public record Material(ResourceLocation item, int count) {
         /** Missing registry entries resolve to AIR; AIR itself is never a valid controller component material. */
@@ -82,8 +87,8 @@ public final class BlueprintStorage {
         return counts.entrySet().stream().map(e -> new Material(e.getKey(), e.getValue())).toList();
     }
 
-    public static Info read(Path blueprint) throws IOException {
-        return read(NbtIo.readCompressed(blueprint, NbtAccounter.unlimitedHeap()));
+    public final Info read(String name) throws IOException {
+        return read(readTag(name));
     }
 
     public static Info read(CompoundTag root) {
@@ -118,10 +123,6 @@ public final class BlueprintStorage {
                 root.getInt("Width"), root.getInt("Height"), List.copyOf(placements), List.copyOf(wires));
     }
 
-    public static byte[] payload(Path blueprint) throws IOException {
-        return Files.readAllBytes(blueprint);
-    }
-
     public static byte[] compress(CompoundTag root) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         NbtIo.writeCompressed(root, out);
@@ -148,12 +149,9 @@ public final class BlueprintStorage {
         return new ArrayList<>(result);
     }
 
-    public static Path save(ComponentHolder holder,
-                            Iterable<VirtualComponentPosition> selectedPositions,
-                            List<UUID> orderedNetworks,
-                            String name,
-                            String note,
-                            HolderLookup.Provider registries) throws IOException {
+    public final void save(ComponentHolder holder, Iterable<VirtualComponentPosition> selectedPositions,
+                           List<UUID> orderedNetworks, String name, String note,
+                           HolderLookup.Provider registries) throws IOException {
         List<VirtualComponentPosition> positions = new ArrayList<>();
         for (VirtualComponentPosition pos : selectedPositions)
             if (holder.componentAt(pos) != null) positions.add(pos);
@@ -161,50 +159,18 @@ public final class BlueprintStorage {
 
         if (!isValidBlueprintName(name)) throw new IOException("Invalid blueprint file name");
 
-        return writeThroughTemporary(build(holder, positions, orderedNetworks, note, registries),
-                blueprintPath(name));
+        writeTag(name, build(holder, positions, orderedNetworks, note, registries));
     }
 
-    public static Path edit(Path source, String name, String note) throws IOException {
+    public final void edit(String source, String name, String note) throws IOException {
         if (!isValidBlueprintName(name)) throw new IOException("Invalid blueprint file name");
         // Edit the raw NBT instead of rebuilding from Info so unavailable optional-mod item IDs remain untouched.
-        CompoundTag root = NbtIo.readCompressed(source, NbtAccounter.unlimitedHeap());
+        CompoundTag root = readTag(source);
         root.putString("Note", truncateNote(note));
 
-        Path target = blueprintPath(name);
-        boolean renamed = !sameBlueprintFile(source, target);
-        writeThroughTemporary(root, target);
-        if (renamed) Files.deleteIfExists(source);
-        return target;
-    }
-
-    private static Path writeThroughTemporary(CompoundTag root, Path target) throws IOException {
-        Path directory = blueprintDirectory();
-        Files.createDirectories(directory);
-        Path temporary = Files.createTempFile(directory, ".saving-", EXTENSION + ".tmp");
-        boolean moved = false;
-        try {
-            NbtIo.writeCompressed(root, temporary);
-            try {
-                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException ignored) {
-                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
-            }
-            moved = true;
-            return target;
-        } finally {
-            if (!moved) Files.deleteIfExists(temporary);
-        }
-    }
-
-    public static boolean sameBlueprintFile(Path a, Path b) {
-        if (a.equals(b)) return true;
-        try {
-            return Files.isRegularFile(a) && Files.isRegularFile(b) && Files.isSameFile(a, b);
-        } catch (IOException ignored) {
-            return false;
-        }
+        boolean renamed = !sameBlueprint(source, name);
+        writeTag(name, root);
+        if (renamed) delete(source);
     }
 
     private static String truncateNote(String note) {
@@ -290,17 +256,15 @@ public final class BlueprintStorage {
         position.putInt("Y", position.getInt("Y") - minY);
     }
 
-    public static Path blueprintDirectory() {
-        return Minecraft.getInstance().gameDirectory.toPath().resolve("controller_blueprints");
+    public static String fileName(String name) {
+        return name.toLowerCase(Locale.ROOT).endsWith(EXTENSION) ? name : name + EXTENSION;
     }
 
-    public static Path blueprintPath(String name) {
-        String fileName = name.toLowerCase(Locale.ROOT).endsWith(EXTENSION) ? name : name + EXTENSION;
-        return blueprintDirectory().resolve(fileName);
-    }
-
-    public static boolean blueprintExists(String name) {
-        return isValidBlueprintName(name) && Files.isRegularFile(blueprintPath(name));
+    protected static List<String> blueprintNames(Stream<String> files) {
+        return files.filter(name -> name.toLowerCase(Locale.ROOT).endsWith(EXTENSION))
+                .sorted(Comparator.comparing(name -> name.toLowerCase(Locale.ROOT)))
+                .map(name -> name.substring(0, name.length() - EXTENSION.length()))
+                .toList();
     }
 
     private static final Pattern NAME_INVALID_REGEX = Pattern.compile("[/\\p{Cntrl}]|^[\\s.]|[\\s.]$");

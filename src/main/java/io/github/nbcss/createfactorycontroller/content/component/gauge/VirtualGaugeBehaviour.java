@@ -1636,10 +1636,6 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         if (controller != null) timer = requestIntervalTicks();
     }
 
-    private boolean isControllerPowered() {
-        return controller != null && controller.isRedstonePowered();
-    }
-
     public boolean isRedstonePaused() {
         return redstonePowered || isControllerPowered();
     }

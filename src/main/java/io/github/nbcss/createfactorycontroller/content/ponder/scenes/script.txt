@@ -1,0 +1,329 @@
+// This script is read by an LLM to generate the Ponder scenes.
+
+# Factory Controller
+
+## Introducing the Factory Controller
+
+[Show a large wall of cardboard blocks. On it, a bunch of arbitrarily placed factory gauges and redstone links, their connections tangled, vaguely resembling a plausible configuration that a survival player may build incrementally.]
+
+Having a large wall of factory gauges can get unwieldy.
+
+---
+
+[Replace the wall and everything on it with a single factory controller block.]
+
+Using a Factory Controller, such walls can be condensed into a single block.
+
+---
+
+[Right-click on the factory controller.]
+
+[Show a dashboard screen containing the same setup, zoomed at x1 at first.]
+
+Factory Gauges and other components can be placed inside a virtual board, stored within a Factory Controller.
+
+---
+
+Use W/A/S/D, or drag with the left mouse button to pan.
+
+[Pan slightly up.]
+
+Scroll with the mouse wheel to zoom.
+
+[Zoom out until everything is in view. If that does not change the zoom level, then zoom out by 2 levels.]
+
+---
+
+[Close the screen.]
+
+When broken, the factory controller item retains its contents, and resumes functioning once placed again.
+
+[Break the block into an item. Move the item 2 blocks away, and transform the item back into a block again.]
+
+---
+
+[Add a lever beside the factory controller.]
+
+When the factory controller is powered by redstone,
+
+[Turn the lever on.]
+
+all factory gauges inside are disabled.
+
+[Open dashboard, hover a factory gauge, showing its tooltip.]
+
+## Placing and Manipulating Components
+
+[Show an empty dashboard screen, but the player inventory contains a stack of tuned factory gauges and a stack of untuned factory gauges.]
+
+---
+
+A tuned Factory Gauge can be placed directly into the Factory Controller.
+
+[A mouse grabs the tuned factory gauge stack, places one at the center, then puts back the remaining stack.]
+
+---
+
+[Move mouse to the network selector, showing its tooltip.]
+
+The network it is tuned to will appear in the network selector.
+
+---
+
+[A mouser grabs the untuned stack, the hover the network selector.]
+
+An untuned Factory Gauge can be tuned to an existing network using the network selector.
+
+[Shift-scroll, selecting the first network.]
+
+[Place 2 factory gauges to the right of the previous gauge, then put the remaining stack back.]
+
+---
+
+[Left- or right-click on the first gauge.]
+
+Components can be moved by clicking on the "Relocate" button,
+
+[Hover the relocate button.]
+
+or by pressing Q on the component.
+
+[Close gauge UI, then press Q on the gauge.]
+
+Afterwards, click on the new location.
+
+[Move the gauge 1 cell up.]
+
+---
+
+[Return to the dashboard.]
+
+Shift-Click to remove the component.
+
+[Remove the last gauge.]
+
+[On the inventory slot] It will be returned to your inventory.
+
+---
+
+[Hold Ctrl, then select the 2 remaining gauges, keep mouse held.]
+
+To select multiple components, hold Ctrl and drag with the left mouse button.
+
+[Release mouse.]
+
+---
+
+Selected components can be moved together,
+
+[Move the selected components 2 cells left.]
+
+and removed together.
+
+[Shift-click and remove the selected gauges.]
+
+---
+
+[Hover the help button, showing its tooltip.]
+
+For more help, consult the manual.
+
+## Connecting Components
+
+[Show a dashboard with 2 factory gauges placed 1 cell vertically apart, and another gauge 2 cells to the right and vertically between the previous 2 gauges. Player inventory contains 1 iron ingot, 1 stick, 1 iron sword.]
+
+[Mouse grabs the iron ingot and sets the monitored item of the first gauge with it, then use the stick, then use the iron sword.]
+
+---
+
+[Open UI of the iron sword gauge.]
+
+Components can be connected by clicking the "Connect" button in their UI,
+
+[Hover the connect button.]
+
+or by pressing C in the dashboard.
+
+[Close gauge UI. Press C on the iron sword gauge.]
+
+Afterwards, click the component to connect with.
+
+[Click the iron ingot gauge. Then repeat with the stick gauge.]
+
+---
+
+As such, Factory Gauges can be connected via logistic connections to supply ingredients to each other.
+
+---
+
+[Quickly: Open iron sword gauge UI, hover the help button.]
+
+For more help regarding the use of the Factory Gauge, and the enhancements made to it by the Factory Controller, consult its manual page.
+
+---
+
+[Return to dashboard. A logical tube, an arithmetic tube, a redstone link, laid out horizontally next to each other, 2 cells below the iron sword gauge. The screen is already in connection mode from the iron sword gauge.]
+
+Other types of connections may provide additional functionalities, depending on the component.
+
+[Hover the logical tube, arithmetic tube, and redstone link sequentially. Pause at the redstone link.]
+
+---
+
+When the components support multiple connection types, shift-scroll to select between them.
+
+[Shift-scroll, then again.]
+
+---
+
+[Quit connecting.]
+
+[Quickly: Open Redstone Link UI, hover its help button.]
+
+Consult the manual pages of the other components to learn about their functionalities.
+
+## Using Blueprints
+
+[Show a dashboard screen with 3 gauges, already setup to produce iron swords. The 2 ingredient gauges and 1 product gauge are on 2 different networks.]
+
+[Mouse selects the 3 gauges. Keep mouse held.]
+
+---
+
+Selected components can be saved into a blueprint.
+
+They can then be placed at another location, or shared with others.
+
+[Click the "Save Blueprint" button.]
+
+---
+
+A blueprint must be named.
+
+[Type "Iron Sword" into the name.]
+
+---
+
+[Hover the first network.]
+
+Blueprints do not save the networks the components are tuned to.
+
+Instead, each network is mapped to an index.
+
+[Hover the second network.]
+
+[Click save.]
+
+---
+
+[Click the "Blueprints" button, opens the blueprint library.]
+
+Saved blueprints appear in the Blueprint Library.
+
+[Hover the "Open folder" button.]
+
+These are files in the `controller_blueprints` directory of your game client.
+
+---
+
+To place a blueprint, click the "Place" button,
+
+[Click the "Place" button.]
+
+---
+
+then select a location to place to.
+
+[Pan the view downward, and place the blueprint 2 cells apart beneath the original components. The "Place blueprint" screen appears.]
+
+---
+
+For each network index in the blueprint, you will need to assign an existing network in the Factory Controller it is placed in.
+
+[Scroll to select the first network to index 1, and the second network to index 2.]
+
+[Click place.]
+
+## Importing Existing Setups from Game World
+
+[Show the wall that was in the "Introducing the Factory Controller" chapter. A Factory Controller block exists 2 blocks to the front.]
+
+Existing walls of components may be imported into Factory Controllers.
+
+---
+
+Use a Schematic and Quill to select an area.
+
+[Show right-clicking using a Schematic and Quill. Then show a blue bounding box resembling that of the selection of a Schematic and Quill, encapsulating the components on the wall.]
+
+But do not save the area as a schematic.
+
+---
+
+Stop holding the Schematic and Quill in your hand, then open a Factory Controller.
+
+[Right-click the factory controller. Then click the "Blueprints" button on its screen.]
+
+---
+
+The Blueprint Library will display a special entry at the top.
+
+---
+
+[Hover the importing hint, show its tooltip.]
+
+Several conditions need to be satisfied for importing to succeed.
+
+---
+
+[Stop hovering.]
+
+The selected area can then be imported, similar to placing a blueprint.
+
+[Click "Place", then place it on the empty board. Zoom out to show everything.]
+
+## Using the Component Supply
+
+[Show an empty dashboard, but the player inventory is filled with various items. A stack of factory gauges and a stack of redstone links are in arbitrary slots in the collapsed inventory. The hotbar has a pickaxe, a sword, an axe, a wrench, some baked potatoes, and some arbitrary number of building blocks. The collapsed rest of the inventory has various items from vanilla and Create that plausibly resemble a player in the middle of a survival game.]
+
+[Mouse clicks the expand button, showing all inventory.]
+
+---
+
+To quickly locate components in a cluttered inventory,
+
+[Click on component supply. The hotbar shows the factory gauge at the first slot, and redstone link at the second, the other components fill the rest.]
+
+you may view the Component Supply, instead of your inventory.
+
+---
+
+The Component Supply displays all the items that can be placed as components,
+
+and their quantities in your inventory.
+
+---
+
+The 9 hotbar slots of the Component Supply can be customized.
+
+[Click expand. Hover the first hotbar slot, then the second.]
+
+[Click collapse.]
+
+---
+
+[Hover "Use adjacent containers".]
+
+Enable "Use adjacent containers" to include items in containers adjacent to the Factory Controller.
+
+[Click "Use adjacent containers".]
+
+---
+
+[Close dashboard. Reveal a lone factory controller block.]
+
+[Highlight the 4 horizontally adjacent blocks to the factory controller.]
+
+[Add a barrel to the left. Containing some 4 stacks of factory gauges and redstone links.]
+
+[Reopen dashboard. Hover factory gauges in the component supply.]

@@ -8,14 +8,11 @@ import io.github.nbcss.createfactorycontroller.content.gui.GhostPreview;
 import io.github.nbcss.createfactorycontroller.content.supply.PlayerInventorySource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -118,18 +115,18 @@ public class BlueprintPlacement {
     }
 
     /** {@code held}: the counts the placement may spend */
-    public boolean hasMaterials(Player player, Map<Item, Integer> held) {
+    public boolean hasMaterials(boolean creative, Map<Item, Integer> held) {
         if (!hasKnownItems()) return false;
-        if (player.isCreative()) return true;
+        if (creative) return true;
         for (BlueprintStorage.Material material : info.materials())
-            if (!isMaterialSufficient(player, held, material)) return false;
+            if (!isMaterialSufficient(creative, held, material)) return false;
         return true;
     }
 
     /** Whether {@code held} covers {@code material}; creative always does. */
-    public static boolean isMaterialSufficient(Player player, Map<Item, Integer> held,
+    public static boolean isMaterialSufficient(boolean creative, Map<Item, Integer> held,
                                                BlueprintStorage.Material material) {
-        return !material.isUnknown() && (player.isCreative()
+        return !material.isUnknown() && (creative
                 || held.getOrDefault(BuiltInRegistries.ITEM.get(material.item()), 0) >= material.count());
     }
 
@@ -164,9 +161,9 @@ public class BlueprintPlacement {
     }
 
     /** {@code adjacent}: networks of tuned items in the adjacent containers when they supply this placement. */
-    public List<UUID> networkOptions(FactoryControllerMenu menu, Player player, Collection<UUID> adjacent) {
+    public List<UUID> networkOptions(FactoryControllerMenu menu, Collection<UUID> adjacent) {
         Set<UUID> options = new LinkedHashSet<>(menu.knownNetworks);
-        options.addAll(PlayerInventorySource.networks(player.getInventory()));
+        options.addAll(PlayerInventorySource.networks(menu.playerInventory()));
         options.addAll(adjacent);
         options.addAll(presetNetworks);
         return List.copyOf(options);

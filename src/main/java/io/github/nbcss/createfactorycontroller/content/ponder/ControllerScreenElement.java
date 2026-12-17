@@ -2,7 +2,6 @@ package io.github.nbcss.createfactorycontroller.content.ponder;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,6 +11,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.ConfigureRedstoneLinkScreen;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.createmod.ponder.api.element.PonderSceneElement;
 import net.createmod.ponder.api.level.PonderLevel;
@@ -26,20 +26,21 @@ import net.minecraft.client.renderer.RenderType;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Vector2d;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
 
 /**
  * Draws a live controller screen (the board, or a component screen over it) inside a ponder scene. The screen is drawn
  * with the scene's blocks, so that ponder's title lands on top of it; callouts and cursor are drawn with the overlay.
  */
 public class ControllerScreenElement extends AnimatedOverlayElementBase implements PonderSceneElement {
-    /** Kept free at the bottom for ponder's own buttons and progress bar. */
+    /** Keep the network selector clear of Ponder's title and the hotbar clear of its controls. */
+    static final int PONDER_TITLE_HEIGHT = 63;
     private static final int PONDER_CONTROLS_HEIGHT = 56;
+    private static final int MIN_SCREEN_HEIGHT = 216;
     private static final int FADE_TICKS = 5;
     private static final int DEPTH = 390;
-    /** Bottom colour of the vanilla container-screen backdrop, continued below the shortened screen. */
-    private static final int BACKDROP_COLOR = 0xD0101010;
+    private static final int BACKDROP_RGB = 0x101010;
 
     private static RenderTarget target;
 
@@ -137,9 +138,9 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);   // written by drawTarget
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 500);
-        scene.forEachVisible(Callout.class, callout -> callout.draw(session, graphics, height(), partialTicks));
+        scene.forEachVisible(Callout.class, callout -> callout.draw(session, graphics, bottom(), partialTicks));
         graphics.pose().translate(0, 0, 150);
-        if (fade == 1) session.renderCursor(graphics);
+        if (fade == 1) session.renderCursor(graphics, this);
         graphics.pose().popPose();
     }
 
@@ -151,13 +152,10 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         else if (target.width != main.width || target.height != main.height)
             target.resize(main.width, main.height, Minecraft.ON_OSX);
 
-        // Start from what is already on screen: GUI blending leaves a wrong alpha on a transparent target.
-        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
-        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, target.frameBufferId);
-        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, target.width, target.height,
-                GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        // The demo can be scaled and offset. Copying the world into it would show a second, misaligned base plate.
         target.bindWrite(true);
-        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        RenderSystem.clearColor(16 / 255f, 16 / 255f, 16 / 255f, 1);
+        RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderSystem.enableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -171,7 +169,6 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
                 }
             };
             session.renderScreen(graphics, partialTicks);
-            graphics.fill(0, height(), graphics.guiWidth(), mc.getWindow().getGuiScaledHeight(), BACKDROP_COLOR);
             graphics.flush();
 
             RenderSystem.colorMask(false, false, false, true);
@@ -189,16 +186,22 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         RenderSystem.depthFunc(GL11.GL_ALWAYS);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        Minecraft mc = Minecraft.getInstance();
+        Window window = mc.getWindow();
+        int w = window.getGuiScaledWidth(), h = window.getGuiScaledHeight();
+        GuiGraphics backdrop = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        backdrop.fill(0, 0, w, h, DEPTH - 1, BACKDROP_RGB | (int) (255 * fade) << 24);
+        backdrop.flush();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, target.getColorTextureId());
         RenderSystem.setShaderColor(1, 1, 1, fade);
-        Window window = Minecraft.getInstance().getWindow();
-        int w = window.getGuiScaledWidth(), h = window.getGuiScaledHeight();
+        float left = (1 - scale()) * w / 2;
+        float v = 1 - (float) height() / h;
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(0, 0, DEPTH).setUv(0, 1);
-        buffer.addVertex(0, h, DEPTH).setUv(0, 0);
-        buffer.addVertex(w, h, DEPTH).setUv(1, 0);
-        buffer.addVertex(w, 0, DEPTH).setUv(1, 1);
+        buffer.addVertex(left, PONDER_TITLE_HEIGHT, DEPTH).setUv(0, 1);
+        buffer.addVertex(left, bottom(), DEPTH).setUv(0, v);
+        buffer.addVertex(w - left, bottom(), DEPTH).setUv(1, v);
+        buffer.addVertex(w - left, PONDER_TITLE_HEIGHT, DEPTH).setUv(1, 1);
         BufferUploader.drawWithShader(buffer.buildOrThrow());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
@@ -208,7 +211,24 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         return Minecraft.getInstance().getWindow().getGuiScaledWidth();
     }
 
-    private static int height() {
+    private static int bottom() {
         return Minecraft.getInstance().getWindow().getGuiScaledHeight() - PONDER_CONTROLS_HEIGHT;
+    }
+
+    /** Only shrink the demo when the available space would clip the component screens. */
+    private int height() {
+        // The link editor stacks its frequency panel above a full inventory, with the help tooltip at the top.
+        int minimum = session != null && session.screen() instanceof ConfigureRedstoneLinkScreen ? 240 : MIN_SCREEN_HEIGHT;
+        return Math.max(minimum, bottom() - PONDER_TITLE_HEIGHT);
+    }
+
+    private float scale() {
+        return (bottom() - PONDER_TITLE_HEIGHT) / (float) height();
+    }
+
+    /** Keep captions, gestures and cursor at normal GUI scale while following the scaled demo. */
+    Vector2d onScreen(Vector2d point) {
+        float scale = scale();
+        return new Vector2d(point).mul(scale).add((1 - scale) * width() / 2, PONDER_TITLE_HEIGHT);
     }
 }

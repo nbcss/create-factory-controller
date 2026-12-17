@@ -6,12 +6,18 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.ConnectionPath
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.states.DragSelectionState;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.CollapsiblePlayerInventory;
 import io.github.nbcss.createfactorycontroller.content.helper.Rect2i;
+import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.util.Mth;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen.CANVAS_COMPONENT_SIZE;
 import static io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen.MIN_ZOOM_LEVEL;
@@ -23,17 +29,16 @@ public record BoardView(FactoryControllerScreen screen) {
         return screen.playerInventory;
     }
 
-    public Vector2d network() {
-        return new Vector2d(screen.networkSelector.getX() + screen.networkSelector.getWidth() / 2.,
-                screen.networkSelector.getY() + screen.networkSelector.getHeight() / 2.);
+    public LayoutElement getNetworkSelector() {
+        return screen.networkSelector;
     }
 
     public Vector2d warning() {
         return new Vector2d(screen.indicatorColumn.getX() + 10, screen.indicatorColumn.getY() + 6);
     }
 
-    public Vector2d blueprint() {
-        return new Vector2d(screen.toolbar.x() + 10, screen.toolbar.y() + 30);
+    public LayoutElement getBlueprintButton() {
+        return screen.toolbar.getBlueprintButton();
     }
 
     public Vector2d search() {
@@ -84,21 +89,44 @@ public record BoardView(FactoryControllerScreen screen) {
         else screen.selected.remove(cell);
     }
 
+    public Set<VirtualComponentPosition> selection() {
+        return new LinkedHashSet<>(screen.selected);
+    }
+
     public void startMove(VirtualComponentPosition cell) {
         screen.batchMove.begin(cell);
+    }
+
+    public Map<VirtualComponentPosition, VirtualComponentPosition> finishMove(VirtualComponentPosition cell) {
+        screen.batchMove.update(cell); // also when seeking, without a render between the press and release
+        var move = screen.batchMove.finish(screen.selected, screen.occupiedCells()).request();
+        if (move == null) return Map.of();
+        var destinations = new HashMap<VirtualComponentPosition, VirtualComponentPosition>();
+        for (var pos : move.sources())
+            destinations.put(pos, new VirtualComponentPosition(pos.x() + move.dx(), pos.y() + move.dy()));
+        return destinations;
     }
 
     private static Vector2d canvasPoint(VirtualComponentPosition pos) {
         return new Vector2d(pos.x() + 0.5, pos.y() + 0.5).mul(CANVAS_COMPONENT_SIZE);
     }
 
-    /** Where {@code pos}'s cell centre currently is on the screen. */
-    public Vector2d cellCentre(VirtualComponentPosition pos) {
-        return screen.canvasToScreen(canvasPoint(pos), new Vector2d(screen.canvasCenter()));
+    public LayoutElement getCellBounds(VirtualComponentPosition pos) {
+        return cellBounds(pos.x(), pos.y());
     }
 
-    /** Where the middle of the given wire's path currently is on the screen. */
-    public Vector2d wireCentre(Connection wire) {
+    private LayoutElement cellBounds(double x, double y) {
+        Vector2d topLeft = screen.canvasToScreen(new Vector2d(x, y).mul(CANVAS_COMPONENT_SIZE),
+                new Vector2d(screen.canvasCenter()));
+        double size = CANVAS_COMPONENT_SIZE * screen.viewport.getZoomFactor();
+        int left = (int) Math.round(topLeft.x);
+        int top = (int) Math.round(topLeft.y);
+        return new SpacerElement(left, top, (int) Math.round(topLeft.x + size) - left,
+                (int) Math.round(topLeft.y + size) - top);
+    }
+
+    /** A cell-sized region halfway along the routed wire, including bends. */
+    public LayoutElement getWireMidpointBounds(Connection wire) {
         List<Vector2i> path = ConnectionPathResolver.resolvePath(wire, screen.occupiedCells());
         double remaining = 0;
         for (int i = 1; i < path.size(); i++) remaining += path.get(i).distance(path.get(i - 1)) / 2;
@@ -108,7 +136,7 @@ public record BoardView(FactoryControllerScreen screen) {
             middle.set(path.get(i - 1)).lerp(new Vector2d(path.get(i)), Math.min(1, remaining / length));
             remaining -= length;
         }
-        return screen.canvasToScreen(middle.add(0.5, 0.5).mul(CANVAS_COMPONENT_SIZE), new Vector2d(screen.canvasCenter()));
+        return cellBounds(middle.x, middle.y);
     }
 
     /** The largest view, up to {@code maxZoomLevel}, showing all of {@code cells} between the network selector and the

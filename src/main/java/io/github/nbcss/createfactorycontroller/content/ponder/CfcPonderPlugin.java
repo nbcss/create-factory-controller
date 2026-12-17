@@ -3,10 +3,13 @@ package io.github.nbcss.createfactorycontroller.content.ponder;
 import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.content.component.ComponentRegistry;
+import io.github.nbcss.createfactorycontroller.content.ponder.scenes.BlueprintScenes;
+import io.github.nbcss.createfactorycontroller.content.ponder.scenes.FactoryControllerScenes;
 import io.github.nbcss.createfactorycontroller.registry.CFCBlocks;
 import io.github.nbcss.createfactorycontroller.registry.CFCItems;
 import net.createmod.ponder.api.registration.MultiTagBuilder;
 import net.createmod.ponder.api.registration.PonderPlugin;
+import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.NonNull;
@@ -22,8 +25,18 @@ public final class CfcPonderPlugin implements PonderPlugin {
     }
 
     @Override
+    public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
+        helper.forComponents(CFCBlocks.FACTORY_CONTROLLER.getId())
+                .addStoryBoard("gauge_wall", FactoryControllerScenes::introduce, CONTROLLER_TAG)
+                .addStoryBoard("factory_controller", FactoryControllerScenes::place, CONTROLLER_TAG)
+                .addStoryBoard("factory_controller", FactoryControllerScenes::connect, CONTROLLER_TAG)
+                .addStoryBoard("factory_controller", BlueprintScenes::blueprints, CONTROLLER_TAG)
+                .addStoryBoard("gauge_wall", BlueprintScenes::importWall, CONTROLLER_TAG)
+                .addStoryBoard("factory_controller", FactoryControllerScenes::supply, CONTROLLER_TAG);
+    }
+
+    @Override
     public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
-        // Listed in the index: the controller has no scene of its own to reach the tag through
         helper.registerTag(CONTROLLER_TAG)
             .addToIndex()
             .item(CFCBlocks.FACTORY_CONTROLLER.get())
