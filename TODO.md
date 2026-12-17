@@ -61,11 +61,12 @@
 - [DONE] Ponder category
 - [DONE] GUI for button/lever component
 - [TODO] Ponder
+
+# 1.4.0
 - [TODO] Gauge item LOD optimization
 - [TODO] Expand controller settings screen
 - [TODO] Visual variant (rotate) of components
 - [TODO] Shift summary for arithmetic tube
-- [TODO] Keybinding hint for relocate/connect buttons
 - [TODO] New Components
   - Controller IO Link
   - Paper
@@ -89,9 +90,7 @@
 - [TODO] Middle-Click to type amount
 
 # Roadmap
-- [Patch] Chunk load over request https://github.com/Creators-of-Create/Create/issues/8190
 - [Patch] Stock Link priority system is broken https://github.com/Creators-of-Create/Create/issues/9689
-- [Patch] Multiple stock link over reduce promises https://github.com/Creators-of-Create/Create/issues/10634
 - [TODO] Hover info position customization
 - [TBC] Fix gauge sound overload?
 - [TODO] Color wire/bulb by limit blocked state
@@ -113,11 +112,8 @@
 - [TODO] Controller disabled (redstone powered) indicator
 - [TODO] Local redstone link mode
 - [TODO] Passive item as gauge target (bridge connection)
-- [TODO] Guide GUI
-- [TODO] Set max item data length limit per gauge in configuration; increase component limit.
 - [TODO] Connection tab in recipe / redstone link setting screen
 - [TODO] Item monitoring mode in Display Link Mode
-- [TODO] Infinite Request
 - [TODO] Show Active Promise Timer
 - [TODO] Better Display Link integration (Stream processing?)
 - [TODO] Improve BP System: Layout preview
@@ -125,4 +121,3 @@
 - [TBC] No promise request
 - [TBC] Redstone Frequency from clipboard
 - [TBC] JEI to create gauge
-- [5YM don't want me to do this] Configure controller item network by interact with stock link

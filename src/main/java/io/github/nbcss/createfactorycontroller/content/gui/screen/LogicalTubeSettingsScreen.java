@@ -6,12 +6,12 @@ import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.item.TooltipHelper;
 import io.github.nbcss.createfactorycontroller.content.render.ComponentRenderingHelper;
+import io.github.nbcss.createfactorycontroller.content.render.CustomComponentTooltip;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.LogicalTubeBehaviour;
-import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.RedstoneConnection;
@@ -31,6 +31,7 @@ import net.createmod.catnip.lang.FontHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -134,22 +135,6 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
         addRenderableWidget(new InteractiveAreaWidget(
                 gridX(), gridY(), GRID_COLS * CELL, 3 * CELL,
                 (mouseX, mouseY) -> {
-                    ConnectionSlot hovered = connectionSlotAt(mouseX, mouseY);
-                    if (hovered != null) {
-                        VirtualComponentBehaviour partner = menu.componentAt(
-                                hovered.output() ? hovered.connection().to : hovered.connection().from);
-                        TooltipBuilder tip = TooltipBuilder.of(font);
-                        if (partner != null) {
-                            tip.line(partner.getName().copy().withColor(partner.getColor()));
-                            tip.lines(partner.infoTooltip());
-                        }
-                        if (hovered.connection().canReverse(menu))
-                            tip.line(Component.translatable("createfactorycontroller.gui.logical_tube.reverse")
-                                    .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
-                        return tip.line(Component.translatable("createfactorycontroller.gui.action_disconnect")
-                                        .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC))
-                                .build();
-                    }
                     if (!tubeCellHovered(mouseX, mouseY)) return List.of();
                     int nIn = inputs().size();
                     int nOut = outputs().size();
@@ -378,7 +363,28 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
     @Override
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         super.render(gfx, mouseX, mouseY, partialTick);
+        ConnectionSlot hovered = connectionSlotAt(mouseX, mouseY);
+        if (hovered != null)
+            CustomComponentTooltip.renderVanilla(gfx, font, connectionTooltip(hovered), mouseX, mouseY);
         helpButton.renderTooltip(gfx, font, mouseX, mouseY);
+    }
+
+    private List<ClientTooltipComponent> connectionTooltip(ConnectionSlot slot) {
+        List<ClientTooltipComponent> rows = new ArrayList<>();
+        VirtualComponentWidget partner = controller.componentWidgetAt(
+                slot.output() ? slot.connection().to : slot.connection().from);
+        if (partner != null) {
+            rows.add(partner.nameRow());
+            rows.addAll(partner.infoRows());
+        }
+        TooltipBuilder hints = TooltipBuilder.of(font);
+        if (slot.connection().canReverse(menu))
+            hints.line(Component.translatable("createfactorycontroller.gui.logical_tube.reverse")
+                    .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        hints.line(Component.translatable("createfactorycontroller.gui.action_disconnect")
+                .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        hints.build().forEach(line -> rows.add(ClientTooltipComponent.create(line)));
+        return rows;
     }
 
     // ── Interaction ───────────────────────────────────────────────────────────────

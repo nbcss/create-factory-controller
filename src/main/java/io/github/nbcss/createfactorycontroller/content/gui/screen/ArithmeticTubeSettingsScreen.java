@@ -18,12 +18,14 @@ import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.VerticalScrollView;
+import io.github.nbcss.createfactorycontroller.content.gui.widget.VirtualComponentWidget;
 import io.github.nbcss.createfactorycontroller.content.helper.NumberFormatter;
 import io.github.nbcss.createfactorycontroller.content.helper.Rect2i;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.content.packet.ConfigureArithmeticInputPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.ConfigureArithmeticTubePacket;
 import io.github.nbcss.createfactorycontroller.content.render.BatchedBlitter;
+import io.github.nbcss.createfactorycontroller.content.render.CustomComponentTooltip;
 import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
 import net.createmod.catnip.gui.element.GuiGameElement;
 import net.createmod.catnip.gui.element.ScreenElement;
@@ -37,6 +39,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -150,6 +153,8 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
     /** The input rows (primary inputs, primary-add, secondary input/add) */
     private List<Row> rows = List.of();
     private final ConstantEditor constantEditor = new ConstantEditor();
+    /** Component of the hovered input slot this frame: found in the scrolled content, its tooltip drawn over the screen. */
+    @Nullable private VirtualComponentWidget hoveredSource;
 
     /**
      * A row in the scrollable body. Each row owns its own layout, rendering, and interaction (render / click / scroll /
@@ -361,23 +366,16 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
         public List<FormattedCharSequence> tooltip(ArithmeticTubeBehaviour tube, int y, double mx, double my) {
             if (deleteBounds(y).contains(mx, my, HALF_OPEN))
                 return tr("tooltip.remove", ChatFormatting.WHITE);
-            if (slotBounds(y).contains(mx, my, HALF_OPEN)) return slotTooltip();
+            if (input instanceof ArithmeticTubeBehaviour.ConstantInput && slotBounds(y).contains(mx, my, HALF_OPEN))
+                return tr("tooltip.constant", ChatFormatting.WHITE);
             return null;
         }
 
+        /** The connected component when its slot is hovered. */
         @Nullable
-        private List<FormattedCharSequence> slotTooltip() {
-            if (input instanceof ArithmeticTubeBehaviour.ConstantInput)
-                return tr("tooltip.constant", ChatFormatting.WHITE);
-            if (input instanceof ArithmeticTubeBehaviour.ConnectionInput(VirtualComponentPosition source)) {
-                var comp = menu.componentAt(source);
-                if (comp != null)
-                    return TooltipBuilder.of(font)
-                            .line(comp.getName().copy().withColor(comp.getColor()))
-                            .lines(comp.infoTooltip())
-                            .build();
-            }
-            return null;
+        VirtualComponentWidget sourceAt(int y, double mx, double my) {
+            return input instanceof ArithmeticTubeBehaviour.ConnectionInput(VirtualComponentPosition source)
+                    && slotBounds(y).contains(mx, my, HALF_OPEN) ? controller.componentWidgetAt(source) : null;
         }
     }
 
@@ -723,6 +721,17 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
     // ── Render ──────────────────────────────────────────────────────────────────
 
     @Override
+    public void render(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+        hoveredSource = null;
+        super.render(gfx, mouseX, mouseY, partialTick);
+        if (hoveredSource == null) return;
+        List<ClientTooltipComponent> tooltip = new ArrayList<>();
+        tooltip.add(hoveredSource.nameRow());
+        tooltip.addAll(hoveredSource.infoRows());
+        CustomComponentTooltip.renderVanilla(gfx, font, tooltip, mouseX, mouseY);
+    }
+
+    @Override
     protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
         ArithmeticTubeBehaviour tube = tube();
         if (tube == null) { Minecraft.getInstance().setScreen(controller); return; }
@@ -945,6 +954,8 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
             ArithmeticTubeBehaviour tube = tube();
             if (tube != null)
                 for (int k = 0; k < rows.size(); k++) {
+                    if (rows.get(k) instanceof InputRow input) hoveredSource = input.sourceAt(rowY(k), mouseX, mouseY);
+                    if (hoveredSource != null) return;
                     List<FormattedCharSequence> rt = rows.get(k).tooltip(tube, rowY(k), mouseX, mouseY);
                     if (rt != null) {
                         setTooltip(rt);

@@ -87,6 +87,17 @@ public interface VirtualComponentWidget {
         return getTooltip(menu, selected).stream().map(ClientTooltipComponent::create).toList();
     }
 
+    /** This component's name in its colour. */
+    default ClientTooltipComponent nameRow() {
+        return ClientTooltipComponent.create(
+                behaviour().getName().copy().withColor(behaviour().getColor()).getVisualOrderText());
+    }
+
+    default List<ClientTooltipComponent> infoRows() {
+        return behaviour().infoTooltip().stream()
+                .map(line -> ClientTooltipComponent.create(line.getVisualOrderText())).toList();
+    }
+
     /** Handles a left/right click on this component with the given cursor stack (the type-specific interaction:
      *  configure, set filter, open config, …). Returns true if consumed. */
     boolean onClick(FactoryControllerScreen screen, ItemStack carried, double mouseX, double mouseY, int button);

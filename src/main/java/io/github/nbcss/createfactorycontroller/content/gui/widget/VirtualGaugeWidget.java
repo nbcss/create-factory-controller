@@ -15,6 +15,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.AmountHelper;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.content.packet.GaugeSetItemPacket;
 import io.github.nbcss.createfactorycontroller.content.render.BatchedBlitter;
+import io.github.nbcss.createfactorycontroller.content.render.IconTextTooltip;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
@@ -23,6 +24,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
@@ -235,6 +237,12 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
         else if (behaviour.isRedstonePaused())
             tooltip.line(Component.translatable("createfactorycontroller.gui.gauge_status.redstone_paused").withStyle(ChatFormatting.RED));
         return tooltip.build();
+    }
+
+    @Override
+    public List<ClientTooltipComponent> infoRows() {
+        if (behaviour.filter.isEmpty()) return List.of();
+        return List.of(new IconTextTooltip(behaviour.filter, behaviour.getFilterName()));
     }
 
     // ── Interaction ────────────────────────────────────────────────────────────

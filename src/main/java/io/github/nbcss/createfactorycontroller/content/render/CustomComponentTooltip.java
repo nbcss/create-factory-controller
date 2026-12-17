@@ -39,8 +39,7 @@ public final class CustomComponentTooltip {
     public static void renderComponents(GuiGraphics graphics, Font font, List<ClientTooltipComponent> components,
                                         int rgb, int mouseX, int mouseY) {
         if (ClientConfig.componentTooltipStyle() == ComponentTooltipStyle.CLASSIC) {
-            ((GuiGraphicsInvoker) graphics).cfc$renderTooltipInternal(font, components, mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE);
+            renderVanilla(graphics, font, components, mouseX, mouseY);
             return;
         }
         int background = ClientConfig.enhancedTooltipBackgroundOpacity() << 24 | BACKGROUND_RGB;
@@ -48,6 +47,13 @@ public final class CustomComponentTooltip {
         int frameEnd = 0xFF000000 | Color.mixColors(rgb & 0xFFFFFF, 0x000000, FRAME_END_SHADE);
         renderTooltip(graphics, font, components, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE,
                 background, frameStart, frameEnd);
+    }
+
+    /** The vanilla tooltip look, whatever the configured style. */
+    public static void renderVanilla(GuiGraphics graphics, Font font, List<ClientTooltipComponent> components,
+                                     int mouseX, int mouseY) {
+        ((GuiGraphicsInvoker) graphics).cfc$renderTooltipInternal(font, components, mouseX, mouseY,
+                DefaultTooltipPositioner.INSTANCE);
     }
 
     private static void renderTooltip(GuiGraphics graphics, Font font, List<ClientTooltipComponent> components,

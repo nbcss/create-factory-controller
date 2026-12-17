@@ -49,35 +49,30 @@ public record VirtualRedstoneRequesterWidget(RedstoneRequesterBehaviour behaviou
 
     @Override
     public List<FormattedCharSequence> getTooltip(FactoryControllerMenu menu, boolean selected) {
-        List<FormattedCharSequence> lines = new ArrayList<>();
-        lines.add(title());
-        lines.addAll(footer(selected));
-        return lines;
-    }
-
-    @Override
-    public List<ClientTooltipComponent> getTooltipComponents(FactoryControllerMenu menu, boolean selected) {
-        List<ClientTooltipComponent> components = new ArrayList<>();
-        components.add(ClientTooltipComponent.create(title()));
-        if (!behaviour.getRequest().isEmpty()) components.add(new ItemGridTooltip(behaviour.getRequest()));
-        footer(selected).forEach(line -> components.add(ClientTooltipComponent.create(line)));
-        return components;
-    }
-
-    private FormattedCharSequence title() {
-        return behaviour.getName().copy().withColor(behaviour.getColor()).getVisualOrderText();
-    }
-
-    private List<FormattedCharSequence> footer(boolean selected) {
-        TooltipBuilder tooltip = TooltipBuilder.of(Minecraft.getInstance().font);
-        for (Component line : behaviour.infoTooltip()) tooltip.line(line);
-        return tooltip
+        return TooltipBuilder.of(Minecraft.getInstance().font)
+                .line(behaviour.getName().copy().withColor(behaviour.getColor()))
                 .line(selected
                         ? Component.translatable("createfactorycontroller.gui.drag_to_relocate").withStyle(ChatFormatting.GRAY)
                         : Component.translatable("createfactorycontroller.gui.action_configure").withStyle(ChatFormatting.GRAY))
                 .line(Component.translatable("createfactorycontroller.gui.action_remove_component")
                         .withStyle(ChatFormatting.DARK_GRAY))
                 .build();
+    }
+
+    @Override
+    public List<ClientTooltipComponent> getTooltipComponents(FactoryControllerMenu menu, boolean selected) {
+        List<ClientTooltipComponent> rows =
+                new ArrayList<>(VirtualComponentWidget.super.getTooltipComponents(menu, selected));
+        rows.addAll(1, infoRows());
+        return rows;
+    }
+
+    @Override
+    public List<ClientTooltipComponent> infoRows() {
+        List<ClientTooltipComponent> rows = new ArrayList<>();
+        if (!behaviour.getRequest().isEmpty()) rows.add(new ItemGridTooltip(behaviour.getRequest()));
+        rows.addAll(VirtualComponentWidget.super.infoRows());
+        return rows;
     }
 
     @Override

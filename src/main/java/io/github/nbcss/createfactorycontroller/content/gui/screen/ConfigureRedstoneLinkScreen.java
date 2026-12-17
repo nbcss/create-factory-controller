@@ -231,6 +231,12 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
         helpButton.render(gfx, mouseX, mouseY, partialTick);
     }
 
+    /** A frequency icon on its colour, as the panel's slots show it. */
+    public static void renderFrequency(GuiGraphics gfx, int x, int y, ItemStack stack, boolean red) {
+        gfx.blit(PANEL_TEX, x, y, (red ? RED_X : BLUE_X) + 1, (red ? RED_Y : BLUE_Y) + 1, 16, 16, PANEL_W, PANEL_H);
+        gfx.renderItem(stack, x, y);
+    }
+
     private static void highlight(GuiGraphics gfx, int x, int y) {
         gfx.fill(x, y, x + 16, y + 16, 0x80FFFFFF);
     }

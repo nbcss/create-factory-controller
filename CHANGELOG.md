@@ -18,6 +18,7 @@ Changes:
 - Adjust toolbar button sizes.
 - Changed few component GUIs design.
 - Production pattern item will now use the monitoring item's filter settings in Stock Keeper GUI.
+- Changed Factory Gauge & Redstone Link component info tooltip.
 
 Bugfixes:
 - Fixed clipboard icon in address editor box is sometime missing, and tooltip render below JEI items.

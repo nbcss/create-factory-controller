@@ -16,13 +16,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -114,17 +117,47 @@ public record VirtualRedstoneLinkWidget(VirtualRedstoneLinkBehaviour behaviour) 
     public List<FormattedCharSequence> getTooltip(FactoryControllerMenu menu, boolean selected) {
         TooltipBuilder tooltip = TooltipBuilder.of(Minecraft.getInstance().font)
                 .line(CreateLang.itemName(AllBlocks.REDSTONE_LINK.asStack()).color(behaviour.getColor()).component());
-        String modeKey = behaviour.receive
-            ? "createfactorycontroller.gui.redstone_link.mode.receive"
-            : "createfactorycontroller.gui.redstone_link.mode.send";
-        tooltip.line(Component.translatable("createfactorycontroller.gui.mode_prefix",
-                Component.translatable(modeKey).withStyle(ChatFormatting.WHITE))
-            .withStyle(ChatFormatting.GRAY));
         tooltip.line(selected
             ? Component.translatable("createfactorycontroller.gui.drag_to_relocate").withStyle(ChatFormatting.GRAY)
             : Component.translatable("createfactorycontroller.gui.action_configure").withStyle(ChatFormatting.GRAY));
         return tooltip.line(Component.translatable("createfactorycontroller.gui.action_remove_component")
                 .withStyle(ChatFormatting.DARK_GRAY)).build();
+    }
+
+    @Override
+    public List<ClientTooltipComponent> getTooltipComponents(FactoryControllerMenu menu, boolean selected) {
+        List<ClientTooltipComponent> rows =
+                new ArrayList<>(VirtualComponentWidget.super.getTooltipComponents(menu, selected));
+        rows.addAll(1, infoRows());
+        return rows;
+    }
+
+    @Override
+    public List<ClientTooltipComponent> infoRows() {
+        List<ClientTooltipComponent> rows = new ArrayList<>();
+        rows.add(new FrequencyRow(behaviour.redFreq, behaviour.blueFreq));
+        rows.addAll(VirtualComponentWidget.super.infoRows());
+        return rows;
+    }
+
+    private record FrequencyRow(ItemStack red, ItemStack blue) implements ClientTooltipComponent {
+        private static final int ICON = 16, GAP = 2;
+
+        @Override
+        public int getHeight() {
+            return ICON + 4;
+        }
+
+        @Override
+        public int getWidth(@NotNull Font font) {
+            return ICON * 2 + GAP;
+        }
+
+        @Override
+        public void renderImage(@NotNull Font font, int x, int y, @NotNull GuiGraphics gfx) {
+            ConfigureRedstoneLinkScreen.renderFrequency(gfx, x, y + 1, red, true);
+            ConfigureRedstoneLinkScreen.renderFrequency(gfx, x + ICON + GAP, y + 1, blue, false);
+        }
     }
 
     @Override

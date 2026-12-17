@@ -132,9 +132,9 @@ public interface VirtualComponentBehaviour {
         return List.of();
     }
 
-    /** Extra info lines describing this component's current config (a gauge's monitored item, a link's frequencies +
-     *  mode, a tube's mode). Shown under the component name in tooltips (e.g. the Logical Tube screen's connection
-     *  slots). Empty by default. */
+    /** Extra info lines describing this component's current config (a link's or tube's mode, a requester's address).
+     *  The client widget's {@code infoRows} shows them under the component name, along with any image rows. Empty by
+     *  default. */
     default List<Component> infoTooltip() {
         return List.of();
     }
