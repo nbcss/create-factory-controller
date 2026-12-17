@@ -43,9 +43,7 @@ final class PonderBlueprintContext implements BlueprintContext {
     }
 
     @Override
-    public void saved(FactoryControllerScreen controller, String name) {
-        controller.clearSelection();
-    }
+    public void saved(FactoryControllerScreen controller, String name) {}
 
     @Override
     public void place(FactoryControllerScreen controller, BlueprintPlacement placement, VirtualComponentPosition anchor) {

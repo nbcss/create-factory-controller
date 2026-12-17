@@ -79,6 +79,6 @@ public class BlueprintSaveScreen extends BlueprintFormScreen {
 
     @Override
     protected void confirm() {
-        saveBlueprint(menu, selected, networks);
+        if (saveBlueprint(menu, selected, networks)) controller.clearSelection();
     }
 }

@@ -427,14 +427,17 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
         if (canConfirm()) confirm();
     }
 
-    protected void saveBlueprint(ComponentHolder source, List<VirtualComponentPosition> positions, List<UUID> networks) {
+    /** @return whether the blueprint was saved; a failure is shown on this screen. */
+    protected boolean saveBlueprint(ComponentHolder source, List<VirtualComponentPosition> positions, List<UUID> networks) {
         try {
             context.storage().save(source, positions, networks, blueprintName(), blueprintNote(),
                     menu.playerInventory().player.registryAccess());
             context.saved(controller, blueprintName());
             context.show(controller);
+            return true;
         } catch (IOException | RuntimeException exception) {
             showError(BlueprintErrors.describe("createfactorycontroller.gui.blueprint.save_failed", exception));
+            return false;
         }
     }
 
