@@ -28,6 +28,11 @@ public interface Anchor {
         return ControllerSession::cursor;
     }
 
+    /** A spot that stays put on screen while the board moves beneath it. */
+    static Anchor fromCentre(int x, int y) {
+        return session -> new Vector2d(session.board.width / 2. + x, session.board.height / 2. + y);
+    }
+
     static Anchor cell(VirtualComponentPosition pos) {
         return element(session -> session.view.getCellBounds(pos));
     }

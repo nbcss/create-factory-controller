@@ -413,7 +413,7 @@
   "createfactorycontroller.ponder.connecting_components.text_1": "Components can be connected by clicking the \"Add new connection\" button in their UI,",
   "createfactorycontroller.ponder.connecting_components.text_2": "or by pressing %1$s in the dashboard.",
   "createfactorycontroller.ponder.connecting_components.text_3": "Afterwards, click the component to connect with.",
-  "createfactorycontroller.ponder.connecting_components.text_4": "As such, Factory Gauges can be connected via logistic connections to supply ingredients to each other.",
+  "createfactorycontroller.ponder.connecting_components.text_4": "As such, Factory Gauges can be connected via logistics connections to supply ingredients to each other.",
   "createfactorycontroller.ponder.connecting_components.text_5": "For more help regarding the use of the Factory Gauge, and the enhancements made to it by the Factory Controller, consult its manual page.",
   "createfactorycontroller.ponder.connecting_components.text_6": "Other types of connections may provide additional functionalities, depending on the component.",
   "createfactorycontroller.ponder.connecting_components.text_7": "When the components support multiple connection types, shift-scroll to select between them.",

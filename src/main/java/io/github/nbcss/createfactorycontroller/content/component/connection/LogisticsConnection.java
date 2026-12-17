@@ -91,7 +91,7 @@ public class LogisticsConnection extends Connection {
             return -1;
         if (behaviour.isMissingAddress() || behaviour.waitingForNetwork)
             return -1;
-        if (behaviour.satisfied || behaviour.redstonePowered)
+        if (behaviour.satisfied || behaviour.isRedstonePaused())
             return -1;
         return gameTime - behaviour.lastRequestTick;
     }

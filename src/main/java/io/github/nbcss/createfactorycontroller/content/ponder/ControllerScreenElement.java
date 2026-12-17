@@ -34,8 +34,8 @@ import org.lwjgl.opengl.GL11;
  * with the scene's blocks, so that ponder's title lands on top of it; callouts and cursor are drawn with the overlay.
  */
 public class ControllerScreenElement extends AnimatedOverlayElementBase implements PonderSceneElement {
-    /** Keep the network selector clear of Ponder's title and the hotbar clear of its controls. */
     static final int PONDER_TITLE_HEIGHT = 63;
+    private static final int SCREEN_TOP = 24;
     private static final int PONDER_CONTROLS_HEIGHT = 56;
     private static final int MIN_SCREEN_HEIGHT = 216;
     private static final int FADE_TICKS = 5;
@@ -192,16 +192,17 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         GuiGraphics backdrop = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
         backdrop.fill(0, 0, w, h, DEPTH - 1, BACKDROP_RGB | (int) (255 * fade) << 24);
         backdrop.flush();
+        RenderSystem.enableBlend();   // the flush turned it off
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, target.getColorTextureId());
         RenderSystem.setShaderColor(1, 1, 1, fade);
         float left = (1 - scale()) * w / 2;
         float v = 1 - (float) height() / h;
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        buffer.addVertex(left, PONDER_TITLE_HEIGHT, DEPTH).setUv(0, 1);
+        buffer.addVertex(left, SCREEN_TOP, DEPTH).setUv(0, 1);
         buffer.addVertex(left, bottom(), DEPTH).setUv(0, v);
         buffer.addVertex(w - left, bottom(), DEPTH).setUv(1, v);
-        buffer.addVertex(w - left, PONDER_TITLE_HEIGHT, DEPTH).setUv(1, 1);
+        buffer.addVertex(w - left, SCREEN_TOP, DEPTH).setUv(1, 1);
         BufferUploader.drawWithShader(buffer.buildOrThrow());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
@@ -219,16 +220,16 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
     private int height() {
         // The link editor stacks its frequency panel above a full inventory, with the help tooltip at the top.
         int minimum = session != null && session.screen() instanceof ConfigureRedstoneLinkScreen ? 240 : MIN_SCREEN_HEIGHT;
-        return Math.max(minimum, bottom() - PONDER_TITLE_HEIGHT);
+        return Math.max(minimum, bottom() - SCREEN_TOP);
     }
 
     private float scale() {
-        return (bottom() - PONDER_TITLE_HEIGHT) / (float) height();
+        return (bottom() - SCREEN_TOP) / (float) height();
     }
 
     /** Keep captions, gestures and cursor at normal GUI scale while following the scaled demo. */
     Vector2d onScreen(Vector2d point) {
         float scale = scale();
-        return new Vector2d(point).mul(scale).add((1 - scale) * width() / 2, PONDER_TITLE_HEIGHT);
+        return new Vector2d(point).mul(scale).add((1 - scale) * width() / 2, SCREEN_TOP);
     }
 }

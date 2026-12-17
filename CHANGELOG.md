@@ -10,7 +10,7 @@ Features:
 - Added keybinding "Return Component" (default right-click) to return current cursor item back to inventory.
 - Recipe Settings Screen can now right-click save button to save without close.
 - Gauge Recipe Screen can now click output slot to open recipe page when JEI is installed.
-- Added ponder tag for factory controller items.
+- Added ponder to factory controller and ponder tags for factory controller items.
 
 Changes:
 - Increase address length limit in gauge and redstone requester to 100 characters.
@@ -19,6 +19,7 @@ Changes:
 - Changed few component GUIs design.
 - Production pattern item will now use the monitoring item's filter settings in Stock Keeper GUI.
 - Changed Factory Gauge & Redstone Link component info tooltip.
+- Gauges in redstone paused controller will show red indicator now.
 
 Bugfixes:
 - Fixed clipboard icon in address editor box is sometime missing, and tooltip render below JEI items.

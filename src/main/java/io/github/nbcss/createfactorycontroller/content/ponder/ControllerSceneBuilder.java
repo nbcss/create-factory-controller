@@ -80,11 +80,7 @@ public final class ControllerSceneBuilder {
         step(session -> session.moveCursor(null, 0));
     }
 
-    /** Shows a mouse button next to the cursor for a moment. */
-    public void click(PonderGuiTextures icon) {
-        gesture(12, icon, "");
-    }
-
+    /** Shows an input above the cursor, while there is one. Leave out plain clicks, which explain themselves. */
     public void gesture(int ticks, @Nullable PonderGuiTextures icon, String keys) {
         step(session -> session.gesture(ticks, icon, keys));
     }

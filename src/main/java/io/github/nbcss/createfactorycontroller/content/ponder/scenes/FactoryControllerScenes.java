@@ -88,7 +88,7 @@ public final class FactoryControllerScenes {
         scene.overlay().showText(75).text("").pointAt(controller.getCenter()).placeNearTarget();
         scene.idle(80);
         scene.overlay().showControls(util.vector().topOf(controller), Pointing.DOWN, 30).rightClick();
-        scene.idle(32);
+        scene.idle(41);
 
         ResourceLocation layout = ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "gauge_wall");
         var wall = new PonderBoard(layout, "", NETWORKS, menu -> {
@@ -109,7 +109,8 @@ public final class FactoryControllerScenes {
         var keys = Minecraft.getInstance().options;
         board.callout(75, Anchor.cell(cell(8, 5)), "", keys.keyUp, keys.keyLeft, keys.keyDown, keys.keyRight,
                 CreateFactoryControllerClient.PAN_VIEW);
-        scene.idle(25);
+        board.travel(20, Anchor.fromCentre(48, -24));
+        scene.idle(5);
         board.key(keys.keyUp);
         board.step(s -> s.focus(List.of(cell(8, 4)), 18, 0));
         scene.idle(58);
@@ -121,7 +122,9 @@ public final class FactoryControllerScenes {
             int fit = (int) s.view.viewFitting(cells, 0).getZoomLevel();
             s.focus(cells, 30, fit == 0 ? -2 : fit);
         });
-        scene.idle(65);
+        scene.idle(30);
+        board.hideCursor();
+        scene.idle(35);
         board.close();
         scene.idle(12);
 
@@ -164,7 +167,7 @@ public final class FactoryControllerScenes {
         scene.overlay().showText(65).text("").pointAt(destination.getCenter()).placeNearTarget();
         scene.idle(70);
         scene.overlay().showControls(util.vector().topOf(destination), Pointing.DOWN, 25).rightClick();
-        scene.idle(28);
+        scene.idle(36);
 
         var powered = new ControllerSceneBuilder(scene, wall);
         powered.open();
@@ -222,7 +225,6 @@ public final class FactoryControllerScenes {
 
         scene.addKeyframe();
         board.travel(16, first);
-        board.click(ICON_LMB);
         board.show(screen -> new SetItemScreen(screen, (VirtualGaugeBehaviour) screen.getMenu().componentAt(first)));
         scene.idle(12);
         var relocate = Anchor.on(SetItemScreen.class, SetItemScreen::getRelocateButton);
@@ -240,7 +242,6 @@ public final class FactoryControllerScenes {
         board.calloutLeft(55, Anchor.cell(above), "");
         board.travel(22, above);
         scene.idle(12);
-        board.click(ICON_LMB);
         board.step(s -> s.view.endPreview());
         board.edit(menu -> menu.move(Map.of(first, above)));
         scene.idle(30);
@@ -311,7 +312,6 @@ public final class FactoryControllerScenes {
 
         scene.addKeyframe();
         board.travel(18, sword);
-        board.click(ICON_LMB);
         board.show(screen -> new ConfigureRecipeScreen(screen, sword));
         scene.idle(10);
         var connect = Anchor.on(ConfigureRecipeScreen.class, ConfigureRecipeScreen::getAddConnectionButton);
@@ -331,7 +331,6 @@ public final class FactoryControllerScenes {
             if (explain) board.callout(55, Anchor.cell(ingredient), Placement.UPPER_LEFT, "");
             board.travel(20, ingredient);
             scene.idle(explain ? 28 : 12);
-            board.click(ICON_LMB);
             board.step(s -> s.view.endPreview());
             board.edit(menu -> menu.putConnection(new LogisticsConnection(ingredient, sword, 1)));
             scene.idle(18);
@@ -343,7 +342,6 @@ public final class FactoryControllerScenes {
 
         scene.addKeyframe();
         board.travel(8, sword);
-        board.click(ICON_LMB);
         board.show(screen -> new ConfigureRecipeScreen(screen, sword));
         board.travel(10, Anchor.help());
         board.calloutBelow(105, Anchor.help(), "");
@@ -379,7 +377,6 @@ public final class FactoryControllerScenes {
         scene.addKeyframe();
         board.step(s -> s.view.endPreview());
         scene.idle(8);
-        board.click(ICON_LMB);
         board.show(screen -> new ConfigureRedstoneLinkScreen(screen, link));
         board.travel(10, Anchor.help());
         board.calloutBelow(90, Anchor.help(), "");
@@ -411,7 +408,6 @@ public final class FactoryControllerScenes {
     }
 
     private static void clickSlot(ControllerSceneBuilder board, int column) {
-        board.click(ICON_LMB);
         board.step(s -> {
             var inventory = s.menu.playerInventory();
             ItemStack held = s.menu.getCarried();
@@ -422,7 +418,6 @@ public final class FactoryControllerScenes {
 
     private static void placeGauge(ControllerSceneBuilder board, VirtualComponentPosition pos) {
         board.travel(18, pos);
-        board.click(ICON_LMB);
         board.edit(menu -> {
             menu.applyNetworkSettings(NETWORKS);
             menu.addComponent(gauge(pos));
@@ -441,7 +436,6 @@ public final class FactoryControllerScenes {
     private static void monitor(ControllerSceneBuilder board, int column, VirtualComponentPosition pos) {
         swapSlot(board, column);
         board.travel(18, pos);
-        board.click(ICON_LMB);
         board.edit(menu -> menu.gauge(pos).filter = menu.getCarried().copy());
         swapSlot(board, column);
     }
@@ -463,7 +457,6 @@ public final class FactoryControllerScenes {
         board.callout(70, supply, Placement.UPPER_LEFT, "");
         board.travel(30, supply);
         scene.idle(45);
-        board.click(ICON_LMB);
         board.step(s -> s.view.inventory().setExpanded(false));
         board.componentSupply(true);
         board.callout(75, supply, Placement.UPPER_LEFT, "");
@@ -481,7 +474,6 @@ public final class FactoryControllerScenes {
         board.callout(80, Anchor.slot(4), Placement.ABOVE, "");
         board.travel(20, EXPAND);
         scene.idle(65);
-        board.click(ICON_LMB);
         board.step(s -> s.view.inventory().setExpanded(true));
         board.travel(20, Anchor.slot(0));
         scene.idle(45);
@@ -494,7 +486,6 @@ public final class FactoryControllerScenes {
         board.travel(16, adjacent);
         board.callout(100, adjacent, Placement.ABOVE, "");
         scene.idle(105);
-        board.click(ICON_LMB);
         board.step(s -> s.board.setUseAdjacentContainers(true));
         scene.idle(24);
 
@@ -517,7 +508,7 @@ public final class FactoryControllerScenes {
         scene.world().showSection(util.select().position(barrel), Direction.DOWN);
         scene.idle(25);
         scene.overlay().showControls(util.vector().topOf(controller), Pointing.DOWN, 25).rightClick();
-        scene.idle(28);
+        scene.idle(36);
         var reopened = supplyScreen(scene);
         reopened.componentSupply(true);
         reopened.step(s -> {
@@ -531,7 +522,6 @@ public final class FactoryControllerScenes {
 
     private static void expand(ControllerSceneBuilder board, boolean expanded) {
         board.travel(18, EXPAND);
-        board.click(ICON_LMB);
         board.step(s -> s.view.inventory().setExpanded(expanded));
     }
 

@@ -96,7 +96,6 @@ public final class BlueprintScenes {
         scene.idle(62);
         board.travel(20, BLUEPRINTS);
         scene.idle(15);
-        board.click(ICON_LMB);
         board.step(s -> s.show(new BlueprintSaveScreen(s.board, s.view.selection())));
         scene.idle(10);
 
@@ -198,7 +197,7 @@ public final class BlueprintScenes {
         scene.overlay().showText(90).text("").pointAt(controller.getCenter()).placeNearTarget();
         scene.idle(95);
         scene.overlay().showControls(util.vector().topOf(controller), Pointing.DOWN, 25).rightClick();
-        scene.idle(28);
+        scene.idle(36);
         var board = new ControllerSceneBuilder(scene, new PonderBoard(null, "", List.of(), menu -> {
             menu.playerInventory().setItem(0, AllBlocks.FACTORY_GAUGE.asStack(27));
             menu.playerInventory().setItem(1, AllBlocks.REDSTONE_LINK.asStack(4));
@@ -231,9 +230,12 @@ public final class BlueprintScenes {
         revealNetworks(board);
         scene.idle(25);
         finishPlacement(board);
+        board.travel(14, Anchor.fromCentre(-32, 0));
         board.gesture(28, ICON_SCROLL, "");
         board.step(s -> s.focus(s.menu.components.stream().map(VirtualComponentBehaviour::position).toList(), 32));
-        scene.idle(80);
+        scene.idle(32);
+        board.hideCursor();
+        scene.idle(48);
     }
 
     private static Anchor network(int slot) {
@@ -246,13 +248,11 @@ public final class BlueprintScenes {
 
     private static void openLibrary(ControllerSceneBuilder board) {
         board.travel(18, BLUEPRINTS);
-        board.click(ICON_LMB);
         board.show(BlueprintLibraryScreen::new);
         board.hideCursor();
     }
 
     private static void click(ControllerSceneBuilder board, Anchor target) {
-        board.click(ICON_LMB);
         board.step(s -> {
             var point = target.locate(s);
             if (point != null) s.screen().mouseClicked(point.x, point.y, 0);
@@ -260,7 +260,6 @@ public final class BlueprintScenes {
     }
 
     private static void confirmLocation(ControllerSceneBuilder board, VirtualComponentPosition cursor) {
-        board.click(ICON_LMB);
         board.step(s -> s.board.tryConfirmBlueprintPlacement(cursor));
     }
 

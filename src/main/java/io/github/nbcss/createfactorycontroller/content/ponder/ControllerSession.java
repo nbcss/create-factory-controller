@@ -8,7 +8,10 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.BoardView;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.Viewport;
+import net.createmod.catnip.math.Pointing;
+import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.enums.PonderGuiTextures;
+import net.createmod.ponder.foundation.ui.PonderUI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -162,25 +165,32 @@ public final class ControllerSession {
     }
 
     void renderCursor(GuiGraphics graphics, ControllerScreenElement owner) {
-        if (frameCursor == null && clickTicks == 0) return;
+        if (frameCursor == null) return;
         graphics.pose().pushPose();
-        Vector2d point = owner.onScreen(
-                frameCursor == null ? new Vector2d(width / 2., height / 2.) : frameCursor);
-        int xPos = (int) point.x;
-        int yPos = (int) point.y;
-        graphics.pose().translate(xPos, yPos, 0);
-        if (clickTicks > 0) {
-            var font = Minecraft.getInstance().font;
-            int w = font.width(keys) + (clickIcon == null ? 0 : 16) + 6;
-            // Keep long modifier hints outside the selection or row of connection targets.
-            boolean right = !keys.isEmpty() && xPos >= width / 2 && xPos + w + 15 < width;
-            int x = right || xPos <= w + 7 ? 13 : -w - 5;
-            int y = clickIcon != null && !keys.isEmpty() ? -20 : 0;
-            graphics.fill(x, y - 3, x + w, y + 15, 0xEE171B23);
-            if (clickIcon != null) clickIcon.render(graphics, x + 1, y - 2);
-            graphics.drawString(font, keys, x + w - 3 - font.width(keys), y + 2, 0xFFFFD483);
+        Vector2d point = owner.onScreen(frameCursor);
+        graphics.pose().translate((int) point.x, (int) point.y, 0);
+        if (clickTicks > 0) renderPrompt(graphics);
+        graphics.pose().translate(0, 0, 250);
+        graphics.blitSprite(CURSOR_SPRITE, 0, 0, 9, 14);
+        graphics.pose().popPose();
+    }
+
+    /** Laid out like ponder's own input prompts. */
+    private void renderPrompt(GuiGraphics graphics) {
+        var font = Minecraft.getInstance().font;
+        int iconSize = clickIcon == null ? 0 : 24;
+        int keysWidth = keys.isEmpty() ? 0 : Math.max(12, font.width(keys) + 4);
+        int height = Math.max(iconSize, 12);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, -6, 0);   // clear of the hover tooltip
+        PonderUI.renderSpeechBox(graphics, 0, 0, keysWidth + iconSize, height, false, Pointing.DOWN, true);
+        graphics.pose().translate(0, 0, 200);
+        graphics.drawString(font, keys, (keysWidth - font.width(keys) + 1) / 2, (height - font.lineHeight) / 2 + 1, PonderPalette.WHITE.getColor(), false);
+        if (clickIcon != null) {
+            graphics.pose().translate(keysWidth, 0, 0);
+            graphics.pose().scale(1.5f, 1.5f, 1.5f);
+            clickIcon.render(graphics, 0, 0);
         }
-        if (frameCursor != null) graphics.blitSprite(CURSOR_SPRITE, 0, 0, 9, 14);
         graphics.pose().popPose();
     }
 

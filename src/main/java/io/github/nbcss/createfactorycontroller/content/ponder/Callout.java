@@ -21,11 +21,20 @@ import java.util.function.Supplier;
 /** A text box pointing at a spot in the demo GUI. A {@link TextWindowElement} so ponder's slow reading mode counts it. */
 final class Callout extends TextWindowElement {
     static final int CAPTION_HEIGHT = 22;
+    private static final int CAPTION_WIDTH = 330;
     private static final int MAX_WIDTH = 160;
     private static final int MIN_WIDTH = 80;
     private static final int POINTER_LENGTH = 36;
+    private static final int MIN_POINTER_LENGTH = 18;
+    /** Between the pointer and the text of a box beside it; the box's border fills this. */
+    private static final int BORDER = 3;
+    /** How far the pointer runs along the box, as in ponder's own text boxes. */
+    private static final int POINTER_OVERLAP = 10;
+    /** Leaves room for an input prompt between the target and the text. */
+    private static final int VERTICAL_GAP = 44;
     private static final int TAG_COLUMN = 62;
     private static final int MARGIN = 8;
+    private static final int POINTER_SHADOW = 0xFF393939;
 
     private final ControllerScreenElement owner;
     @Nullable private final Anchor anchor;
@@ -58,57 +67,89 @@ final class Callout extends TextWindowElement {
         Vector2d target = anchor == null ? null : anchor.locate(session);
         if (anchor != null && target == null) return;
         if (target != null) target = owner.onScreen(target);
-        int x = target == null ? graphics.guiWidth() / 2 : (int) target.x;
-        int y = target == null ? 0 : (int) target.y;
-        boolean right = placement == Placement.RIGHT;
-        int space = right ? graphics.guiWidth() - MARGIN - x : x - TAG_COLUMN;
-        // Shorten the pointer on narrow windows. If the text still won't fit, keep clear of hover tooltips.
-        int length = Math.min(POINTER_LENGTH, space - MIN_WIDTH);
-        if (placement == Placement.UPPER_LEFT && length >= 18)
-            length = Math.max(18, Math.min(length, space - 100));
-        boolean vertical = placement == Placement.BELOW || placement == Placement.ABOVE || length < 18;
-        int width = target == null ? Math.min(330, graphics.guiWidth() - 2 * MARGIN) : MAX_WIDTH;
-        if (target != null && !vertical)
-            width = Math.min(width, space - length);
         Font font = Minecraft.getInstance().font;
-        List<FormattedCharSequence> lines = font.split(Component.literal(text.get()), width);
-        int boxWidth = lines.stream().mapToInt(font::width).max().orElse(0);
-        int boxHeight = lines.size() * font.lineHeight;
-
         int colour = getPalette().getColorObject().scaleAlphaForText(fade).getRGB();
-        int boxX = vertical ? Math.min(x, graphics.guiWidth() - boxWidth - MARGIN)
-                : right ? x + length : x - length - boxWidth;
-        boolean above = placement == Placement.ABOVE || placement == Placement.UPPER_LEFT;
-        int gap = vertical ? POINTER_LENGTH : 5;
-        int boxY = Mth.clamp(above ? y - gap - boxHeight : y + gap, ControllerScreenElement.PONDER_TITLE_HEIGHT,
-                bottom - boxHeight - MARGIN);
-
         if (target == null) {
-            boxX = x - boxWidth / 2;
-            boxY = bottom - boxHeight - 1;
-        } else if (vertical) {
-            int lineEnd = y + (int) ((boxY + (above ? boxHeight : 0) - y) * fade);
-            graphics.fill(x, y, x + 1, lineEnd, colour);
-            graphics.fill(x + 1, y, x + 2, lineEnd, 0xFF393939);
-        } else {
-            int lineEnd = x + (int) (((right ? boxX : boxX + boxWidth) - x) * fade);
-            graphics.fill(Math.min(x, lineEnd), y, Math.max(x, lineEnd), y + 1, colour);
-            graphics.fill(Math.min(x, lineEnd), y + 1, Math.max(x, lineEnd), y + 2, 0xFF393939);
+            List<FormattedCharSequence> lines = split(font, Math.min(CAPTION_WIDTH, graphics.guiWidth() - 2 * MARGIN));
+            int boxWidth = width(font, lines);
+            drawBox(graphics, font, lines, (graphics.guiWidth() - boxWidth) / 2,
+                    bottom - lines.size() * font.lineHeight - 1, boxWidth, true, colour, fade);
+            return;
         }
 
+        int x = (int) target.x, y = (int) target.y;
+        Placement placement = choosePlacement(font, x, y, graphics.guiWidth(), bottom);
+        boolean above = placement == Placement.ABOVE || placement == Placement.UPPER_LEFT;
+        if (placement == Placement.ABOVE || placement == Placement.BELOW) {
+            List<FormattedCharSequence> lines = split(font, MAX_WIDTH);
+            int boxWidth = width(font, lines), boxHeight = lines.size() * font.lineHeight;
+            int boxX = Math.max(MARGIN, Math.min(x - POINTER_OVERLAP, graphics.guiWidth() - boxWidth - MARGIN));
+            int boxY = above ? y - VERTICAL_GAP - boxHeight : y + VERTICAL_GAP;
+            int lineEnd = y + (int) ((above ? boxY + boxHeight + 1 - y : boxY - BORDER - y) * fade);
+            graphics.fill(x, y, x + 1, lineEnd, colour);
+            graphics.fill(x + 1, y, x + 2, lineEnd, POINTER_SHADOW);
+            drawBox(graphics, font, lines, boxX, boxY, boxWidth, false, colour, fade);
+            return;
+        }
+
+        boolean right = placement == Placement.RIGHT;
+        int space = sideSpace(right, x, graphics.guiWidth());
+        int length = Math.clamp(space - MIN_WIDTH, MIN_POINTER_LENGTH, POINTER_LENGTH);
+        List<FormattedCharSequence> lines = split(font, Math.clamp(space - length, MIN_WIDTH, MAX_WIDTH));
+        int boxWidth = width(font, lines), boxHeight = lines.size() * font.lineHeight;
+        int boxX = right ? x + length : x - length - boxWidth;
+        int boxY = Mth.clamp(above ? y - BORDER + 1 - boxHeight : y + BORDER, ControllerScreenElement.PONDER_TITLE_HEIGHT,
+                bottom - boxHeight - MARGIN);
+        boolean besideText = y >= boxY - 1 && y < boxY + boxHeight - 1;
+        int reach = length + (besideText ? -BORDER : POINTER_OVERLAP);
+        int lineEnd = x + (int) ((right ? reach : -reach) * fade);
+        drawBox(graphics, font, lines, boxX, boxY, boxWidth, false, colour, fade);
+        graphics.fill(Math.min(x, lineEnd), y, Math.max(x, lineEnd), y + 1, colour);
+        graphics.fill(Math.min(x, lineEnd), y + 1, Math.max(x, lineEnd), y + 2, POINTER_SHADOW);
+    }
+
+    /** The wanted placement, or the first that leaves the target, its input prompt and the text clear of each other. */
+    private Placement choosePlacement(Font font, int x, int y, int guiWidth, int bottom) {
+        int height = split(font, MAX_WIDTH).size() * font.lineHeight;
+        Placement second = placement == Placement.ABOVE ? Placement.RIGHT : Placement.BELOW;
+        for (Placement option : List.of(placement, second, Placement.ABOVE, Placement.RIGHT, Placement.LEFT)) {
+            boolean fits = switch (option) {
+                case ABOVE -> y - VERTICAL_GAP - height >= ControllerScreenElement.PONDER_TITLE_HEIGHT;
+                case BELOW -> y + VERTICAL_GAP + height <= bottom - MARGIN;
+                default -> sideSpace(option == Placement.RIGHT, x, guiWidth) >= MIN_WIDTH + MIN_POINTER_LENGTH;
+            };
+            if (fits) return option;
+        }
+        return placement;
+    }
+
+    private static int sideSpace(boolean right, int x, int guiWidth) {
+        return right ? guiWidth - MARGIN - x : x - TAG_COLUMN;
+    }
+
+    private List<FormattedCharSequence> split(Font font, int width) {
+        return font.split(Component.literal(text.get()), width);
+    }
+
+    private static int width(Font font, List<FormattedCharSequence> lines) {
+        return lines.stream().mapToInt(font::width).max().orElse(0);
+    }
+
+    private static void drawBox(GuiGraphics graphics, Font font, List<FormattedCharSequence> lines, int x, int y, int width,
+                                boolean centred, int colour, float fade) {
         new BoxElement()
                 .withBackground(PonderUI.BACKGROUND_FLAT)
                 .gradientBorder(COLOR_WINDOW_BORDER)
-                .at(boxX, boxY, 0)
-                .withBounds(boxWidth, boxHeight - 1)
+                .at(x, y, 0)
+                .withBounds(width, lines.size() * font.lineHeight - 1)
                 .withAlpha(fade)
                 .render(graphics);
 
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 100);
         for (int i = 0; i < lines.size(); i++) {
-            int left = target == null ? x - font.width(lines.get(i)) / 2 : boxX;
-            graphics.drawString(font, lines.get(i), left, boxY + i * font.lineHeight, colour, false);
+            int left = centred ? x + (width - font.width(lines.get(i))) / 2 : x;
+            graphics.drawString(font, lines.get(i), left, y + i * font.lineHeight, colour, false);
         }
         graphics.pose().popPose();
     }
