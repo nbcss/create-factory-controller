@@ -205,9 +205,12 @@ public final class FactoryControllerScenes {
         scene.idle(78);
 
         scene.addKeyframe();
-        swapSlot(board, 1);
+        board.travel(16, Anchor.slot(1));
+        board.callout(70, Anchor.slot(1), Placement.UPPER_LEFT, "");
+        scene.idle(78);
+        clickSlot(board, 1);
         board.travel(20, NETWORK_SELECTOR);
-        board.calloutLeft(95, NETWORK_SELECTOR, "");
+        board.calloutLeft(75, NETWORK_SELECTOR, "");
         scene.idle(38);
         board.gesture(20, ICON_SCROLL, shift());
         board.step(s -> s.view.scrollNetwork(-1));
@@ -404,6 +407,10 @@ public final class FactoryControllerScenes {
 
     private static void swapSlot(ControllerSceneBuilder board, int column) {
         board.travel(16, Anchor.slot(column));
+        clickSlot(board, column);
+    }
+
+    private static void clickSlot(ControllerSceneBuilder board, int column) {
         board.click(ICON_LMB);
         board.step(s -> {
             var inventory = s.menu.playerInventory();

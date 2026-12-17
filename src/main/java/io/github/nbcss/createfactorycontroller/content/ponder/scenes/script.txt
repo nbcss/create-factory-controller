@@ -70,9 +70,13 @@ The network it is tuned to will appear in the network selector.
 
 ---
 
-[A mouser grabs the untuned stack, the hover the network selector.]
+[A mouser hovers the untuned stack.]
 
-An untuned Factory Gauge can be tuned to an existing network using the network selector.
+An untuned Factory Gauge needs to be tuned before placement.
+
+[Grab the stack, then hover the network selector.]
+
+The network selector can be used to tune to an existing network.
 
 [Shift-scroll, selecting the first network.]
 
