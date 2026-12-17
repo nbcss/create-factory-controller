@@ -60,7 +60,7 @@
 - [DONE] API to register new logistics gauge
 - [DONE] Ponder category
 - [DONE] GUI for button/lever component
-- [TODO] Ponder
+- [DONE] Ponder
 
 # 1.4.0
 - [TODO] Gauge item LOD optimization

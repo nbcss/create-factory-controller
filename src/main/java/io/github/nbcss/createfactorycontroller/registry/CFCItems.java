@@ -12,8 +12,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.List;
-
 public final class CFCItems {
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(CreateFactoryController.MODID);
@@ -45,10 +43,8 @@ public final class CFCItems {
     }
 
     public static void onClientSetup() {
-        for (Item item : List.of(
-                CFCItems.FACTORY_CONTROLLER.get(),
-                CFCItems.FACTORY_CONTROLLER_TERMINAL.get()))
-            TooltipModifier.REGISTRY.register(item,
-                    new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
+        Item terminal = FACTORY_CONTROLLER_TERMINAL.get();
+        TooltipModifier.REGISTRY.register(terminal,
+                new ItemDescription.Modifier(terminal, FontHelper.Palette.STANDARD_CREATE));
     }
 }
