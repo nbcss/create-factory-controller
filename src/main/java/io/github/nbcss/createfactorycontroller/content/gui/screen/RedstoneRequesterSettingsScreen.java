@@ -16,6 +16,7 @@ import io.github.nbcss.createfactorycontroller.content.component.VirtualComponen
 import io.github.nbcss.createfactorycontroller.content.component.requester.RedstoneRequesterBehaviour;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerAddressEditBox;
+import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.PlayerInventoryWidget;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconButton;
@@ -56,6 +57,8 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
     private static final AllGuiTextures BG = AllGuiTextures.REDSTONE_REQUESTER;
     /** Offsets from Create's {@code RedstoneRequesterScreen} (its background is drawn 3px right of the origin). */
     private static final int BG_X = 3, SLOT_X = 27, SLOT_Y = 28, SLOT_STEP = 20, SLOT_SIZE = 16;
+    /** Excludes the background's side bulge at the bottom right. */
+    private static final int TITLE_BAR_W = 224;
     private static final int TITLE_COLOR = 0x3D3C48;
 
     private final FactoryControllerScreen controller;
@@ -172,6 +175,9 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
         confirmButton.withCallback(() -> Minecraft.getInstance().setScreen(controller));
         confirmButton.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
         addWidget(confirmButton);
+
+        addRenderableWidget(new HelpButton(panelX + BG_X + TITLE_BAR_W - HelpButton.WIDTH - 5, panelY + 3,
+                "logistics", "redstone-requester.html"));
     }
 
     private int slotX(int i) { return panelX + SLOT_X + i * SLOT_STEP; }

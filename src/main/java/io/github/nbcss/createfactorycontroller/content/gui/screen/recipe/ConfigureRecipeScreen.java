@@ -183,7 +183,6 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     @Nullable private TooltipIconButton disconnectLinkButton;
     /** Cycles the gauge's {@link RequestMode}; its icon reflects the current mode. */
     @Nullable private TooltipIconButton requestModeButton;
-    private HelpButton helpButton;
     private InteractiveAreaWidget multiplierArea;
     private InteractiveAreaWidget countArea;
     private InteractiveAreaWidget ingredientArea;
@@ -352,9 +351,8 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
             addWidget(disconnectLinkButton);
         }
 
-        helpButton = new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
-                gaugeStyle.helpPalette(), "factory-gauge.html");
-        addWidget(helpButton);
+        addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
+                gaugeStyle.helpPalette(), "factory-gauge.html"));
 
         addRenderableWidget(new InteractiveAreaWidget(panelX + OUTPUT_X, panelY + OUTPUT_Y, 16, 16,
                 () -> {
@@ -1206,7 +1204,6 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         if (patternHovered) renderCraftingPattern(gfx, mouseX, mouseY);   // Ctrl-held layout, drawn on top
         editor().renderOverlay(gfx, mouseX, mouseY);   // drag preview (custom mode), above all grid items/font
         renderTooltip(gfx, mouseX, mouseY);
-        helpButton.renderTooltip(gfx, font, mouseX, mouseY);
     }
 
     private int craftingPatternWidth() {
@@ -1341,7 +1338,6 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         }
 
         confirmButton.render(gfx, mouseX, mouseY, partialTick);
-        helpButton.render(gfx, mouseX, mouseY, partialTick);
         deleteButton.render(gfx, mouseX, mouseY, partialTick);
 
         if (craftingButton != null) craftingButton.render(gfx, mouseX, mouseY, partialTick);

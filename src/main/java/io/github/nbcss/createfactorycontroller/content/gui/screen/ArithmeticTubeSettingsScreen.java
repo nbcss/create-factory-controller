@@ -605,7 +605,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
         addWidget(addConstantButton);
 
         helpButton = new HelpButton(0, 0, "arithmetic", "arithmetic-tube.html");
-        addWidget(helpButton);
+        addRenderableWidget(helpButton);
 
         recomputeLayout();
         scrollView.reset();
@@ -754,12 +754,9 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
         addConstantButton.render(gfx, mouseX, mouseY, partialTick);
         if (tube.getOperator().arity() == ArithmeticOperator.Arity.BINARY) swapButton.render(gfx, mouseX, mouseY, partialTick);
         closeButton.render(gfx, mouseX, mouseY, partialTick);
-        helpButton.render(gfx, mouseX, mouseY, partialTick);
 
         GuiGameElement.of(tube.getItem()).scale(2).at(0, 0, 100)
                 .render(gfx, panelX + PANEL_W + 13, panelY + panelH - 30);
-
-        helpButton.renderTooltip(gfx, font, mouseX, mouseY);
     }
 
     private void renderOperatorEntry(GuiGraphics gfx, ArithmeticTubeBehaviour tube, boolean hovered, boolean pressed) {

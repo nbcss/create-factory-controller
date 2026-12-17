@@ -2,6 +2,7 @@ package io.github.nbcss.createfactorycontroller.content.ponder;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -28,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector2d;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 /**
  * Draws a live controller screen (the board, or a component screen over it) inside a ponder scene. The screen is drawn
@@ -40,7 +42,8 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
     private static final int MIN_SCREEN_HEIGHT = 216;
     private static final int FADE_TICKS = 5;
     private static final int DEPTH = 390;
-    private static final int BACKDROP_RGB = 0x101010;
+    private static final int BACKDROP_TOP = 0xC0101010;
+    private static final int BACKDROP_BOTTOM = 0xD0101010;
 
     private static RenderTarget target;
 
@@ -152,10 +155,16 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         else if (target.width != main.width || target.height != main.height)
             target.resize(main.width, main.height, Minecraft.ON_OSX);
 
-        // The demo can be scaled and offset. Copying the world into it would show a second, misaligned base plate.
+        float w = width(), h = mc.getWindow().getGuiScaledHeight(), left = left();
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, target.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(
+                Math.round(main.width * left / w), Math.round(main.height * (1 - bottom() / h)),
+                Math.round(main.width * (1 - left / w)), Math.round(main.height * (1 - SCREEN_TOP / h)),
+                0, Math.round(target.height * (1 - height() / h)), target.width, target.height,
+                GL11.GL_COLOR_BUFFER_BIT, GL11.GL_LINEAR);
         target.bindWrite(true);
-        RenderSystem.clearColor(16 / 255f, 16 / 255f, 16 / 255f, 1);
-        RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderSystem.enableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -186,17 +195,22 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         RenderSystem.depthFunc(GL11.GL_ALWAYS);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        Minecraft mc = Minecraft.getInstance();
-        Window window = mc.getWindow();
-        int w = window.getGuiScaledWidth(), h = window.getGuiScaledHeight();
-        GuiGraphics backdrop = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
-        backdrop.fill(0, 0, w, h, DEPTH - 1, BACKDROP_RGB | (int) (255 * fade) << 24);
-        backdrop.flush();
-        RenderSystem.enableBlend();   // the flush turned it off
+        RenderSystem.setShaderColor(1, 1, 1, fade);
+        int w = width(), h = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+        float left = left();
+
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferBuilder backdrop = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        addBackdrop(backdrop, 0, 0, w, SCREEN_TOP, BACKDROP_TOP, BACKDROP_TOP);
+        addBackdrop(backdrop, 0, bottom(), w, h, BACKDROP_BOTTOM, BACKDROP_BOTTOM);
+        if (left > 0) {
+            addBackdrop(backdrop, 0, SCREEN_TOP, left, bottom(), BACKDROP_TOP, BACKDROP_BOTTOM);
+            addBackdrop(backdrop, w - left, SCREEN_TOP, w, bottom(), BACKDROP_TOP, BACKDROP_BOTTOM);
+        }
+        BufferUploader.drawWithShader(backdrop.buildOrThrow());
+
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, target.getColorTextureId());
-        RenderSystem.setShaderColor(1, 1, 1, fade);
-        float left = (1 - scale()) * w / 2;
         float v = 1 - (float) height() / h;
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         buffer.addVertex(left, SCREEN_TOP, DEPTH).setUv(0, 1);
@@ -206,6 +220,13 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         BufferUploader.drawWithShader(buffer.buildOrThrow());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
+    }
+
+    private static void addBackdrop(BufferBuilder buffer, float x0, float y0, float x1, float y1, int top, int bottom) {
+        buffer.addVertex(x0, y0, DEPTH).setColor(top);
+        buffer.addVertex(x0, y1, DEPTH).setColor(bottom);
+        buffer.addVertex(x1, y1, DEPTH).setColor(bottom);
+        buffer.addVertex(x1, y0, DEPTH).setColor(top);
     }
 
     private static int width() {
@@ -227,9 +248,13 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         return (bottom() - SCREEN_TOP) / (float) height();
     }
 
+    private float left() {
+        return (1 - scale()) * width() / 2;
+    }
+
     /** Keep captions, gestures and cursor at normal GUI scale while following the scaled demo. */
     Vector2d onScreen(Vector2d point) {
         float scale = scale();
-        return new Vector2d(point).mul(scale).add((1 - scale) * width() / 2, SCREEN_TOP);
+        return new Vector2d(point).mul(scale).add(left(), SCREEN_TOP);
     }
 }

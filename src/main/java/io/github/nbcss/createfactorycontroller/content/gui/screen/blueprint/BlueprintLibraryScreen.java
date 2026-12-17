@@ -85,7 +85,6 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
     private final Map<Item, Integer> inventoryCounts = new HashMap<>();
     private List<LibraryEntry> blueprints = List.of();
 
-    private HelpButton helpButton;
     private TooltipIconButton openFolderButton;
     private TooltipIconButton closeButton;
     private SchematicImport.Scan importScan;
@@ -136,9 +135,8 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         importArea = addRenderableOnly(new InteractiveAreaWidget(0, 0, 16, 16, this::importTooltip));
         relayout();
 
-        helpButton = new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 5, panelY + 3,
-                "general", "blueprint.html");
-        addWidget(helpButton);
+        addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 5, panelY + 3,
+                "general", "blueprint.html"));
     }
 
     private void relayout() {
@@ -346,7 +344,6 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
             for (EntryWidget widget : entryWidgets)
                 if (widget.renderTooltip(gfx, mouseX, mouseY)) return;
         }
-        helpButton.renderTooltip(gfx, font, mouseX, mouseY);
     }
 
     @Override
@@ -366,7 +363,6 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         renderScrollbar(gfx, renderedScroll, mouseX, mouseY);
         openFolderButton.render(gfx, mouseX, mouseY, partialTick);
         closeButton.render(gfx, mouseX, mouseY, partialTick);
-        helpButton.render(gfx, mouseX, mouseY, partialTick);
         AllIcons.I_SCHEMATIC.render(gfx, importArea.getX(), importArea.getY());
         if (importScan.ready()) {
             gfx.pose().pushPose();

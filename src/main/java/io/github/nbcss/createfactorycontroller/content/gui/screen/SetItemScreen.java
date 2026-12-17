@@ -62,7 +62,6 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
      *  vs ignore the filter item's NBT/data. Hidden entirely for a fluid filter. */
     private TooltipIconButton respectDataButton;
     private TooltipIconButton ignoreDataButton;
-    private HelpButton helpButton;
     private InteractiveAreaWidget filterArea;
     /** Whether the gauge should monitor/consume the filter item ignoring its NBT/components. */
     private boolean ignoreData;
@@ -140,9 +139,8 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
         ignoreDataButton.withTooltip(() -> dataButtonTooltip(ignoreDataName, ignoreDataDesc));
         addWidget(ignoreDataButton);
 
-        helpButton = new HelpButton(panelX + blockW - HelpButton.WIDTH - 20, panelY + 3,
-                style.helpPalette(), "factory-gauge.html");
-        addWidget(helpButton);
+        addRenderableWidget(new HelpButton(panelX + blockW - HelpButton.WIDTH - 20, panelY + 3,
+                style.helpPalette(), "factory-gauge.html"));
         filterArea = addRenderableWidget(new InteractiveAreaWidget(
                 filterX(), filterY(), FILTER_SLOT_SIZE, FILTER_SLOT_SIZE,
                 () -> filter.isEmpty()
@@ -219,7 +217,6 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         super.render(gfx, mouseX, mouseY, partialTick);
         renderTooltip(gfx, mouseX, mouseY);
-        helpButton.renderTooltip(gfx, font, mouseX, mouseY);
     }
 
     @Override
@@ -235,7 +232,6 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
         relocateButton.render(gfx, mouseX, mouseY, partialTick);
         respectDataButton.render(gfx, mouseX, mouseY, partialTick);
         ignoreDataButton.render(gfx, mouseX, mouseY, partialTick);
-        helpButton.render(gfx, mouseX, mouseY, partialTick);
 
         renderFilter(gfx, mouseX, mouseY);
 

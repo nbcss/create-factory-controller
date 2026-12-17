@@ -8,10 +8,12 @@ import io.github.nbcss.createfactorycontroller.content.render.TinyButtonHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.FileNotFoundException;
@@ -65,9 +67,18 @@ public class HelpButton extends GraphicButton {
         return this;
     }
 
-    public void renderTooltip(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
-        if (isMouseOver(mouseX, mouseY))
-            graphics.renderTooltip(font, tooltipAt(mouseX, mouseY), mouseX, mouseY);
+    @Override
+    protected void renderWidget(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+        super.renderWidget(gfx, mouseX, mouseY, partialTick);
+        Minecraft mc = Minecraft.getInstance();
+        if (isHovered() && mc.screen != null && !mc.mouseHandler.isLeftPressed())
+            mc.screen.setTooltipForNextRenderPass(tooltip.build(), DefaultTooltipPositioner.INSTANCE, false);
+    }
+
+    /** Empty, as the button registers its own tooltip when drawn. */
+    @Override
+    public List<FormattedCharSequence> tooltipAt(double x, double y) {
+        return List.of();
     }
 
     private static final String DOC_URL_BASE = "https://nbcss.github.io/create-factory-controller/manual/";

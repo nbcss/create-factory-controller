@@ -89,7 +89,6 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
 
     /** Green gutter button that returns to the Stock Keeper; only present (and only built) when Deployer is absent. */
     private TooltipIconButton backButton;
-    private HelpButton helpButton;
 
     private WeakReference<LivingEntity> stockKeeper = new WeakReference<>(null);
     private WeakReference<BlazeBurnerBlockEntity> blaze = new WeakReference<>(null);
@@ -134,9 +133,8 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
             backButton.setToolTip(Component.translatable("createfactorycontroller.gui.production_orders"));
             addWidget(backButton);
         }
-        helpButton = new HelpButton(leftPos + WINDOW_W - HelpButton.WIDTH - 13, topPos + 3,
-                "stock_keeper", "production-orders.html");
-        addWidget(helpButton);
+        addRenderableWidget(new HelpButton(leftPos + WINDOW_W - HelpButton.WIDTH - 13, topPos + 3,
+                "stock_keeper", "production-orders.html"));
     }
 
     /** Locates the stock keeper entity */
@@ -405,7 +403,6 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
             ProductionOrdersStrip.render(host, gfx, mouseX, mouseY, partialTicks);
         else if (backButton != null)
             backButton.render(gfx, mouseX, mouseY, partialTicks);
-        helpButton.render(gfx, mouseX, mouseY, partialTicks);
 
         if (mouseY >= viewTop() && mouseY < viewBottom())
             for (SlotTip tip : slotTips)
@@ -413,7 +410,6 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
                     gfx.renderTooltip(font, slotTooltip(tip.req()), mouseX, mouseY);
                     return;
                 }
-        helpButton.renderTooltip(gfx, font, mouseX, mouseY);
     }
 
     /** Per-task tooltip */

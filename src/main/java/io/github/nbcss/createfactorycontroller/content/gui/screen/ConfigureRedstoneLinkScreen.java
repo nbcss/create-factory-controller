@@ -67,7 +67,6 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
     private int panelX, panelY;
     private PlayerInventoryWidget inventoryPanel;
     private TooltipIconButton relocateButton, addConnectionButton, sendButton, receiveButton, confirmButton;
-    private HelpButton helpButton;
     private InteractiveAreaWidget redArea, blueArea;
 
     public ConfigureRedstoneLinkScreen(FactoryControllerScreen controller, VirtualComponentPosition linkPos) {
@@ -126,9 +125,8 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
         confirmButton.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
         addWidget(confirmButton);
 
-        helpButton = new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
-                "andesite", "redstone-link.html");
-        addWidget(helpButton);
+        addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
+                "andesite", "redstone-link.html"));
 
         redArea = addRenderableWidget(new InteractiveAreaWidget(
                 panelX + RED_X, panelY + RED_Y, SLOT, SLOT,
@@ -197,7 +195,6 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
     public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
         super.render(gfx, mouseX, mouseY, partialTick);
         renderTooltip(gfx, mouseX, mouseY);   // hovered inventory item
-        helpButton.renderTooltip(gfx, font, mouseX, mouseY);
     }
 
     @Override
@@ -228,7 +225,6 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
         sendButton.render(gfx, mouseX, mouseY, partialTick);
         receiveButton.render(gfx, mouseX, mouseY, partialTick);
         confirmButton.render(gfx, mouseX, mouseY, partialTick);
-        helpButton.render(gfx, mouseX, mouseY, partialTick);
     }
 
     /** A frequency icon on its colour, as the panel's slots show it. */

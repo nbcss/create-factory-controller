@@ -92,7 +92,6 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
     protected final FactoryControllerScreen controller;
     protected final BlueprintContext context;
 
-    private HelpButton helpButton;
     private CenteredEditBox nameBox;
     private SpacedMultiLineEditBox noteBox;
     private TooltipIconButton discardButton;
@@ -294,9 +293,8 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
 
         relayout();
 
-        helpButton = new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 5, panelY + 3,
-                "general", "blueprint.html");
-        addWidget(helpButton);
+        addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 5, panelY + 3,
+                "general", "blueprint.html"));
     }
 
     private void updateNameValidity() {
@@ -451,9 +449,6 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
         if (draggedNetwork >= 0) {
             renderHeldNetwork(gfx, mouseX, mouseY);
         }
-        if (draggedNetwork < 0) {
-            helpButton.renderTooltip(gfx, font, mouseX, mouseY);
-        }
     }
 
     @Override
@@ -468,7 +463,6 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
         scrollView.render(gfx, mouseX, mouseY, partialTick);
         discardButton.render(gfx, mouseX, mouseY, partialTick);
         confirmButton.render(gfx, mouseX, mouseY, partialTick);
-        helpButton.render(gfx, mouseX, mouseY, partialTick);
     }
 
     private void renderContent(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {

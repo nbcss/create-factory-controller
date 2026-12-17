@@ -74,7 +74,6 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
 
     private int panelX, panelY;
     private TooltipIconButton relocateButton, addConnectionButton, confirmButton;
-    private HelpButton helpButton;
     /** One toggle button per {@link LogicalTubeBehaviour.Mode}, ordered as the enum; the live mode glows green. */
     private final java.util.EnumMap<LogicalTubeBehaviour.Mode, TooltipIconButton> modeButtons =
             new java.util.EnumMap<>(LogicalTubeBehaviour.Mode.class);
@@ -128,9 +127,8 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
         confirmButton.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
         addWidget(confirmButton);
 
-        helpButton = new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
-                "rose", "electron-tube.html");
-        addWidget(helpButton);
+        addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
+                "rose", "electron-tube.html"));
 
         addRenderableWidget(new InteractiveAreaWidget(
                 gridX(), gridY(), GRID_COLS * CELL, 3 * CELL,
@@ -265,7 +263,6 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
         refreshModeButtons();   // track the live mode (synced back asynchronously)
         modeButtons.values().forEach(b -> b.render(gfx, mouseX, mouseY, partialTick));
         confirmButton.render(gfx, mouseX, mouseY, partialTick);
-        helpButton.render(gfx, mouseX, mouseY, partialTick);
     }
 
     /** Draws every wire in the middle band, ordered INACTIVE → UNPOWERED → POWERED so powered wires sit on top. */
@@ -366,7 +363,6 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
         ConnectionSlot hovered = connectionSlotAt(mouseX, mouseY);
         if (hovered != null)
             CustomComponentTooltip.renderVanilla(gfx, font, connectionTooltip(hovered), mouseX, mouseY);
-        helpButton.renderTooltip(gfx, font, mouseX, mouseY);
     }
 
     private List<ClientTooltipComponent> connectionTooltip(ConnectionSlot slot) {
