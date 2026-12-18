@@ -2,6 +2,7 @@
 
 Bugfixes:
 - Fixed game can crash while holding item on cursor and shift-click an item slot.
+- Fixed toolbar button render as hovered when cursor is above search suggestion drop-down list.
 
 ## 1.3.0
 

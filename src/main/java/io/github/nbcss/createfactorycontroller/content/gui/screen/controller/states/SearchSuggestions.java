@@ -193,8 +193,14 @@ final class SearchSuggestions {
     }
 
     private void accept(EditBox box, int index) {
-        String option = options.get(index), value = box.getValue();
-        box.setValue(value.substring(0, tokenStart) + option + value.substring(tokenEnd));
+        String option = options.get(index), value = box.getValue(), rest = value.substring(tokenEnd);
+        // A finished term gets a space after it; a bare prefix (!component:, !#) stays open for its value.
+        if (!option.endsWith(SearchQuery.COMPONENT) && !option.endsWith(SearchQuery.ADDRESS)) {
+            if (rest.isEmpty() || !Character.isWhitespace(rest.charAt(0))) rest = " " + rest;
+            option += " ";
+            rest = rest.substring(1);
+        }
+        box.setValue(value.substring(0, tokenStart) + option + rest);
         box.setCursorPosition(tokenStart + option.length());
         box.setHighlightPos(box.getCursorPosition());
     }

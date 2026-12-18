@@ -504,6 +504,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     @Override
     protected void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        if (search.isOverSuggestions(mouseX, mouseY)) mouseX = mouseY = -1;
         renderBoard(graphics, mouseX, mouseY, partialTick, false);
 
         RenderSystem.enableBlend();

@@ -175,7 +175,12 @@ public final class SearchState implements ControllerScreenElement {
         if (box == null || !box.visible) return false;
         boolean frame = x >= frameX() && x < barRight && y >= barY && y < barY + FRAME_H;
         boolean row = y >= buttonY() && y < buttonY() + BUTTON_H && x >= counterX && x < barRight && matches() != null;
-        return frame || row || isFocused() && suggestions.isMouseOver(x, y);
+        return frame || row || isOverSuggestions(x, y);
+    }
+
+    /** The open dropdown is drawn over everything, so nothing under it may react to the cursor. */
+    public boolean isOverSuggestions(double x, double y) {
+        return isFocused() && suggestions.isMouseOver(x, y);
     }
 
     private int frameWidth() {
@@ -230,7 +235,7 @@ public final class SearchState implements ControllerScreenElement {
     /** The button under the cursor, or -1; the buttons only exist while a term is entered. */
     private int buttonAt(double x, double y) {
         if (y < buttonY() || y >= buttonY() + BUTTON_H || matches() == null) return -1;
-        if (isFocused() && suggestions.isMouseOver(x, y)) return -1;
+        if (isOverSuggestions(x, y)) return -1;
         for (int button = 0; button < GLYPHS.length; button++)
             if (x >= buttonX(button) && x < buttonX(button) + BUTTON_W) return button;
         return -1;
