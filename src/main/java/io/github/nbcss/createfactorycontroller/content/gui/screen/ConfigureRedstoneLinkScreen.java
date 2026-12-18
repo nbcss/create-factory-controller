@@ -31,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -272,9 +273,8 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
     }
 
     @Override
-    protected void slotClicked(@NotNull Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {
-        // Shift-click an inventory item → fill the first empty type (Red, then Blue). Item isn't moved.
-        if (type == ClickType.QUICK_MOVE && slot.hasItem()) {
+    protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {
+        if (type == ClickType.QUICK_MOVE && slot != null && slot.hasItem()) {
             ItemStack freq = slot.getItem().copyWithCount(1);
             if (red.isEmpty()) red = freq;
             else if (blue.isEmpty()) blue = freq;

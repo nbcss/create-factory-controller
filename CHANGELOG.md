@@ -1,3 +1,8 @@
+## 1.3.1
+
+Bugfixes:
+- Fixed game can crash while holding item on cursor and shift-click an item slot.
+
 ## 1.3.0
 
 Features:

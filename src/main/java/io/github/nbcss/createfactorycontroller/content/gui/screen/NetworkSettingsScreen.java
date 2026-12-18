@@ -32,6 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
@@ -295,8 +296,8 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
     }
 
     @Override
-    protected void slotClicked(@NotNull Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {
-        if (type == ClickType.QUICK_MOVE && slot.hasItem()) {
+    protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {
+        if (type == ClickType.QUICK_MOVE && slot != null && slot.hasItem()) {
             icon = plainIcon(slot.getItem());
             ScreenSounds.click();
             return;

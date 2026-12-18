@@ -40,6 +40,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -207,8 +208,8 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
     }
 
     @Override
-    protected void slotClicked(@NotNull Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {
-        if (type == ClickType.QUICK_MOVE && slot.hasItem()) {
+    protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {
+        if (type == ClickType.QUICK_MOVE && slot != null && slot.hasItem()) {
             append(slot.getItem());
             return;
         }

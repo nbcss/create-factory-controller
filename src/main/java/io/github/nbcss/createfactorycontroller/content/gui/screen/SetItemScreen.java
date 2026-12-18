@@ -35,6 +35,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.List;
@@ -257,8 +258,8 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
     // ── Input ────────────────────────────────────────────────────────────────
 
     @Override
-    protected void slotClicked(@NotNull Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {
-        if (type == ClickType.QUICK_MOVE && slot.hasItem()) {
+    protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, @NotNull ClickType type) {
+        if (type == ClickType.QUICK_MOVE && slot != null && slot.hasItem()) {
             setFilterFromCarried(slot.getItem(), mouseButton, false);
             updateIgnoreDataButtons();
             return;
