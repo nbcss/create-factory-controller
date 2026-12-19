@@ -1,5 +1,5 @@
 = Create: Factory Controller Manual
-:mod-version: 1.2.4
+:mod-version: 1.3.0
 :translation-contribute-url: https://weblate.fiveyellowmice.com/engage/create-factory-controller/
 :curseforge-url: https://www.curseforge.com/minecraft/mc-mods/create-factory-controller
 :modrinth-url: https://modrinth.com/mod/create-factory-controller
