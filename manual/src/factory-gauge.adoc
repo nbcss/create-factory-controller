@@ -300,8 +300,11 @@ A factory gauge can also be connected to other components via number connections
 .Making the target amount of sticks match the storage amount of iron ingots
 image::gauge-number-io.png[ ,218,204]
 
+[#other-resource]
+== Other Resources
+
 [#fluid]
-== Fluid Transport
+=== Fluid Transport
 
 When you have a compatible fluid transportation mod installed, factory gauges placed in factory controllers may utilize that mod's ability to transport fluids, and use fluids as ingredients or outputs.
 
@@ -333,7 +336,12 @@ When using mods that add fluid capability to regular factory gauges, they can th
 
 Fluids do not contain NBT data, therefore when monitoring a fluid, the option to ignore NBT data disappears.
 
-When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold kbd:[Shift] while scrolling to adjust by 10 mB, or hold kbd:[Ctrl] while scrolling to adjust by 1 mB. The output is limited to 64 B per batch.
+When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold kbd:[Shift] to adjust by 10 mB, or hold kbd:[Ctrl] to adjust by 1 mB. The output of a <<term-recipe,recipe>> is limited to 64 B.
+
+[#gas]
+=== Gas Transport
+
+When you have Create: Crafted Beginning installed, its gas factory gauge can be placed in factory controllers. Scrolling on a gas ingredient or output UI adjusts the amount by 1 kGU. Hold kbd:[Shift] to adjusts 10 GU, or hold kbd:[Ctrl] to adjust by 1 GU. The output of a <<term-recipe,recipe>> is limited to 1 MGU.
 
 [#ignore-data]
 == Ignore Item NBT Data
