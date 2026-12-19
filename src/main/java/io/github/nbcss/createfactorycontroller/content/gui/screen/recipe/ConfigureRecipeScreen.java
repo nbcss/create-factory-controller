@@ -1,14 +1,13 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen.recipe;
 
 import io.github.nbcss.createfactorycontroller.content.gui.screen.AmountHelper;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.ComponentSettingsScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import io.github.nbcss.createfactorycontroller.content.render.FluidGuiRender;
@@ -19,7 +18,6 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.ServerConfig;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
 import io.github.nbcss.createfactorycontroller.content.RequestMode;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
@@ -36,7 +34,6 @@ import io.github.nbcss.createfactorycontroller.content.compat.viewer.RecipeViewe
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeInfoClient;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.GaugeStyleData;
-import io.github.nbcss.createfactorycontroller.content.gui.screen.PanelSyncListener;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.ControllerAddressEditBox;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
@@ -83,7 +80,7 @@ import java.util.stream.Collectors;
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryControllerMenu> implements PanelSyncListener {
+public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeBehaviour> {
     private static final int PANEL_W = 200, PANEL_H = 184;
     static final int MAX_INPUT_SLOTS = VirtualGaugeBehaviour.MAX_INGREDIENTS;
     private static final int MAX_CRAFT_OUTPUT = 64;
@@ -106,12 +103,11 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     private static final int MULTIPLIER_DISABLE_COLOR = 0xFFE0E0E0;
     private static final int TICKS_PER_SEC = 20;
 
-    private final FactoryControllerScreen controller;
-    private final VirtualComponentPosition gaugePos;
-
-    int panelX, panelY;
     private GaugeStyleData.Recipe style = GaugeStyleData.DEFAULT.recipe();
     private ItemStack promiseBox = ItemStack.EMPTY;
+
+    int panelX() { return panelX; }
+    int panelY() { return panelY; }
 
     /** Whether {@code (mx, my)} lies within this screen's panel — used by {@link CustomArrangementEditor} to
      *  treat a drag released past the panel's edge as "drop the item" (same as shift-click removal). */
@@ -175,11 +171,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     private int promiseInfoPollCooldown = 0;
     private TooltipIconButton confirmButton;
     boolean dirty;
-    private TooltipIconButton deleteButton;
     private TooltipIconButton newInputButton;
-    private TooltipIconButton relocateButton;
-    @Nullable private TooltipIconButton craftingButton;
-    private TooltipIconButton customButton;
     @Nullable private TooltipIconButton disconnectLinkButton;
     /** Cycles the gauge's {@link RequestMode}; its icon reflects the current mode. */
     @Nullable private TooltipIconButton requestModeButton;
@@ -192,30 +184,20 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     }
 
     public ConfigureRecipeScreen(FactoryControllerScreen controller, VirtualComponentPosition gaugePos) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
-              CreateLang.translate("gui.factory_panel.title_as_recipe").component());
-        this.controller = controller;
-        this.gaugePos = gaugePos;
+        super(controller, gaugePos, VirtualGaugeBehaviour.class,
+                CreateLang.translate("gui.factory_panel.title_as_recipe").component());
         updateConfigs();   // snapshot once (not per init, so edits/crafting toggle survive resize)
-        ScreenSounds.panelOpen();
     }
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
-
-        // No inventory here — push all shared-menu slots off-screen.
-        menu.repositionSlots(-10000, -10000, false);
-
-        panelX = leftPos + (imageWidth - PANEL_W) / 2;
-        panelY = topPos + (imageHeight - PANEL_H) / 2;
-        GaugeStyleData gaugeStyle = GaugeStyleData.of(getBehaviour());
+        centerPanel(PANEL_W, PANEL_H);
+        GaugeStyleData gaugeStyle = GaugeStyleData.of(component());
         style = gaugeStyle.recipe();
         promiseBox = style.promiseBoxStack();
 
-        VirtualGaugeBehaviour g = getBehaviour();
+        VirtualGaugeBehaviour g = component();
         boolean firstInit = promiseExpiration == null;
         if (firstInit) GaugeInfoClient.clear();
         else controller.onPanelSync();
@@ -230,7 +212,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         addressBox = new ControllerAddressEditBox(this, panelX + 36, panelY + PANEL_H - 77, 108, 10);
         addressBox.setValue(address);
         addressBox.setResponder(value -> dirty = true);
-        addWidget(addressBox);
+        addWidget(addressBox);   // drawn by renderForeground: its suggestions cover everything else
         addRenderableOnly(new InteractiveAreaWidget(
                 addressBox.getX(), addressBox.getY(), addressBox.getWidth(), addressBox.getHeight(),
                 () -> addressBox.isFocused()
@@ -256,12 +238,11 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
             .titled(CreateLang.translate("gui.factory_panel.promises_expire_title").component())
             .calling(state -> dirty = true);
         promiseExpiration.setState(promiseState);
-        addWidget(promiseExpiration);
+        addRenderableWidget(promiseExpiration);
 
         promiseLimitState = limitState;
 
-        confirmButton = new TooltipIconButton(panelX + PANEL_W - 33, panelY + PANEL_H - 25, AllIcons.I_CONFIRM);
-        confirmButton.withCallback(this::confirmAndReturn);
+        confirmButton = addConfirmButton(panelX + PANEL_W - 33, panelY + PANEL_H - 25);
         confirmButton.withTooltip(() -> {
             TooltipBuilder tooltip = TooltipBuilder.of(font)
                     .line(CreateLang.translate("gui.factory_panel.save_and_close").component());
@@ -270,37 +251,16 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
                         .withStyle(ChatFormatting.GRAY));
             return tooltip.build();
         });
-        addWidget(confirmButton);
 
-        deleteButton = new TooltipIconButton(panelX + PANEL_W - 55, panelY + PANEL_H - 25, AllIcons.I_TRASH);
-        deleteButton.withCallback(this::deleteAndReturn);
-        deleteButton.setToolTip(CreateLang.translate("gui.factory_panel.reset").component());
-        addWidget(deleteButton);
+        addIconButton(panelX + PANEL_W - 55, panelY + PANEL_H - 25, AllIcons.I_TRASH, this::deleteAndReturn)
+                .setToolTip(CreateLang.translate("gui.factory_panel.reset").component());
 
-        newInputButton = new TooltipIconButton(panelX + 31, panelY + 47, AllIcons.I_ADD);
-        newInputButton.withCallback(() -> {
-            sendConfig(false, false);   // commit edits before leaving the screen
-            controller.beginConnectionMode(gaugePos);
-            Minecraft.getInstance().setScreen(controller);
-        });
-        newInputButton.setToolTip(CreateLang.translate("gui.factory_panel.connect_input").component());
-        addWidget(newInputButton);
-
-        relocateButton = new TooltipIconButton(panelX + 31, panelY + 67, AllIcons.I_MOVE_GAUGE);
-        relocateButton.withCallback(() -> {
-            sendConfig(false, false);   // commit edits (incl. repeated slots) before leaving the screen
-            controller.beginRelocateMode(gaugePos);
-            Minecraft.getInstance().setScreen(controller);
-        });
-        relocateButton.setToolTip(Component.translatable("createfactorycontroller.gui.action_relocate"));
-        addWidget(relocateButton);
+        newInputButton = addConnectionButton(panelX + 31, panelY + 47);
+        addRelocateButton(panelX + 31, panelY + 67);
 
         // Mechanical-crafting toggle
-        craftingButton = null;
         if (availableCraftingRecipe != null) {
-            craftingButton = new TooltipIconButton(panelX + 11, panelY + 27, AllIcons.I_3x3);
-            craftingButton.green = workMode == GaugeWorkMode.CRAFTING;
-            craftingButton.withCallback(() -> {
+            TooltipIconButton craftingButton = addIconButton(panelX + 11, panelY + 27, AllIcons.I_3x3, () -> {
                 if (availableCraftingRecipe == null) return;
                 GaugeWorkMode prev = workMode;
                 workMode = prev == GaugeWorkMode.CRAFTING ? GaugeWorkMode.REGULAR : GaugeWorkMode.CRAFTING;
@@ -309,46 +269,40 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
                 dirty = true;
                 rebuildWidgets();
             });
+            craftingButton.green = workMode == GaugeWorkMode.CRAFTING;
             craftingButton.withTooltip(this::craftingButtonTooltip);
-            addWidget(craftingButton);
         }
 
         // Custom Arrangement toggle
-        customButton = new TooltipIconButton(panelX + 31, panelY + 27, (gfx, x, y) -> gfx.blitSprite(
+        TooltipIconButton customButton = addIconButton(panelX + 31, panelY + 27, (gfx, x, y) -> gfx.blitSprite(
                 ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "icons/custom_arrangement"),
-                x, y, 16, 16));
-        customButton.green = workMode == GaugeWorkMode.CUSTOM;
-        customButton.withCallback(() -> {
+                x, y, 16, 16), () -> {
             GaugeWorkMode prev = workMode;
             workMode = prev == GaugeWorkMode.CUSTOM ? GaugeWorkMode.REGULAR : GaugeWorkMode.CUSTOM;
             editor().onChange(prev);   // CUSTOM seeds its 9-slot layout from the outgoing mode
             dirty = true;
             rebuildWidgets();
         });
+        customButton.green = workMode == GaugeWorkMode.CUSTOM;
         customButton.withTooltip(this::customButtonTooltip);
-        addWidget(customButton);
 
         // Request-mode cycle button
-        requestModeButton = new TooltipIconButton(panelX + REQUEST_MODE_BTN_X, panelY + THRESH_TOP - 1, iconFor(requestMode));
-        requestModeButton.withCallback(() -> cycleRequestMode(1));
+        requestModeButton = addIconButton(panelX + REQUEST_MODE_BTN_X, panelY + THRESH_TOP - 1, iconFor(requestMode),
+                () -> cycleRequestMode(1));
         requestModeButton.withTooltip(this::requestModeButtonTooltip);
-        addWidget(requestModeButton);
 
         disconnectLinkButton = null;
         if (hasLinkConnections()) {
-            disconnectLinkButton = new TooltipIconButton(panelX + LINK_RESET_X - 1, panelY + LINK_RESET_Y - 1,
+            disconnectLinkButton = addIconButton(panelX + LINK_RESET_X - 1, panelY + LINK_RESET_Y - 1,
                     (gfx, x, y) -> gfx.blitSprite(
                             ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "icons/connected"),
-                            x, y, 16, 16)
-            );
-            disconnectLinkButton.withCallback(() -> {
-                menu.send(new DisconnectLinksPacket(menu.controllerPos, gaugePos));
+                            x, y, 16, 16), () -> {
+                menu.send(new DisconnectLinksPacket(menu.controllerPos, componentPos));
                 removeWidget(disconnectLinkButton);
                 disconnectLinkButton = null;
             });
             disconnectLinkButton.setToolTip(Component.translatable("createfactorycontroller.gui.disconnect_links")
                     .withStyle(ChatFormatting.WHITE));
-            addWidget(disconnectLinkButton);
         }
 
         addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
@@ -356,7 +310,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
         addRenderableWidget(new InteractiveAreaWidget(panelX + OUTPUT_X, panelY + OUTPUT_Y, 16, 16,
                 () -> {
-                    VirtualGaugeBehaviour behaviour = getBehaviour();
+                    VirtualGaugeBehaviour behaviour = component();
                     if (behaviour == null || behaviour.filter.isEmpty()) return List.of();
                     int producedCount = editor().producedCount();
                     String produced = resourceType.format(producedCount);
@@ -380,7 +334,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
                                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
                     return tooltip.build();
                 }).onClick(button -> {
-            VirtualGaugeBehaviour behaviour = getBehaviour();
+            VirtualGaugeBehaviour behaviour = component();
             return button == 0 && behaviour != null && RecipeViewer.showRecipes(behaviour.filter);
         }).onScroll((scrollX, scrollY) -> {
             int dir = (int) Math.signum(scrollY);
@@ -390,7 +344,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         multiplierArea = addRenderableWidget(new InteractiveAreaWidget(
                 panelX + MULTIPLIER_X, panelY + MULTIPLIER_Y, MULTIPLIER_W, MULTIPLIER_H,
                 () -> {
-                    VirtualGaugeBehaviour behaviour = getBehaviour();
+                    VirtualGaugeBehaviour behaviour = component();
                     if (behaviour == null || behaviour.filter.isEmpty()) return List.of();
                     TooltipBuilder lines = TooltipBuilder.of(font)
                             .line(Component.translatable("createfactorycontroller.gui.request_multiplier",
@@ -458,7 +412,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         addRenderableWidget(new InteractiveAreaWidget(
                 panelX + PROMISE_CLEAR_X, panelY + PANEL_H - 24, 16, 16,
                 () -> {
-                    VirtualGaugeBehaviour behaviour = getBehaviour();
+                    VirtualGaugeBehaviour behaviour = component();
                     int promised = behaviour == null ? 0 : behaviour.promisedCount;
                     if (promised == 0)
                         return TooltipBuilder.of(font)
@@ -521,7 +475,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         countArea = addRenderableWidget(new InteractiveAreaWidget(
                 panelX + COUNT_X, panelY + THRESH_TOP - 1, COUNT_W, THRESH_H,
                 () -> {
-                    VirtualGaugeBehaviour behaviour = getBehaviour();
+                    VirtualGaugeBehaviour behaviour = component();
                     Component title = Component.translatable(requestMode.isPassive()
                                     ? "createfactorycontroller.gui.threshold.minimum_target"
                                     : "createfactorycontroller.gui.threshold.stock_target")
@@ -585,7 +539,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         }));
         addRenderableWidget(new InteractiveAreaWidget(panelX + FILTER_X, panelY + THRESH_TOP, 16, 16,
                 () -> {
-                    VirtualGaugeBehaviour behaviour = getBehaviour();
+                    VirtualGaugeBehaviour behaviour = component();
                     if (behaviour == null) return List.of();
                     if (behaviour.filter.isEmpty())
                         return TooltipBuilder.of(font)
@@ -616,33 +570,21 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     }
 
     @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
     protected void containerTick() {
         super.containerTick();
         addressBox.tick();
-        controller.tickComponentWidgets();
         // Poll the gauge's live in-flight promise counts every 10 ticks for the promise-limit box
         if (--promiseInfoPollCooldown <= 0) {
             promiseInfoPollCooldown = 10;
-            menu.send(new RequestGaugePromiseInfoPacket(menu.controllerPos, gaugePos));
+            menu.send(new RequestGaugePromiseInfoPacket(menu.controllerPos, componentPos));
         }
     }
 
     // ── State ────────────────────────────────────────────────────────────────
 
-    @Nullable
-    private VirtualGaugeBehaviour getBehaviour() {
-        return menu.componentAt(gaugePos) instanceof VirtualGaugeBehaviour g ? g : null;
-    }
-
     /** Whether the request-amount input is locked because a Number Connection is driving the target. */
     private boolean numberManaged() {
-        VirtualGaugeBehaviour g = getBehaviour();
+        VirtualGaugeBehaviour g = component();
         return g != null && g.isNumberManaged();
     }
 
@@ -723,7 +665,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         inputTotals.remove(connectionIndex);
         inputConfig.remove(connectionIndex);
         multiplierExcludedInputs.remove(from);
-        menu.send(new DisconnectIngredientPacket(menu.controllerPos, from, gaugePos));
+        menu.send(new DisconnectIngredientPacket(menu.controllerPos, from, componentPos));
         onConnectionsChanged();
         ScreenSounds.click();
     }
@@ -745,7 +687,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
     /** Max stack size of the produced item (64 when no filter yet). */
     int outputStackSize() {
-        VirtualGaugeBehaviour g = getBehaviour();
+        VirtualGaugeBehaviour g = component();
         return g == null || g.filter.isEmpty() ? 64 : Math.max(1, g.filter.getMaxStackSize());
     }
 
@@ -797,7 +739,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
     private void setRequestInterval(int ticks) {
         customRequestTimer = ticks;
-        menu.send(new SetGaugeRequestIntervalPacket(menu.controllerPos, gaugePos, ticks));
+        menu.send(new SetGaugeRequestIntervalPacket(menu.controllerPos, componentPos, ticks));
     }
 
     /** Scale to render the ingredient/output amounts at for the given cursor: the multiplier while its bar is
@@ -963,7 +905,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         inputTotals.clear();
         inputConfig.clear();
         multiplierExcludedInputs.clear();
-        VirtualGaugeBehaviour g = getBehaviour();
+        VirtualGaugeBehaviour g = component();
         if (g == null) return;
         outputCount = Math.max(1, g.recipeOutput);
         craftBatch = Math.max(1, g.craftBatch);
@@ -1105,7 +1047,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     /** Reimplements Create's FactoryPanelScreen#searchForCraftingRecipe for gauge's inputs/output. */
     private void searchForCraftingRecipe() {
         availableCraftingRecipe = null;
-        VirtualGaugeBehaviour g = getBehaviour();
+        VirtualGaugeBehaviour g = component();
         if (g == null || g.filter.isEmpty() || inputConfig.isEmpty()) return;
 
         ItemStack output = g.filter;
@@ -1186,16 +1128,6 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         return min <= ServerConfig.maxCraftGridSize();
     }
 
-    @Override
-    public FactoryControllerScreen boardScreen() {
-        return controller;
-    }
-
-    @Override
-    public void onPanelSync() {
-        controller.onPanelSync();
-    }
-
     // ── Render ─────────────────────────────────────────────────────────────
 
     @Override
@@ -1203,7 +1135,6 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         super.render(gfx, mouseX, mouseY, partialTick);
         if (patternHovered) renderCraftingPattern(gfx, mouseX, mouseY);   // Ctrl-held layout, drawn on top
         editor().renderOverlay(gfx, mouseX, mouseY);   // drag preview (custom mode), above all grid items/font
-        renderTooltip(gfx, mouseX, mouseY);
     }
 
     private int craftingPatternWidth() {
@@ -1265,13 +1196,9 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
-
+    protected void renderPanel(@NotNull GuiGraphics gfx, VirtualGaugeBehaviour g, int mouseX, int mouseY) {
         RenderSystem.enableBlend();
         style.bg().blit(gfx, panelX, panelY, PANEL_W, PANEL_H);
-
-        VirtualGaugeBehaviour g = getBehaviour();
 
         int multCap = structuralMultiplierCap();
         maxRequestMultiplier = Mth.clamp(maxRequestMultiplier, 1, multCap);
@@ -1279,7 +1206,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
         editor().renderInputArea(gfx, mouseX, mouseY);
 
-        if (g != null && !g.filter.isEmpty()) {
+        if (!g.filter.isEmpty()) {
             int ox = panelX + OUTPUT_X, oy = panelY + OUTPUT_Y;
             int producedCount = editor().producedCount();
             int shownOutput = producedCount * previewScale(mouseX, mouseY);
@@ -1304,8 +1231,8 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         }
 
         // Request-timer
-        if (g != null && GaugeInfoClient.timerTicking(gaugePos)) {
-            float progress = GaugeInfoClient.timerProgress(gaugePos, g.lastRequestTick, menu.gameTime());
+        if (GaugeInfoClient.timerTicking(componentPos)) {
+            float progress = GaugeInfoClient.timerProgress(componentPos, g.lastRequestTick, menu.gameTime());
             // floor(progress·FRAMES) so every frame — including frame 0 — gets an equal window
             GaugeStyleData.ArrowAnimation arrow = style.arrow();
             int frame = Mth.clamp((int) (progress * arrow.frames()), 0, arrow.frames() - 1);
@@ -1322,31 +1249,20 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
         // Open-promise package box
         int pbx = panelX + PROMISE_CLEAR_X, pby = panelY + PANEL_H - 24;
-        int promised = g == null ? 0 : g.promisedCount;
+        int promised = g.promisedCount;
         gfx.renderItem(promiseBox, pbx, pby);
-        drawItemCount(gfx, promiseBox, pbx, pby, promised, g == null ? ResourceType.ITEM : ResourceType.of(g.filter),
+        drawItemCount(gfx, promiseBox, pbx, pby, promised, ResourceType.of(g.filter),
                 promised > 0 ? SpriteNumbersRender.PLUS : "");
 
         // 3D gauge preview
-        GuiGameElement.of(g == null ? AllBlocks.FACTORY_GAUGE : g.getItem())
+        GuiGameElement.of(g.getItem())
             .scale(4).at(0, 0, -200).render(gfx, panelX + 195, panelY + 139);
-        if (g != null && !g.filter.isEmpty()) {
+        if (!g.filter.isEmpty()) {
             if (FluidCompat.isFluidFilter(g.filter))
                 FluidGuiRender.cube(gfx, FluidCompat.getFilterFluid(g.filter), panelX + 219, panelY + 157, 16);
             else
                 GuiGameElement.of(g.filter).scale(1.625).at(0, 0, 100).render(gfx, panelX + 214, panelY + 152);
         }
-
-        confirmButton.render(gfx, mouseX, mouseY, partialTick);
-        deleteButton.render(gfx, mouseX, mouseY, partialTick);
-
-        if (craftingButton != null) craftingButton.render(gfx, mouseX, mouseY, partialTick);
-        customButton.render(gfx, mouseX, mouseY, partialTick);
-        newInputButton.render(gfx, mouseX, mouseY, partialTick);
-        relocateButton.render(gfx, mouseX, mouseY, partialTick);
-        if (requestModeButton != null) requestModeButton.render(gfx, mouseX, mouseY, partialTick);
-
-        promiseExpiration.render(gfx, mouseX, mouseY, partialTick);
 
         // Promise timeout
         int state = promiseExpiration.getState();
@@ -1356,16 +1272,10 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         int limit = promiseLimitState;
         // Live count polled from the server (on-demand), by the current scope; -1 until the first reply → show 0.
         int scoped = promiseLimitByAddress
-            ? GaugeInfoClient.address(gaugePos) : GaugeInfoClient.owned(gaugePos);
+            ? GaugeInfoClient.address(componentPos) : GaugeInfoClient.owned(componentPos);
         int activePromises = Math.max(0, scoped);
         drawPromiseLimitLabel(gfx, panelX + PROMISE_LIMIT_X, panelY + PANEL_H - 24, PROMISE_LIMIT_W,
             activePromises, limit, promiseLimitByAddress);
-
-        // Non logistics conn reset slot
-        if (disconnectLinkButton != null) {
-            disconnectLinkButton.render(gfx, mouseX, mouseY, partialTick);
-        }
-
     }
 
     private void drawCenteredBoxLabel(GuiGraphics gfx, int x, int y, int width, String label) {
@@ -1414,9 +1324,9 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
             ((argb >>> 24) & 0xFF) / 255f);
     }
 
-    private void renderThreshold(GuiGraphics gfx, @Nullable VirtualGaugeBehaviour behaviour) {
+    private void renderThreshold(GuiGraphics gfx, VirtualGaugeBehaviour behaviour) {
         // stock level
-        if (behaviour != null && !behaviour.filter.isEmpty()) {
+        if (!behaviour.filter.isEmpty()) {
             int fx = panelX + FILTER_X, fy = panelY + THRESH_TOP;
             ResourceIconRenderer.render(gfx, behaviour.filter, fx, fy);
             gfx.pose().pushPose();
@@ -1426,7 +1336,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
             gfx.pose().popPose();
         }
         // demand
-        final boolean managed = behaviour != null && behaviour.isNumberManaged();
+        final boolean managed = behaviour.isNumberManaged();
         String counttext;
         if (managed) {
             counttext = behaviour.numberManagedCountText();
@@ -1455,7 +1365,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
     @Override
     protected void renderForeground(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        gfx.drawString(font, title, panelX + 97 - font.width(title) / 2, panelY + 4, 0x3D3C48, false);
+        drawTitle(gfx, title, panelX + 97, 0x3D3C48);
 
         addressBox.render(gfx, mouseX, mouseY, partialTicks);
         gfx.flush();
@@ -1555,22 +1465,16 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
     }
 
     @Override
-    public void onClose() {
-        confirmAndReturn();
-    }
-
-    @Override
-    public void removed() {
-        ScreenSounds.panelClose();
-        super.removed();
-    }
-
-    @Override
     public List<net.minecraft.client.renderer.Rect2i> getExtraAreas() {
         return List.of(new net.minecraft.client.renderer.Rect2i(panelX + 195, panelY + 152, 52, 35));
     }
 
     // ── Commit ───────────────────────────────────────────────────────────────
+
+    @Override
+    protected void commit() {
+        sendConfig(false, false);
+    }
 
     private void sendConfig(boolean clearPromises, boolean reset) {
         GaugeWorkModeEditor.Configuration config = editor().configuration();
@@ -1578,7 +1482,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
             .map(pos -> workMode != GaugeWorkMode.CRAFTING && multiplierExcludedInputs.contains(pos))
             .toList();
         menu.send(new ConfigureRecipePacket(
-            menu.controllerPos, gaugePos, addressBox.getValue(), outputCount, config.craftBatch(), maxRequestMultiplier,
+            menu.controllerPos, componentPos, addressBox.getValue(), outputCount, config.craftBatch(), maxRequestMultiplier,
             customRequestTimer, config.craftDimension(),
             promiseExpiration.getState(), promiseLimitState, promiseLimitByAddress, thresholdCount, mode, requestMode,
             workMode, config.inputPositions(), config.inputAmounts(), exclusions, config.craftingArrangement(),
@@ -1588,7 +1492,7 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
 
     /** True if this gauge has any non-logistics connections */
     private boolean hasLinkConnections() {
-        VirtualComponentBehaviour gauge = menu.componentAt(gaugePos);
+        VirtualComponentBehaviour gauge = menu.componentAt(componentPos);
         if (gauge == null) return false;
         return hasNonLogistics(gauge.incomingConnections()) || hasNonLogistics(gauge.outgoingConnections());
     }
@@ -1612,11 +1516,6 @@ public class ConfigureRecipeScreen extends AbstractSimiContainerScreen<FactoryCo
         dirty = true;
         if (requestModeButton != null) requestModeButton.setIcon(iconFor(requestMode));
         ScreenSounds.click();
-    }
-
-    private void confirmAndReturn() {
-        sendConfig(false, false);
-        Minecraft.getInstance().setScreen(controller);
     }
 
     private void deleteAndReturn() {

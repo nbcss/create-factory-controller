@@ -2,11 +2,9 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.arithmetic.ArithmeticTubeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.arithmetic.ArithmeticTubeBehaviour.Comparison;
 import io.github.nbcss.createfactorycontroller.content.component.arithmetic.ArithmeticTubeBehaviour.RedstoneMode;
@@ -65,8 +63,7 @@ import static io.github.nbcss.createfactorycontroller.content.helper.Rect2i.Boun
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<ArithmeticTubeBehaviour> {
 
     private interface SpriteLocations {
         ResourceLocation FRAME = resource("arithmetic_tube/frame");
@@ -138,10 +135,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
 
     private static final BuiltinOperator[] OPERATORS = BuiltinOperator.values();
 
-    private final FactoryControllerScreen controller;
-    private final VirtualComponentPosition tubePos;
-
-    private int panelX, panelY, panelH;
+    private int panelH;
     private int viewportH;
     private TooltipIconButton closeButton, relocateButton, swapButton, addConnectionButton, addConstantButton;
     private HelpButton helpButton;
@@ -549,41 +543,31 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
     private record SplitRowBounds(Rect2i icon, Rect2i bg, Rect2i mode, Rect2i value) {}
 
     public ArithmeticTubeSettingsScreen(FactoryControllerScreen controller, VirtualComponentPosition tubePos) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
+        super(controller, tubePos, ArithmeticTubeBehaviour.class,
                 Component.translatable("createfactorycontroller.component.arithmetic_tube"));
-        this.controller = controller;
-        this.tubePos = tubePos;
-        ScreenSounds.panelOpen();
     }
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
-        menu.repositionSlots(-2000, -2000, false);
 
-        closeButton = new TooltipIconButton(0, 0, AllIcons.I_CONFIRM);
-        closeButton.withCallback(() -> Minecraft.getInstance().setScreen(controller));   // save & close
-        closeButton.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
+        operatorDropdown = new OperatorDropdownWidget();
+        constantDropdown = new ConstantDropdownWidget();
+        scrollContent = new ArithmeticScrollContent();
+        scrollView = addRenderableWidget(new VerticalScrollView(0, 0, 0, 0, scrollContent));
 
-        relocateButton = new TooltipIconButton(0, 0, AllIcons.I_MOVE_GAUGE);
-        relocateButton.withCallback(() -> { controller.beginRelocateMode(tubePos); Minecraft.getInstance().setScreen(controller); });
-        relocateButton.setToolTip(Component.translatable("createfactorycontroller.gui.action_relocate"));
-
-        swapButton = new TooltipIconButton(0, 0, AllIcons.I_FLIP);
-        swapButton.withCallback(() -> { sendInput(ConfigureArithmeticInputPacket.SWAP, true, -1, 0); ScreenSounds.click(); });
+        closeButton = addConfirmButton(0, 0);
+        relocateButton = addRelocateButton(0, 0);
+        swapButton = addIconButton(0, 0, AllIcons.I_FLIP,
+                () -> { sendInput(ConfigureArithmeticInputPacket.SWAP, true, -1, 0); ScreenSounds.click(); });
         swapButton.setToolTip(Component.translatable("createfactorycontroller.gui.arithmetic_tube.swap_inputs"));
-
-        addConnectionButton = new TooltipIconButton(0, 0, AllIcons.I_ADD);
-        addConnectionButton.withCallback(() -> { controller.beginConnectionMode(tubePos); Minecraft.getInstance().setScreen(controller); });
-        addConnectionButton.setToolTip(CreateLang.translate("gui.factory_panel.connect_input").component());
+        addConnectionButton = addConnectionButton(0, 0);
 
         ScreenElement addConstantIcon = (g, ix, iy) -> g.blitSprite(SpriteLocations.ADD_CONSTANT_ICON, ix, iy, ICON16, ICON16);
-        addConstantButton = new TooltipIconButton(0, 0, addConstantIcon);
-        addConstantButton.withCallback(() -> { sendInput(ConfigureArithmeticInputPacket.ADD_CONSTANT, true, -1, 0); ScreenSounds.click(); });
+        addConstantButton = addIconButton(0, 0, addConstantIcon,
+                () -> { sendInput(ConfigureArithmeticInputPacket.ADD_CONSTANT, true, -1, 0); ScreenSounds.click(); });
         addConstantButton.withTooltip(() -> {
-            ArithmeticTubeBehaviour t = tube();
+            ArithmeticTubeBehaviour t = component();
             boolean canAdd = t != null && t.canAddConstant();
             TooltipBuilder tip = TooltipBuilder.of(font)
                     .line(Component.translatable("createfactorycontroller.arithmetic_tube.tooltip.add_constant"));
@@ -593,19 +577,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
             return tip.build();
         });
 
-        operatorDropdown = new OperatorDropdownWidget();
-        constantDropdown = new ConstantDropdownWidget();
-        scrollContent = new ArithmeticScrollContent();
-        scrollView = new VerticalScrollView(0, 0, 0, 0, scrollContent);
-        addWidget(scrollView);
-        addWidget(closeButton);
-        addWidget(relocateButton);
-        addWidget(swapButton);
-        addWidget(addConnectionButton);
-        addWidget(addConstantButton);
-
-        helpButton = new HelpButton(0, 0, "arithmetic", "arithmetic-tube.html");
-        addRenderableWidget(helpButton);
+        helpButton = addRenderableWidget(new HelpButton(0, 0, "arithmetic", "arithmetic-tube.html"));
 
         recomputeLayout();
         scrollView.reset();
@@ -622,7 +594,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
 
     /** Recompute panel geometry from the current input rows (the body grows with the number of inputs). */
     private void recomputeLayout() {
-        ArithmeticTubeBehaviour t = tube();
+        ArithmeticTubeBehaviour t = component();
         rows = t == null ? List.of() : buildRows(t);
         int wanted = HEADER_H + contentHeight() + BOTTOM_H + 1;
         panelH = Math.min(height - 48, wanted);
@@ -714,10 +686,6 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
         );
     }
 
-    private ArithmeticTubeBehaviour tube() {
-        return menu.componentAt(tubePos) instanceof ArithmeticTubeBehaviour t ? t : null;
-    }
-
     // ── Render ──────────────────────────────────────────────────────────────────
 
     @Override
@@ -732,12 +700,9 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        ArithmeticTubeBehaviour tube = tube();
-        if (tube == null) { Minecraft.getInstance().setScreen(controller); return; }
+    protected void renderPanel(@NotNull GuiGraphics gfx, ArithmeticTubeBehaviour tube, int mouseX, int mouseY) {
         recomputeLayout();
         constantEditor.discardIfRowGone(rows);
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
 
         TiledSpriteRenderer.create(SpriteLocations.FRAME).render(gfx, panelX, panelY, PANEL_W, panelH - BOTTOM_H + 1);
         TiledSpriteRenderer.create(SpriteLocations.BOTTOM_BAR).render(gfx, panelX, panelY + panelH - BOTTOM_H, PANEL_W, BOTTOM_H);
@@ -745,18 +710,9 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
                 .render(gfx, panelX + PANEL_W - BOTTOM_CLOSE_GROUP_W + 1, panelY + panelH - BOTTOM_H, 2, BOTTOM_H);
         gfx.blitSprite(SpriteLocations.BOTTOM_BAR_POINTER_RIGHT,
                 panelX + PANEL_W - 3, panelY + panelH - BOTTOM_H + (BOTTOM_H - POINTER_H) / 2, POINTER_W, POINTER_H);
-        RenderSystem.enableBlend();
-
-        scrollView.render(gfx, mouseX, mouseY, partialTick);
-
-        relocateButton.render(gfx, mouseX, mouseY, partialTick);
-        addConnectionButton.render(gfx, mouseX, mouseY, partialTick);
-        addConstantButton.render(gfx, mouseX, mouseY, partialTick);
-        if (tube.getOperator().arity() == ArithmeticOperator.Arity.BINARY) swapButton.render(gfx, mouseX, mouseY, partialTick);
-        closeButton.render(gfx, mouseX, mouseY, partialTick);
-
         GuiGameElement.of(tube.getItem()).scale(2).at(0, 0, 100)
                 .render(gfx, panelX + PANEL_W + 13, panelY + panelH - 30);
+        RenderSystem.enableBlend();   // the item leaves it off, and the scroll view draws next
     }
 
     private void renderOperatorEntry(GuiGraphics gfx, ArithmeticTubeBehaviour tube, boolean hovered, boolean pressed) {
@@ -827,13 +783,9 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
 
     @Override
     protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        Component title = getTitle();
-        gfx.drawString(font, title, panelX + PANEL_W / 2 - font.width(title) / 2, panelY + 4, TITLE_COLOR, false);
+        drawTitle(gfx, title, panelX + PANEL_W / 2, TITLE_COLOR);
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}
 
     @Override
     public List<net.minecraft.client.renderer.Rect2i> getExtraAreas() {
@@ -895,7 +847,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
         else if (op.arity() == ArithmeticOperator.Arity.N_ARY)
             inputs.append(Component.literal("■■").withStyle(ChatFormatting.BLUE));
         tip.line(inputs);
-        ArithmeticTubeBehaviour tube = tube();
+        ArithmeticTubeBehaviour tube = component();
         if (tube != null && !tube.canSwitchTo(op))
             tip.line(Component.translatable("createfactorycontroller.arithmetic_tube.operator_locked")
                     .withStyle(ChatFormatting.DARK_GRAY));
@@ -917,7 +869,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
 
         @Override
         protected void renderWidget(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-            ArithmeticTubeBehaviour tube = tube();
+            ArithmeticTubeBehaviour tube = component();
             if (tube == null) return;
             ContentTarget hovered = contentTargetAt(mouseX, mouseY);
             boolean contentHovered = hovered != null || scrollView.isHovered()
@@ -948,7 +900,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
 
         private void renderTooltip(int mouseX, int mouseY) {
             if (operatorDropdown.isOpen() || constantDropdown.isOpen()) return;
-            ArithmeticTubeBehaviour tube = tube();
+            ArithmeticTubeBehaviour tube = component();
             if (tube != null)
                 for (int k = 0; k < rows.size(); k++) {
                     if (rows.get(k) instanceof InputRow input) hoveredSource = input.sourceAt(rowY(k), mouseX, mouseY);
@@ -991,7 +943,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
                 operatorDropdown.open();
                 return true;
             }
-            ArithmeticTubeBehaviour tube = tube();
+            ArithmeticTubeBehaviour tube = component();
             if (tube != null)
                 for (int k = 0; k < rows.size(); k++)
                     if (rows.get(k).clicked(tube, rowY(k), mouseX, mouseY, button)) return true;
@@ -1001,7 +953,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
         @Override
         public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
             if (operatorDropdown.isOpen() || constantDropdown.isOpen()) return false;
-            ArithmeticTubeBehaviour tube = tube();
+            ArithmeticTubeBehaviour tube = component();
             if (tube != null)
                 for (int k = 0; k < rows.size(); k++)
                     if (rows.get(k).scrolled(tube, rowY(k), mouseX, mouseY, scrollY)) return true;
@@ -1058,7 +1010,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
 
         @Override
         protected void renderWidget(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-            ArithmeticTubeBehaviour tube = tube();
+            ArithmeticTubeBehaviour tube = component();
             if (tube != null) renderDropdown(gfx, tube, mouseX, mouseY);
             super.renderWidget(gfx, mouseX, mouseY, partialTick);
         }
@@ -1069,10 +1021,10 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
             int index = dropdownButtonAt(mouseX, mouseY);
             if (button == 0 && index >= 0) {
                 ArithmeticOperator operator = OPERATORS[index];
-                ArithmeticTubeBehaviour tube = tube();
+                ArithmeticTubeBehaviour tube = component();
                 if (tube != null && tube.canSwitchTo(operator)) {
                     menu.send(new ConfigureArithmeticTubePacket(
-                            menu.controllerPos, tubePos, operator.name()));
+                            menu.controllerPos, componentPos, operator.name()));
                     ScreenSounds.click();
                     close();
                 }
@@ -1169,7 +1121,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
     }
 
     private void sendInput(int op, boolean primary, int index, double value) {
-        menu.send(new ConfigureArithmeticInputPacket(menu.controllerPos, tubePos, op, primary, index, value));
+        menu.send(new ConfigureArithmeticInputPacket(menu.controllerPos, componentPos, op, primary, index, value));
     }
 
     @Override
@@ -1183,14 +1135,6 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
             constantEditor.commit();
         }
         return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (scrollView != null && scrollView.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
-            return true;
-        }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
@@ -1211,35 +1155,15 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-
-    // ── Overlay plumbing ─────────────────────
-
-    @Override public void onPanelSync() { controller.onPanelSync(); }
-    @Override public FactoryControllerScreen boardScreen() { return controller; }
-
     @Override
     protected void containerTick() {
         super.containerTick();
-        controller.tickComponentWidgets();
         if (scrollView != null) scrollView.tick();
     }
 
     @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
-    public void onClose() {
+    protected void commit() {
         constantEditor.commit();
-        Minecraft.getInstance().setScreen(controller);
-    }
-
-    @Override
-    public void removed() {
-        ScreenSounds.panelClose();
-        super.removed();
     }
 
     /** Special constants that can be entered by name (case-insensitive) */
@@ -1405,7 +1329,7 @@ public class ArithmeticTubeSettingsScreen extends AbstractSimiContainerScreen<Fa
             box.setMaxLength(MAX_LENGTH);
             box.setFilter(input -> FLOAT_LITERAL_PATTERN.matcher(input).matches());
 
-            ArithmeticTubeBehaviour tube = tube();
+            ArithmeticTubeBehaviour tube = component();
             double value = tube == null ? 0
                     : field == RedstoneField.OVERRIDE ? tube.getOverrideValue() : tube.getOutputThreshold();
             box.setValue(NumberFormatter.format(value));

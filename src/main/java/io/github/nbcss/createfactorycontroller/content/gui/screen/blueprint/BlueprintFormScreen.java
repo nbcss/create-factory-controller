@@ -2,16 +2,14 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen.blueprint;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.ControllerOverlayScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.content.block.ComponentHolder;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintStorage;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
-import io.github.nbcss.createfactorycontroller.content.gui.screen.PanelSyncListener;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.VerticalScrollView;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
@@ -48,8 +46,7 @@ import java.util.List;
 import java.util.UUID;
 
 @IPNIgnore
-public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+public abstract class BlueprintFormScreen extends ControllerOverlayScreen {
     private static final ResourceLocation FRAME = resource("blueprint/frame");
     private static final ResourceLocation BOTTOM_BAR = resource("common/bottom_bar");
     private static final ResourceLocation BOTTOM_VDIV = resource("common/bottom_bar_vdiv");
@@ -89,7 +86,6 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
     private static final int NO_NETWORK_COLOR = 0xFFCCCCCC;
     private static final int COMPACT_FONT_COLOR = 0xFFDDE5FF;
 
-    protected final FactoryControllerScreen controller;
     protected final BlueprintContext context;
 
     private CenteredEditBox nameBox;
@@ -99,8 +95,6 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
     private VerticalScrollView scrollView;
     private BlueprintScrollContent scrollContent;
 
-    private int panelX;
-    private int panelY;
     private int panelH;
     private int viewportY;
     private int viewportH;
@@ -124,8 +118,7 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
     private Component errorMessage;
 
     protected BlueprintFormScreen(FactoryControllerScreen controller, Component title) {
-        super(controller.getMenu(), controller.getMenu().playerInventory(), title);
-        this.controller = controller;
+        super(controller, title);
         this.context = controller.blueprintContext();
     }
 
@@ -242,10 +235,7 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
-        menu.repositionSlots(-2000, -2000, false);
 
         String oldName = nameBox == null ? initialName() : nameBox.getValue();
         String oldNote = noteBox == null ? initialNote() : noteBox.getValue();
@@ -263,16 +253,12 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
         noteBox.setValueListener(value -> relayout());
 
         scrollContent = new BlueprintScrollContent();
-        scrollView = new VerticalScrollView(0, 0, 0, 0, scrollContent);
-        addWidget(scrollView);
+        scrollView = addRenderableWidget(new VerticalScrollView(0, 0, 0, 0, scrollContent));
 
-        discardButton = new TooltipIconButton(0, 0, discardIcon());
-        discardButton.withCallback(this::discard);
+        discardButton = addIconButton(0, 0, discardIcon(), this::discard);
         discardButton.setToolTip(discardTooltip());
-        addWidget(discardButton);
 
-        confirmButton = new TooltipIconButton(0, 0, confirmIcon());
-        confirmButton.withCallback(this::trySave);
+        confirmButton = addIconButton(0, 0, confirmIcon(), this::trySave);
         confirmButton.withTooltip(() -> {
             Component blocked = confirmBlockedReason();
             return TooltipBuilder.of(font)
@@ -280,7 +266,6 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
                     .line(blocked == null ? null : blocked.copy().withStyle(ChatFormatting.RED))
                     .build();
         });
-        addWidget(confirmButton);
 
         nameBox.setResponder(value -> {
             overwriteExisting = false;
@@ -394,15 +379,8 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
     }
 
     @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
     protected void containerTick() {
         super.containerTick();
-        controller.tickComponentWidgets();
         if (scrollView != null) scrollView.tick();
         positionWidgets();
         boolean nameFocused = nameBox.isFocused();
@@ -410,16 +388,6 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
         if (!nameFocused && nameWasFocused) refreshOverwriteState();
         nameWasFocused = nameFocused;
         confirmButton.active = canConfirm();
-    }
-
-    @Override
-    public FactoryControllerScreen boardScreen() {
-        return controller;
-    }
-
-    @Override
-    public void onPanelSync() {
-        controller.onPanelSync();
     }
 
     private void trySave() {
@@ -455,17 +423,13 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
+    protected void renderPanel(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
         TiledSpriteRenderer.create(FRAME).render(gfx, panelX, panelY, PANEL_W, panelH - BOTTOM_H + 1);
         TiledSpriteRenderer.create(BOTTOM_BAR).render(gfx, panelX, panelY + panelH - BOTTOM_H, PANEL_W, BOTTOM_H);
         TiledSpriteRenderer.create(BOTTOM_VDIV).render(gfx, panelX + PANEL_W - 53,
                 panelY + panelH - BOTTOM_H, 2, BOTTOM_H);
 
         positionWidgets();
-        scrollView.render(gfx, mouseX, mouseY, partialTick);
-        discardButton.render(gfx, mouseX, mouseY, partialTick);
-        confirmButton.render(gfx, mouseX, mouseY, partialTick);
     }
 
     private void renderContent(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
@@ -595,8 +559,7 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
 
     @Override
     protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        Component title = getTitle();
-        gfx.drawString(font, title, panelX + PANEL_W / 2 - font.width(title) / 2, panelY + 4, 0x3D3C48, false);
+        drawTitle(gfx, title, panelX + PANEL_W / 2, 0x3D3C48);
         if (errorMessage != null) {
             var lines = font.split(errorMessage, PANEL_W - 64);
             if (!lines.isEmpty())
@@ -604,9 +567,6 @@ public abstract class BlueprintFormScreen extends AbstractSimiContainerScreen<Fa
         }
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}
 
     private int materialAt(double mouseX, double mouseY) {
         int x = (int) mouseX - (panelX + ELEMENT_X);

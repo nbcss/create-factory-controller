@@ -1,23 +1,17 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
-import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.redstone.ManualRedstoneSourceBehaviour;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
-import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.VirtualManualSourceWidget;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.content.render.BatchedBlitter;
 import io.github.nbcss.createfactorycontroller.content.render.TiledSpriteRenderer;
 import net.createmod.catnip.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.Direction;
@@ -41,8 +35,7 @@ import java.util.List;
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+public class ManualSourceSettingsScreen extends ComponentSettingsScreen<ManualRedstoneSourceBehaviour> {
 
     private static final ResourceLocation FRAME = sprite("lever_button/frame");
     private static final ResourceLocation BOTTOM_BAR = sprite("common/bottom_bar");
@@ -57,17 +50,8 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
     private static final int BUTTON_Y = PANEL_H - 24;
     private static final int TITLE_COLOR = 0x404040;
 
-    private final FactoryControllerScreen controller;
-    private final VirtualComponentPosition sourcePos;
-
-    private int panelX, panelY;
-    private TooltipIconButton relocateButton, addConnectionButton, confirmButton;
-
     public ManualSourceSettingsScreen(FactoryControllerScreen controller, VirtualComponentPosition sourcePos) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(), Component.empty());
-        this.controller = controller;
-        this.sourcePos = sourcePos;
-        ScreenSounds.panelOpen();
+        super(controller, sourcePos, ManualRedstoneSourceBehaviour.class, Component.empty());
     }
 
     private static ResourceLocation sprite(String path) {
@@ -75,24 +59,14 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
     }
 
     @Nullable
-    private ManualRedstoneSourceBehaviour source() {
-        return menu.componentAt(sourcePos) instanceof ManualRedstoneSourceBehaviour s ? s : null;
-    }
-
-    @Nullable
     private VirtualManualSourceWidget<?> widget() {
-        return controller.componentWidgetAt(sourcePos) instanceof VirtualManualSourceWidget<?> w ? w : null;
+        return controller.componentWidgetAt(componentPos) instanceof VirtualManualSourceWidget<?> w ? w : null;
     }
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
-
-        panelX = leftPos + (imageWidth - PANEL_W) / 2;
-        panelY = topPos + (imageHeight - PANEL_H) / 2;
-        menu.repositionSlots(-2000, -2000, false);
+        centerPanel(PANEL_W, PANEL_H);
 
         addRenderableWidget(new InteractiveAreaWidget(hitboxX(), hitboxY(), HITBOX_SIZE, HITBOX_SIZE, this::iconTooltip)
             .onClick(button -> {
@@ -102,20 +76,9 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
                 return true;
             }));
 
-        relocateButton = new TooltipIconButton(panelX + 7, panelY + BUTTON_Y, AllIcons.I_MOVE_GAUGE);
-        relocateButton.withCallback(() -> { controller.beginRelocateMode(sourcePos); Minecraft.getInstance().setScreen(controller); });
-        relocateButton.setToolTip(Component.translatable("createfactorycontroller.gui.action_relocate"));
-        addWidget(relocateButton);
-
-        addConnectionButton = new TooltipIconButton(panelX + 29, panelY + BUTTON_Y, AllIcons.I_ADD);
-        addConnectionButton.withCallback(() -> { controller.beginConnectionMode(sourcePos); Minecraft.getInstance().setScreen(controller); });
-        addConnectionButton.setToolTip(CreateLang.translate("gui.factory_panel.connect_input").component());
-        addWidget(addConnectionButton);
-
-        confirmButton = new TooltipIconButton(panelX + PANEL_W - 25, panelY + BUTTON_Y, AllIcons.I_CONFIRM);
-        confirmButton.withCallback(() -> Minecraft.getInstance().setScreen(controller));
-        confirmButton.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
-        addWidget(confirmButton);
+        addRelocateButton(panelX + 7, panelY + BUTTON_Y);
+        addConnectionButton(panelX + 29, panelY + BUTTON_Y);
+        addConfirmButton(panelX + PANEL_W - 25, panelY + BUTTON_Y);
     }
 
     private int iconX() { return panelX + (PANEL_W - ICON_SIZE) / 2; }
@@ -129,7 +92,7 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
     }
 
     private List<FormattedCharSequence> iconTooltip() {
-        ManualRedstoneSourceBehaviour source = source();
+        ManualRedstoneSourceBehaviour source = component();
         VirtualManualSourceWidget<?> w = widget();
         if (source == null || w == null) return List.of();
         return TooltipBuilder.of(font)
@@ -142,11 +105,9 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
     // ── Render ───────────────────────────────────────────────────────────────
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        ManualRedstoneSourceBehaviour source = source();
+    protected void renderPanel(@NotNull GuiGraphics gfx, ManualRedstoneSourceBehaviour source, int mouseX, int mouseY) {
         VirtualManualSourceWidget<?> w = widget();
-        if (source == null || w == null) { Minecraft.getInstance().setScreen(controller); return; }   // removed externally
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
+        if (w == null) return;
 
         int barY = panelY + PANEL_H - BOTTOM_H;
         TiledSpriteRenderer.create(FRAME).render(gfx, panelX, panelY, PANEL_W, PANEL_H - BOTTOM_H + 1);
@@ -166,10 +127,6 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
         BatchedBlitter.forSprite(source.getTexture().withSuffix(powered ? "/front_on" : "/front_off"))
                 .blit(gfx.bufferSource(), gfx.pose(), iconX(), iconY(), ICON_SIZE, ICON_SIZE);
 
-        relocateButton.render(gfx, mouseX, mouseY, partialTick);
-        addConnectionButton.render(gfx, mouseX, mouseY, partialTick);
-        confirmButton.render(gfx, mouseX, mouseY, partialTick);
-
         renderModel(gfx, source, powered);
     }
 
@@ -188,16 +145,10 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
 
     @Override
     protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        ManualRedstoneSourceBehaviour source = source();
-        if (source != null) {
-            Component title = source.getName();
-            gfx.drawString(font, title, panelX + PANEL_W / 2 - font.width(title) / 2, panelY + 4, TITLE_COLOR, false);
-        }
+        ManualRedstoneSourceBehaviour source = component();
+        if (source != null) drawTitle(gfx, source.getName(), panelX + PANEL_W / 2, TITLE_COLOR);
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}
 
     @Override
     public List<Rect2i> getExtraAreas() {
@@ -216,33 +167,15 @@ public class ManualSourceSettingsScreen extends AbstractSimiContainerScreen<Fact
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    // ── Overlay plumbing ─────────────────────────────────────────────────────
-
-    @Override public void onPanelSync() { controller.onPanelSync(); }
-    @Override public FactoryControllerScreen boardScreen() { return controller; }
-
     @Override
     protected void containerTick() {
         super.containerTick();
         controller.updateHeldPress();
-        controller.tickComponentWidgets();
-    }
-
-    @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
-    public void onClose() {
-        Minecraft.getInstance().setScreen(controller);
     }
 
     @Override
     public void removed() {
         controller.releaseHeldPress();
-        ScreenSounds.panelClose();
         super.removed();
     }
 }

@@ -1,18 +1,16 @@
 package io.github.nbcss.createfactorycontroller.content.gui.screen.blueprint;
 
+import io.github.nbcss.createfactorycontroller.content.gui.screen.ControllerOverlayScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintPlacement;
 import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintStorage;
 import io.github.nbcss.createfactorycontroller.content.blueprint.SchematicImport;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
-import io.github.nbcss.createfactorycontroller.content.gui.screen.PanelSyncListener;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.ActionPromptWidget;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
@@ -25,7 +23,6 @@ import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
 import net.createmod.catnip.gui.element.ScreenElement;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.LayoutElement;
@@ -49,8 +46,7 @@ import java.util.Map;
 
 /** Displays the reusable component blueprints available to the controller. */
 @IPNIgnore
-public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+public class BlueprintLibraryScreen extends ControllerOverlayScreen {
     private static final ResourceLocation FRAME = resource("blueprint/frame");
     private static final ResourceLocation BOTTOM_BAR = resource("common/bottom_bar");
     private static final ResourceLocation BOTTOM_VDIV = resource("common/bottom_bar_vdiv");
@@ -77,7 +73,6 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
     private static final int MATERIAL_HELD_COLOR = BlueprintPlacement.MATERIAL_HELD_COLOR;
     private static final int MATERIAL_MISSING_COLOR = BlueprintPlacement.MATERIAL_MISSING_COLOR;
 
-    private final FactoryControllerScreen controller;
     private final BlueprintContext context;
     private final LerpedFloat scroll = LerpedFloat.linear().startWithValue(0);
     private final List<EntryWidget> entryWidgets = new ArrayList<>();
@@ -89,8 +84,6 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
     private TooltipIconButton closeButton;
     private SchematicImport.Scan importScan;
     private InteractiveAreaWidget importArea;
-    private int panelX;
-    private int panelY;
     private int panelH;
     private int viewportY;
     private int viewportH;
@@ -101,9 +94,7 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
     private int firstEntryWidgetIndex;
 
     public BlueprintLibraryScreen(FactoryControllerScreen controller) {
-        super(controller.getMenu(), controller.getMenu().playerInventory(),
-                Component.translatable("createfactorycontroller.gui.blueprint.library_title"));
-        this.controller = controller;
+        super(controller, Component.translatable("createfactorycontroller.gui.blueprint.library_title"));
         this.context = controller.blueprintContext();
     }
 
@@ -113,24 +104,17 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
-        menu.repositionSlots(-2000, -2000, false);
         importScan = context.scanSelection();
         blueprints = buildEntries();
         entryWidgets.clear();
         refreshInventoryCounts();
 
-        openFolderButton = new TooltipIconButton(0, 0, AllIcons.I_OPEN_FOLDER);
-        openFolderButton.withCallback(context.storage()::openFolder);
+        openFolderButton = addIconButton(0, 0, AllIcons.I_OPEN_FOLDER, context.storage()::openFolder);
         openFolderButton.setToolTip(Component.translatable("createfactorycontroller.gui.blueprint.open_folder"));
-        addWidget(openFolderButton);
 
-        closeButton = new TooltipIconButton(0, 0, AllIcons.I_DISABLE);
-        closeButton.withCallback(this::closeLibrary);
+        closeButton = addIconButton(0, 0, AllIcons.I_DISABLE, this::closeLibrary);
         closeButton.setToolTip(Component.translatable("createfactorycontroller.gui.blueprint.close_library"));
-        addWidget(closeButton);
 
         importArea = addRenderableOnly(new InteractiveAreaWidget(0, 0, 16, 16, this::importTooltip));
         relayout();
@@ -240,15 +224,8 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
     }
 
     @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
     protected void containerTick() {
         super.containerTick();
-        controller.tickComponentWidgets();
         scroll.tickChaser();
         float clamped = Mth.clamp(scroll.getChaseTarget(), 0, (float) maxScroll());
         if (clamped != scroll.getChaseTarget()) scroll.chase(clamped, 0.5, Chaser.EXP);
@@ -262,16 +239,6 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
 
     private boolean isMaterialSufficient(BlueprintStorage.Material material) {
         return BlueprintPlacement.isMaterialSufficient(context.isCreative(), inventoryCounts, material);
-    }
-
-    @Override
-    public FactoryControllerScreen boardScreen() {
-        return controller;
-    }
-
-    @Override
-    public void onPanelSync() {
-        controller.onPanelSync();
     }
 
     public LayoutElement getOpenFolderButton() {
@@ -299,17 +266,6 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
 
     private void closeLibrary() {
         context.show(controller);
-    }
-
-    /** A small green tick badge at the icon's bottom-right, shown when the selection is importable. */
-    private void renderReadyTick(GuiGraphics gfx, int x, int y) {
-        gfx.pose().pushPose();
-        gfx.pose().translate(x + 7, y + 7, 300);
-        gfx.pose().scale(0.65f, 0.65f, 1f);
-        gfx.setColor(0.35f, 1f, 0.35f, 1f);
-        AllIcons.I_CONFIRM.render(gfx, 0, 0);
-        gfx.setColor(1f, 1f, 1f, 1f);
-        gfx.pose().popPose();
     }
 
     /** The import button's tooltip: a description plus a green/red checklist of the import requirements. */
@@ -347,8 +303,7 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
+    protected void renderPanel(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
         TiledSpriteRenderer.create(FRAME).render(gfx, panelX, panelY, PANEL_W, panelH - BOTTOM_H + 1);
         TiledSpriteRenderer.create(BOTTOM_BAR).render(gfx, panelX, panelY + panelH - BOTTOM_H, PANEL_W, BOTTOM_H);
         TiledSpriteRenderer.create(BOTTOM_VDIV).render(gfx, panelX + PANEL_W - 53,
@@ -361,8 +316,6 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
         gfx.disableScissor();
 
         renderScrollbar(gfx, renderedScroll, mouseX, mouseY);
-        openFolderButton.render(gfx, mouseX, mouseY, partialTick);
-        closeButton.render(gfx, mouseX, mouseY, partialTick);
         AllIcons.I_SCHEMATIC.render(gfx, importArea.getX(), importArea.getY());
         if (importScan.ready()) {
             gfx.pose().pushPose();
@@ -397,13 +350,9 @@ public class BlueprintLibraryScreen extends AbstractSimiContainerScreen<FactoryC
 
     @Override
     protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        Component title = getTitle();
-        gfx.drawString(font, title, panelX + PANEL_W / 2 - font.width(title) / 2, panelY + 4, 0x3D3C48, false);
+        drawTitle(gfx, title, panelX + PANEL_W / 2, 0x3D3C48);
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {

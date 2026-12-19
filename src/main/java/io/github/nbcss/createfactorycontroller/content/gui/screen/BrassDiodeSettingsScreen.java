@@ -4,12 +4,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.redstone.diodes.BrassDiodeBlock;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.redstone.BrassDiodeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
@@ -40,12 +38,11 @@ import java.util.List;
 
 /**
  * Settings overlay for a brass diode (Pulse Repeater / Extender / Timer): redstone interval as value + unit
- * (Create's ticks / seconds / minutes board) and output inversion. Staged; committed once on close.
+ * (Create's ticks / seconds / minutes board) and output inversion. Staged; committed on close.
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class BrassDiodeSettingsScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+public class BrassDiodeSettingsScreen extends ComponentSettingsScreen<BrassDiodeBehaviour> {
 
     private static final ResourceLocation PANEL_TEX =
         ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "textures/gui/pulse_diode.png");
@@ -58,41 +55,30 @@ public class BrassDiodeSettingsScreen extends AbstractSimiContainerScreen<Factor
     private static final int[] UNIT_TICKS = {1, 20, 1200};
     private static final int MAX_VALUE = 60;
 
-    private final FactoryControllerScreen controller;
-    private final VirtualComponentPosition diodePos;
-    private final int openedInterval;
-    private final boolean openedInverted;
-    /** {@link #stagedInterval()} right after decomposition; unchanged staged value keeps the stored interval exactly. */
-    private final int openedStagedInterval;
+    private int sentInterval;
+    private boolean sentInverted;
+    /** {@link #stagedInterval()} matching {@link #sentInterval}; unchanged staged value keeps the stored interval exactly. */
+    private int sentStagedInterval;
 
     private int stagedValue, stagedUnit;
     private boolean stagedInverted;
     private boolean editing;
     private String editBuffer = "";
-    private boolean committed;
 
-    private int panelX, panelY;
-    private TooltipIconButton relocateButton, addConnectionButton, invertButton, confirmButton;
+    private TooltipIconButton invertButton;
 
     public BrassDiodeSettingsScreen(FactoryControllerScreen controller, VirtualComponentPosition diodePos) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(), Component.empty());
-        this.controller = controller;
-        this.diodePos = diodePos;
-        BrassDiodeBehaviour diode = diode();
-        openedInterval = diode != null ? diode.getRedstoneInterval() : BrassDiodeBehaviour.MIN_INTERVAL;
-        openedInverted = diode != null && diode.isInverted();
+        super(controller, diodePos, BrassDiodeBehaviour.class, Component.empty());
+        BrassDiodeBehaviour diode = component();
+        sentInterval = diode != null ? diode.getRedstoneInterval() : BrassDiodeBehaviour.MIN_INTERVAL;
+        sentInverted = diode != null && diode.isInverted();
         // Create's BrassDiodeScrollValueBehaviour#getValueSettings
-        if (openedInterval > 1200) { stagedUnit = 2; stagedValue = openedInterval / 1200; }
-        else if (openedInterval > 60) { stagedUnit = 1; stagedValue = openedInterval / 20; }
-        else { stagedUnit = 0; stagedValue = openedInterval; }
+        if (sentInterval > 1200) { stagedUnit = 2; stagedValue = sentInterval / 1200; }
+        else if (sentInterval > 60) { stagedUnit = 1; stagedValue = sentInterval / 20; }
+        else { stagedUnit = 0; stagedValue = sentInterval; }
         stagedValue = clampValue(stagedValue);
-        stagedInverted = openedInverted;
-        openedStagedInterval = stagedInterval();
-        ScreenSounds.panelOpen();
-    }
-
-    private BrassDiodeBehaviour diode() {
-        return menu.componentAt(diodePos) instanceof BrassDiodeBehaviour d ? d : null;
+        stagedInverted = sentInverted;
+        sentStagedInterval = stagedInterval();
     }
 
     /** A 1-tick interval can't be honoured (the 2-tick input latch is the floor), so Ticks starts at 2. */
@@ -111,13 +97,8 @@ public class BrassDiodeSettingsScreen extends AbstractSimiContainerScreen<Factor
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
-
-        panelX = leftPos + (imageWidth - PANEL_W) / 2;
-        panelY = topPos + (imageHeight - PANEL_H) / 2;
-        menu.repositionSlots(-2000, -2000, false);
+        centerPanel(PANEL_W, PANEL_H);
 
         addRenderableWidget(new InteractiveAreaWidget(panelX + VALUE_X, panelY + BOX_Y, VALUE_W, BOX_H, this::valueTooltip)
             .onClick(button -> {
@@ -146,26 +127,12 @@ public class BrassDiodeSettingsScreen extends AbstractSimiContainerScreen<Factor
         });
         addRenderableWidget(unitInput);
 
-        relocateButton = new TooltipIconButton(panelX + 8, panelY + BUTTON_Y, AllIcons.I_MOVE_GAUGE);
-        relocateButton.withCallback(() -> { controller.beginRelocateMode(diodePos); Minecraft.getInstance().setScreen(controller); });
-        relocateButton.setToolTip(Component.translatable("createfactorycontroller.gui.action_relocate"));
-        addWidget(relocateButton);
-
-        addConnectionButton = new TooltipIconButton(panelX + 30, panelY + BUTTON_Y, AllIcons.I_ADD);
-        addConnectionButton.withCallback(() -> { controller.beginConnectionMode(diodePos); Minecraft.getInstance().setScreen(controller); });
-        addConnectionButton.setToolTip(CreateLang.translate("gui.factory_panel.connect_input").component());
-        addWidget(addConnectionButton);
-
-        invertButton = new TooltipIconButton(panelX + 138, panelY + BUTTON_Y, AllIcons.I_FLIP);
-        invertButton.withCallback(() -> stagedInverted = !stagedInverted);
+        addRelocateButton(panelX + 8, panelY + BUTTON_Y);
+        addConnectionButton(panelX + 30, panelY + BUTTON_Y);
+        invertButton = addIconButton(panelX + 138, panelY + BUTTON_Y, AllIcons.I_FLIP, () -> stagedInverted = !stagedInverted);
         invertButton.setToolTip(Component.translatable("createfactorycontroller.gui.diode.invert_output")
                 .withStyle(ChatFormatting.WHITE));
-        addWidget(invertButton);
-
-        confirmButton = new TooltipIconButton(panelX + 167, panelY + BUTTON_Y, AllIcons.I_CONFIRM);
-        confirmButton.withCallback(() -> Minecraft.getInstance().setScreen(controller));
-        confirmButton.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
-        addWidget(confirmButton);
+        addConfirmButton(panelX + 167, panelY + BUTTON_Y);
     }
 
     private List<FormattedCharSequence> valueTooltip() {
@@ -225,11 +192,7 @@ public class BrassDiodeSettingsScreen extends AbstractSimiContainerScreen<Factor
     // ── Render ───────────────────────────────────────────────────────────────
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        BrassDiodeBehaviour diode = diode();
-        if (diode == null) { Minecraft.getInstance().setScreen(controller); return; }   // removed externally
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
-
+    protected void renderPanel(@NotNull GuiGraphics gfx, BrassDiodeBehaviour diode, int mouseX, int mouseY) {
         RenderSystem.enableBlend();
         gfx.blit(PANEL_TEX, panelX, panelY, 0, 0, PANEL_W, PANEL_H, PANEL_W, PANEL_H);
 
@@ -247,10 +210,6 @@ public class BrassDiodeSettingsScreen extends AbstractSimiContainerScreen<Factor
         RenderSystem.clear(256, Minecraft.ON_OSX);
 
         invertButton.green = stagedInverted;
-        relocateButton.render(gfx, mouseX, mouseY, partialTick);
-        addConnectionButton.render(gfx, mouseX, mouseY, partialTick);
-        invertButton.render(gfx, mouseX, mouseY, partialTick);
-        confirmButton.render(gfx, mouseX, mouseY, partialTick);
     }
 
     private static final String[] UNIT_KEYS = {"ticks", "seconds", "minutes"};
@@ -272,59 +231,31 @@ public class BrassDiodeSettingsScreen extends AbstractSimiContainerScreen<Factor
 
     @Override
     protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        BrassDiodeBehaviour diode = diode();
-        if (diode != null) {
-            Component title = diode.getName();
-            gfx.drawString(font, title, panelX + PANEL_W / 2 - font.width(title) / 2, panelY + 4, TITLE_COLOR, false);
-        }
+        BrassDiodeBehaviour diode = component();
+        if (diode != null) drawTitle(gfx, diode.getName(), panelX + PANEL_W / 2, TITLE_COLOR);
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}
 
     @Override
     public List<Rect2i> getExtraAreas() {
         return List.of(new Rect2i(panelX + 200, panelY + 34, 47, 40));
     }
 
-    // ── Overlay plumbing ─────────────────────────────────────────────────────
-
-    @Override public void onPanelSync() { controller.onPanelSync(); }
-    @Override public FactoryControllerScreen boardScreen() { return controller; }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        controller.tickComponentWidgets();
-    }
-
-    @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
-    public void onClose() {
-        Minecraft.getInstance().setScreen(controller);   // commit fires in removed()
-    }
-
     @Override
     public void removed() {
-        commitEdit();
         commit();
-        ScreenSounds.panelClose();
         super.removed();
     }
 
-    /** Sends once, and only on a real change; an untouched off-grid interval (e.g. 70t) is kept as stored. */
-    private void commit() {
-        if (committed) return;
-        committed = true;
-        int interval = stagedInterval() == openedStagedInterval ? openedInterval : stagedInterval();
-        if (interval != openedInterval || stagedInverted != openedInverted)
-            menu.send(new ConfigureBrassDiodePacket(
-                menu.controllerPos, diodePos, interval, stagedInverted));
+    /** Sends only a real change; an untouched off-grid interval (e.g. 70t) is kept as stored. */
+    @Override
+    protected void commit() {
+        commitEdit();
+        int interval = stagedInterval() == sentStagedInterval ? sentInterval : stagedInterval();
+        if (interval == sentInterval && stagedInverted == sentInverted) return;
+        sentInterval = interval;
+        sentInverted = stagedInverted;
+        sentStagedInterval = stagedInterval();
+        menu.send(new ConfigureBrassDiodePacket(menu.controllerPos, componentPos, interval, stagedInverted));
     }
 }

@@ -51,14 +51,14 @@ abstract class GaugeWorkModeEditor {
     }
 
     /** Top-left X of ingredient grid cell {@code i} (row-major 3×3), in screen coords. */
-    protected int cellX(int i) { return s.panelX + GRID_X + (i % 3) * CELL_STEP; }
+    protected int cellX(int i) { return s.panelX() + GRID_X + (i % 3) * CELL_STEP; }
     /** Top-left Y of ingredient grid cell {@code i}. */
-    protected int cellY(int i) { return s.panelY + GRID_Y + (i / 3) * CELL_STEP; }
+    protected int cellY(int i) { return s.panelY() + GRID_Y + (i / 3) * CELL_STEP; }
 
     /** The 3×3 grid cell (0–8) under {@code (mx, my)}, or {@code -1} if none. */
     protected int slotAt(double mx, double my) {
-        int x = Mth.floor(mx) - (s.panelX + GRID_X);
-        int y = Mth.floor(my) - (s.panelY + GRID_Y);
+        int x = Mth.floor(mx) - (s.panelX() + GRID_X);
+        int y = Mth.floor(my) - (s.panelY() + GRID_Y);
         if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return -1;
         int col = x / CELL_STEP;
         int row = y / CELL_STEP;
@@ -66,7 +66,7 @@ abstract class GaugeWorkModeEditor {
     }
 
     InteractiveAreaWidget createInputAreaWidget() {
-        return new InteractiveAreaWidget(s.panelX + GRID_X, s.panelY + GRID_Y, GRID_SIZE, GRID_SIZE,
+        return new InteractiveAreaWidget(s.panelX() + GRID_X, s.panelY() + GRID_Y, GRID_SIZE, GRID_SIZE,
                 this::inputTooltip)
                 .onClick((mouseX, mouseY, button) -> {
                     if (button == 0 && Screen.hasControlDown() && s.workMode != GaugeWorkMode.CRAFTING) {

@@ -2,17 +2,14 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
 import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipScrollList;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
-import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconButton;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.ClientConfig;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -35,7 +32,7 @@ import java.util.List;
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class ControllerSettingScreen extends AbstractSimiContainerScreen<FactoryControllerMenu> {
+public class ControllerSettingScreen extends ControllerOverlayScreen {
 
     private static final ResourceLocation PANEL_TEX =
         ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "textures/gui/settings.png");
@@ -48,8 +45,6 @@ public class ControllerSettingScreen extends AbstractSimiContainerScreen<Factory
     private static final int PREVIEW_X = 22, PREVIEW_Y = 28;
     private static final int SELECTOR_X = 46, SELECTOR_Y = 29, SELECTOR_W = 138, SELECTOR_H = 16;
 
-    private final FactoryControllerScreen controller;
-
     /** Available background names (no path prefix / .png suffix); just the current selection until the async
      *  scan (see {@link #scanOptionsAsync}) lands the full sorted set. */
     private final List<String> options = new ArrayList<>();
@@ -60,14 +55,8 @@ public class ControllerSettingScreen extends AbstractSimiContainerScreen<Factory
     /** Set on {@link #removed()} so a scan that lands after the screen is gone doesn't touch state. */
     private boolean disposed = false;
 
-    private int panelX, panelY;
-    private TooltipIconButton closeButton;
-    private TooltipIconButton resetButton;
-
     public ControllerSettingScreen(FactoryControllerScreen controller) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
-              Component.translatable("createfactorycontroller.gui.controller_settings"));
-        this.controller = controller;
+        super(controller, Component.translatable("createfactorycontroller.gui.controller_settings"));
         currentName = ClientConfig.getControllerBackground();
         options.add(currentName);   // only known option until the scan resolves
         selected = 0;
@@ -99,26 +88,13 @@ public class ControllerSettingScreen extends AbstractSimiContainerScreen<Factory
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
+        centerPanel(PANEL_W, PANEL_H);
 
-        // No inventory on this overlay — push all shared-menu slots off-screen (like ConfigureRecipeScreen).
-        menu.repositionSlots(-10000, -10000, false);
-
-        panelX = leftPos + (imageWidth - PANEL_W) / 2;
-        panelY = topPos + (imageHeight - PANEL_H) / 2;
-
-        // Reset (left) then close/confirm (right), bottom-right of the panel.
-        resetButton = new TooltipIconButton(panelX + 158, panelY + 64, AllIcons.I_CONFIG_RESET);
-        resetButton.withCallback(this::resetToDefault);
-        resetButton.setToolTip(CreateLang.translate("gui.factory_panel.reset").component());
-        addWidget(resetButton);
-
-        closeButton = new TooltipIconButton(panelX + 180, panelY + 64, AllIcons.I_CONFIRM);
-        closeButton.withCallback(this::returnToController);
-        closeButton.setToolTip(CommonComponents.GUI_DONE);
-        addWidget(closeButton);
+        addIconButton(panelX + 158, panelY + 64, AllIcons.I_CONFIG_RESET, this::resetToDefault)
+                .setToolTip(CreateLang.translate("gui.factory_panel.reset").component());
+        addIconButton(panelX + 180, panelY + 64, AllIcons.I_CONFIRM, this::onClose)
+                .setToolTip(CommonComponents.GUI_DONE);
 
         addRenderableWidget(new InteractiveAreaWidget(
                 panelX + SELECTOR_X, panelY + SELECTOR_Y, SELECTOR_W, SELECTOR_H,
@@ -127,18 +103,6 @@ public class ControllerSettingScreen extends AbstractSimiContainerScreen<Factory
                     scrollSelection(scrollY);
                     return true;
                 }));
-    }
-
-    @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        controller.tickComponentWidgets();
     }
 
     // ── Selection ─────────────────────────────────────────────────────────────
@@ -173,11 +137,6 @@ public class ControllerSettingScreen extends AbstractSimiContainerScreen<Factory
         ClientConfig.setControllerBackground(def);
     }
 
-    private void returnToController() {
-        ClientConfig.save();
-        Minecraft.getInstance().setScreen(controller);
-    }
-
     private List<FormattedCharSequence> selectorTooltip() {
         TooltipBuilder lines = TooltipBuilder.of(font)
                 .line(Component.translatable("createfactorycontroller.gui.controller_settings")
@@ -199,15 +158,7 @@ public class ControllerSettingScreen extends AbstractSimiContainerScreen<Factory
     // ── Render ─────────────────────────────────────────────────────────────────
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
-        renderTooltip(gfx, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
-
+    protected void renderPanel(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
         gfx.blit(PANEL_TEX, panelX, panelY, 0, 0, PANEL_W, PANEL_H, PANEL_W, PANEL_H);
 
         // Preview of the current selection (textures are 16px; drawn 16×16 into the slot).
@@ -220,31 +171,17 @@ public class ControllerSettingScreen extends AbstractSimiContainerScreen<Factory
         int textY = panelY + SELECTOR_Y + (SELECTOR_H - font.lineHeight) / 2 + 1;
         gfx.drawString(font, name, panelX + SELECTOR_X + 4, textY, 0xFFFFFF, true);
         gfx.disableScissor();
-
-        resetButton.render(gfx, mouseX, mouseY, partialTick);
-        closeButton.render(gfx, mouseX, mouseY, partialTick);
     }
 
     @Override
     protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        // Title centred in the header strip (dark text on the light bar).
-        Component title = getTitle();
-        gfx.drawString(font, title, panelX + PANEL_W / 2 - font.width(title) / 2, panelY + 4, 0x3D3C48, false);
+        drawTitle(gfx, title, panelX + PANEL_W / 2, 0x3D3C48);
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
 
     @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}   // no default container labels
-
-    // ── Input ────────────────────────────────────────────────────────────────
-
-    @Override
-    public void onClose() {
-        returnToController();
-    }
-
-    @Override
     public void removed() {
+        ClientConfig.save();
         disposed = true;   // drop a scan that lands after this screen is gone
         super.removed();
     }

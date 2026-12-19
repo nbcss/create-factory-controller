@@ -4,11 +4,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
 import io.github.nbcss.createfactorycontroller.content.compat.viewer.IngredientDropTarget;
@@ -25,7 +23,6 @@ import io.github.nbcss.createfactorycontroller.content.packet.ConfigureRedstoneR
 import io.github.nbcss.createfactorycontroller.content.packet.RequestStockPacket;
 import net.createmod.catnip.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderType;
@@ -48,12 +45,12 @@ import java.util.Locale;
 
 /**
  * Settings overlay for a redstone requester, laid out on Create's requester texture. The request list is gapless: adding
- * to any slot past the end appends, and clearing a slot shifts the later entries left. Staged; committed once on close.
+ * to any slot past the end appends, and clearing a slot shifts the later entries left. Staged; committed on close.
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener, IngredientDropTarget {
+public class RedstoneRequesterSettingsScreen extends ComponentSettingsScreen<RedstoneRequesterBehaviour>
+        implements IngredientDropTarget {
 
     private static final AllGuiTextures BG = AllGuiTextures.REDSTONE_REQUESTER;
     /** Offsets from Create's {@code RedstoneRequesterScreen} (its background is drawn 3px right of the origin). */
@@ -62,61 +59,45 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
     private static final int TITLE_BAR_W = 224;
     private static final int TITLE_COLOR = 0x3D3C48;
 
-    private final FactoryControllerScreen controller;
-    private final VirtualComponentPosition requesterPos;
-    private final List<BigItemStack> openedRequest;
-    private final String openedAddress;
-    private final boolean openedPartial;
+    private List<BigItemStack> sentRequest;
+    private String sentAddress;
+    private boolean sentPartial;
 
-    private final List<BigItemStack> staged = new ArrayList<>();
+    private final List<BigItemStack> staged;
     private boolean stagedPartial;
-    private boolean committed;
     /** Last polled network stock per staged item (count = stock). */
     private List<BigItemStack> stock = List.of();
     private int stockPollCooldown;
 
-    private int panelX, panelY;
     private ControllerAddressEditBox addressBox;
-    private TooltipIconButton relocateButton, addConnectionButton, allowPartialButton, dontAllowPartialButton, confirmButton;
-    private PlayerInventoryWidget inventoryPanel;
+    private TooltipIconButton allowPartialButton, dontAllowPartialButton;
 
     public RedstoneRequesterSettingsScreen(FactoryControllerScreen controller, VirtualComponentPosition requesterPos) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(), Component.empty());
-        this.controller = controller;
-        this.requesterPos = requesterPos;
-        RedstoneRequesterBehaviour requester = requester();
-        openedRequest = requester != null ? requester.getRequest() : List.of();
-        openedAddress = requester != null ? requester.getAddress() : "";
-        openedPartial = requester != null && requester.isAllowPartial();
-        for (BigItemStack b : openedRequest) staged.add(new BigItemStack(b.stack.copy(), b.count));
-        stagedPartial = openedPartial;
-        ScreenSounds.panelOpen();
+        super(controller, requesterPos, RedstoneRequesterBehaviour.class, Component.empty());
+        RedstoneRequesterBehaviour requester = component();
+        sentRequest = requester != null ? requester.getRequest() : List.of();
+        sentAddress = requester != null ? requester.getAddress() : "";
+        sentPartial = requester != null && requester.isAllowPartial();
+        staged = copyOf(sentRequest);
+        stagedPartial = sentPartial;
     }
 
-    private RedstoneRequesterBehaviour requester() {
-        return menu.componentAt(requesterPos) instanceof RedstoneRequesterBehaviour r ? r : null;
+    private static List<BigItemStack> copyOf(List<BigItemStack> request) {
+        List<BigItemStack> copy = new ArrayList<>();
+        for (BigItemStack b : request) copy.add(new BigItemStack(b.stack.copy(), b.count));
+        return copy;
     }
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
+        centerPanel(BG.getWidth() + BG_X, BG.getHeight() + 4 + PlayerInventoryWidget.HEIGHT);
+        addPlayerInventory(panelX + BG_X + (BG.getWidth() - PlayerInventoryWidget.WIDTH) / 2,
+                panelY + BG.getHeight() + 4);
 
-        int blockW = BG.getWidth() + BG_X, blockH = BG.getHeight() + 4 + PlayerInventoryWidget.HEIGHT;
-        panelX = leftPos + (imageWidth - blockW) / 2;
-        panelY = topPos + (imageHeight - blockH) / 2;
-
-        int invBgX = panelX + BG_X + (BG.getWidth() - PlayerInventoryWidget.WIDTH) / 2;
-        int invBgY = panelY + BG.getHeight() + 4;
-        inventoryPanel = new PlayerInventoryWidget(invBgX, invBgY, font, playerInventoryTitle);
-        menu.repositionSlots(invBgX + PlayerInventoryWidget.SLOT_LEFT - leftPos,
-                invBgY + PlayerInventoryWidget.HOTBAR_Y - topPos, true);
-
-        String address = addressBox != null ? addressBox.getValue() : openedAddress;
+        String address = addressBox != null ? addressBox.getValue() : sentAddress;
         addressBox = new ControllerAddressEditBox(this, panelX + 55, panelY + 68, 110, 10);
         addressBox.setValue(address);
-        addWidget(addressBox);
         addRenderableOnly(new InteractiveAreaWidget(
                 addressBox.getX(), addressBox.getY(), addressBox.getWidth(), addressBox.getHeight(),
                 this::addressTooltip));
@@ -146,39 +127,19 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
         }
 
         int buttonY = panelY + BG.getHeight() - 25;
-        relocateButton = new TooltipIconButton(panelX + 11, buttonY, AllIcons.I_MOVE_GAUGE);
-        relocateButton.withCallback(() -> {
-            controller.beginRelocateMode(requesterPos);
-            Minecraft.getInstance().setScreen(controller);
-        });
-        relocateButton.setToolTip(Component.translatable("createfactorycontroller.gui.action_relocate"));
-        addWidget(relocateButton);
-
-        addConnectionButton = new TooltipIconButton(panelX + 33, buttonY, AllIcons.I_ADD);
-        addConnectionButton.withCallback(() -> {
-            controller.beginConnectionMode(requesterPos);
-            Minecraft.getInstance().setScreen(controller);
-        });
-        addConnectionButton.setToolTip(CreateLang.translate("gui.factory_panel.connect_input").component());
-        addWidget(addConnectionButton);
-
-        allowPartialButton = new TooltipIconButton(panelX + BG.getWidth() - 77, buttonY, AllIcons.I_PARTIAL_REQUESTS);
-        allowPartialButton.withCallback(() -> stagedPartial = true);
+        addRelocateButton(panelX + 11, buttonY);
+        addConnectionButton(panelX + 33, buttonY);
+        allowPartialButton = addIconButton(panelX + BG.getWidth() - 77, buttonY, AllIcons.I_PARTIAL_REQUESTS,
+                () -> stagedPartial = true);
         allowPartialButton.setToolTip(CreateLang.translate("gui.redstone_requester.allow_partial").component());
-        addWidget(allowPartialButton);
-
-        dontAllowPartialButton = new TooltipIconButton(panelX + BG.getWidth() - 59, buttonY, AllIcons.I_FULL_REQUESTS);
-        dontAllowPartialButton.withCallback(() -> stagedPartial = false);
+        dontAllowPartialButton = addIconButton(panelX + BG.getWidth() - 59, buttonY, AllIcons.I_FULL_REQUESTS,
+                () -> stagedPartial = false);
         dontAllowPartialButton.setToolTip(CreateLang.translate("gui.redstone_requester.dont_allow_partial").component());
-        addWidget(dontAllowPartialButton);
-
-        confirmButton = new TooltipIconButton(panelX + BG.getWidth() - 30, buttonY, AllIcons.I_CONFIRM);
-        confirmButton.withCallback(() -> Minecraft.getInstance().setScreen(controller));
-        confirmButton.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
-        addWidget(confirmButton);
+        addConfirmButton(panelX + BG.getWidth() - 30, buttonY);
 
         addRenderableWidget(new HelpButton(panelX + BG_X + TITLE_BAR_W - HelpButton.WIDTH - 5, panelY + 3,
                 "logistics", "redstone-requester.html"));
+        addRenderableWidget(addressBox);   // last: its suggestions cover the widgets below it
     }
 
     private int slotX(int i) { return panelX + SLOT_X + i * SLOT_STEP; }
@@ -273,7 +234,7 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
     }
 
     public void onStock(VirtualComponentPosition requester, List<BigItemStack> stock) {
-        if (requester.equals(requesterPos)) this.stock = stock;
+        if (requester.equals(componentPos)) this.stock = stock;
     }
 
     @Override
@@ -320,35 +281,16 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
     // ── Render ───────────────────────────────────────────────────────────────
 
     @Override
-    public void render(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
-        renderTooltip(gfx, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        RedstoneRequesterBehaviour requester = requester();
-        if (requester == null) { Minecraft.getInstance().setScreen(controller); return; }
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
-
+    protected void renderPanel(@NotNull GuiGraphics gfx, RedstoneRequesterBehaviour requester, int mouseX, int mouseY) {
         RenderSystem.enableBlend();
         BG.render(gfx, panelX + BG_X, panelY);
-        inventoryPanel.render(gfx, mouseX, mouseY, partialTick);
-
-        Component title = requester.getName();
-        gfx.drawString(font, title, panelX + 117 - font.width(title) / 2, panelY + 4, TITLE_COLOR, false);
+        drawTitle(gfx, requester.getName(), panelX + 117, TITLE_COLOR);
         GuiGameElement.of(requester.getItem()).scale(3).render(gfx, panelX + 245, panelY + 80);
 
         renderSlots(gfx, mouseX, mouseY);
 
-        addressBox.render(gfx, mouseX, mouseY, partialTick);
-        relocateButton.render(gfx, mouseX, mouseY, partialTick);
-        addConnectionButton.render(gfx, mouseX, mouseY, partialTick);
         allowPartialButton.green = stagedPartial;
         dontAllowPartialButton.green = !stagedPartial;
-        allowPartialButton.render(gfx, mouseX, mouseY, partialTick);
-        dontAllowPartialButton.render(gfx, mouseX, mouseY, partialTick);
-        confirmButton.render(gfx, mouseX, mouseY, partialTick);
     }
 
     /** Items, hover fill, counts. The fill is a depth-less overlay (vanilla's slot highlight), so a JEI-dragged item
@@ -371,53 +313,38 @@ public class RedstoneRequesterSettingsScreen extends AbstractSimiContainerScreen
     }
 
     @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}
-
-    @Override
     public List<Rect2i> getExtraAreas() {
         return List.of(new Rect2i(panelX + BG_X + BG.getWidth(), panelY + BG.getHeight() - 45, 60, 54));
     }
 
-    // ── Overlay plumbing ─────────────────────────────────────────────────────
-
-    @Override public void onPanelSync() { controller.onPanelSync(); }
-    @Override public FactoryControllerScreen boardScreen() { return controller; }
+    // ── Tick / commit ────────────────────────────────────────────────────────
 
     @Override
     protected void containerTick() {
         super.containerTick();
         addressBox.tick();
-        controller.tickComponentWidgets();
         if (--stockPollCooldown <= 0 && !staged.isEmpty()) {
             stockPollCooldown = 15;
-            menu.send(new RequestStockPacket(menu.controllerPos, requesterPos,
+            menu.send(new RequestStockPacket(menu.controllerPos, componentPos,
                     staged.stream().map(b -> b.stack.copyWithCount(1)).toList()));
         }
     }
 
     @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
-    public void onClose() {
-        Minecraft.getInstance().setScreen(controller);   // commit fires in removed()
-    }
-
-    @Override
     public void removed() {
-        if (!committed) {
-            committed = true;
-            String address = addressBox == null ? openedAddress : addressBox.getValue();
-            if (!sameRequest(staged, openedRequest) || !address.equals(openedAddress) || stagedPartial != openedPartial) {
-                menu.send(new ConfigureRedstoneRequesterPacket(
-                        menu.controllerPos, requesterPos, List.copyOf(staged), address, stagedPartial));
-            }
-        }
-        ScreenSounds.panelClose();
+        commit();
         super.removed();
+    }
+
+    @Override
+    protected void commit() {
+        String address = addressBox == null ? sentAddress : addressBox.getValue();
+        if (sameRequest(staged, sentRequest) && address.equals(sentAddress) && stagedPartial == sentPartial) return;
+        sentRequest = copyOf(staged);
+        sentAddress = address;
+        sentPartial = stagedPartial;
+        menu.send(new ConfigureRedstoneRequesterPacket(
+                menu.controllerPos, componentPos, sentRequest, address, stagedPartial));
     }
 
     private static boolean sameRequest(List<BigItemStack> a, List<BigItemStack> b) {

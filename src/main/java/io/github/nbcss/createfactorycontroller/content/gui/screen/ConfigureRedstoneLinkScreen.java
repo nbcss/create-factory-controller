@@ -2,14 +2,10 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
-import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.content.compat.viewer.IngredientDropTarget;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualRedstoneLinkBehaviour;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.HelpButton;
@@ -40,8 +36,8 @@ import java.util.List;
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener, IngredientDropTarget {
+public class ConfigureRedstoneLinkScreen extends ComponentSettingsScreen<VirtualRedstoneLinkBehaviour>
+        implements IngredientDropTarget {
 
     private static final ResourceLocation PANEL_TEX =
         ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "textures/gui/redstone_link.png");
@@ -56,75 +52,40 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
     // Frequency slots (panel-relative), stacked red-over-blue; items drawn 16×16 at slot+1.
     private static final int RED_X = 87, RED_Y = 26, BLUE_X = 87, BLUE_Y = 44, SLOT = 18;
 
-    private final FactoryControllerScreen controller;
-    private final VirtualComponentPosition linkPos;
-
     // Staged config (committed on close).
     private ItemStack red = ItemStack.EMPTY;
     private ItemStack blue = ItemStack.EMPTY;
     private boolean receive = false;
-    private boolean committed = false;
+    private ItemStack sentRed, sentBlue;
+    private boolean sentReceive;
 
-    private int panelX, panelY;
-    private PlayerInventoryWidget inventoryPanel;
-    private TooltipIconButton relocateButton, addConnectionButton, sendButton, receiveButton, confirmButton;
+    private TooltipIconButton sendButton, receiveButton;
     private InteractiveAreaWidget redArea, blueArea;
 
     public ConfigureRedstoneLinkScreen(FactoryControllerScreen controller, VirtualComponentPosition linkPos) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
-              AllBlocks.REDSTONE_LINK.get().getName());
-        this.controller = controller;
-        this.linkPos = linkPos;
-        if (controller.getMenu().componentAt(linkPos) instanceof VirtualRedstoneLinkBehaviour link) {
+        super(controller, linkPos, VirtualRedstoneLinkBehaviour.class, AllBlocks.REDSTONE_LINK.get().getName());
+        VirtualRedstoneLinkBehaviour link = component();
+        if (link != null) {
             red = link.redFreq.copy();
             blue = link.blueFreq.copy();
             receive = link.receive;
         }
-        ScreenSounds.panelOpen();
+        sentRed = red;
+        sentBlue = blue;
+        sentReceive = receive;
     }
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
+        centerPanel(PANEL_W, PANEL_H + 6 + PlayerInventoryWidget.HEIGHT);
+        addPlayerInventory(panelX + (PANEL_W - PlayerInventoryWidget.WIDTH) / 2, panelY + PANEL_H + 6);
 
-        int blockH = PANEL_H + 6 + PlayerInventoryWidget.HEIGHT;
-        panelX = leftPos + (imageWidth - PANEL_W) / 2;
-        panelY = topPos + (imageHeight - blockH) / 2;
-
-        // Player inventory below the panel; the slot grid follows its background.
-        int invBgX = panelX + (PANEL_W - PlayerInventoryWidget.WIDTH) / 2;
-        int invBgY = panelY + PANEL_H + 6;
-        int originX = invBgX + PlayerInventoryWidget.SLOT_LEFT - leftPos;
-        int hotbarY = (invBgY + PlayerInventoryWidget.HOTBAR_Y) - topPos;
-        inventoryPanel = new PlayerInventoryWidget(invBgX, invBgY, font, playerInventoryTitle);
-        menu.repositionSlots(originX, hotbarY, true);   // full inventory, ghost slot off-screen (we use fake slots)
-
-        relocateButton = new TooltipIconButton(panelX + 8, panelY + 79, AllIcons.I_MOVE_GAUGE);
-        relocateButton.withCallback(() -> {
-            controller.beginRelocateMode(linkPos);
-            Minecraft.getInstance().setScreen(controller);   // commit happens in removed()
-        });
-        relocateButton.setToolTip(Component.translatable("createfactorycontroller.gui.action_relocate"));
-        addWidget(relocateButton);
-
-        // Add-connection: same icon/flow as the recipe screen's "connect input"
-        addConnectionButton = new TooltipIconButton(panelX + 30, panelY + 79, AllIcons.I_ADD);
-        addConnectionButton.withCallback(() -> {
-            controller.beginConnectionMode(linkPos);
-            Minecraft.getInstance().setScreen(controller);   // commit happens in removed()
-        });
-        addConnectionButton.setToolTip(CreateLang.translate("gui.factory_panel.connect_input").component());
-        addWidget(addConnectionButton);
-
+        addRelocateButton(panelX + 8, panelY + 79);
+        addConnectionButton(panelX + 30, panelY + 79);
         sendButton = modeButton(panelX + 120, false, WIRELESS_TRANSMIT, "createfactorycontroller.gui.redstone_link.send_mode");
         receiveButton = modeButton(panelX + 138, true, WIRELESS_RECEIVE, "createfactorycontroller.gui.redstone_link.receive_mode");
-
-        confirmButton = new TooltipIconButton(panelX + 167, panelY + 79, AllIcons.I_CONFIRM);
-        confirmButton.withCallback(() -> Minecraft.getInstance().setScreen(controller));
-        confirmButton.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
-        addWidget(confirmButton);
+        addConfirmButton(panelX + 167, panelY + 79);
 
         addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
                 "andesite", "redstone-link.html"));
@@ -152,14 +113,12 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
     }
 
     private TooltipIconButton modeButton(int x, boolean receiveMode, ResourceLocation sprite, String tooltipKey) {
-        TooltipIconButton button = new TooltipIconButton(x, panelY + 79,
-                (gfx, ix, iy) -> gfx.blitSprite(sprite, ix, iy, 16, 16));
-        button.withCallback(() -> {
-            receive = receiveMode;   // staged
-            ScreenSounds.click();
-        });
+        TooltipIconButton button = addIconButton(x, panelY + 79,
+                (gfx, ix, iy) -> gfx.blitSprite(sprite, ix, iy, 16, 16), () -> {
+                    receive = receiveMode;   // staged
+                    ScreenSounds.click();
+                });
         button.setToolTip(Component.translatable(tooltipKey).withStyle(ChatFormatting.WHITE));
-        addWidget(button);
         return button;
     }
 
@@ -168,43 +127,12 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
         return List.of(new net.minecraft.client.renderer.Rect2i(panelX + 195, panelY + 76, 50, 18));
     }
 
-    @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        controller.tickComponentWidgets();
-    }
-
-    @Override
-    public FactoryControllerScreen boardScreen() {
-        return controller;
-    }
-
-    @Override
-    public void onPanelSync() {
-        controller.onPanelSync();
-    }
-
     // ── Render ───────────────────────────────────────────────────────────────
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
-        renderTooltip(gfx, mouseX, mouseY);   // hovered inventory item
-    }
-
-    @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
-
+    protected void renderPanel(@NotNull GuiGraphics gfx, VirtualRedstoneLinkBehaviour link, int mouseX, int mouseY) {
         RenderSystem.enableBlend();
         gfx.blit(PANEL_TEX, panelX, panelY, 0, 0, PANEL_W, PANEL_H, PANEL_W, PANEL_H);
-        inventoryPanel.render(gfx, mouseX, mouseY, partialTick);
 
         // Redstone Link Model
         GuiGameElement.of(AllBlocks.REDSTONE_LINK.asStack()).scale(3.0).at(0, 0, 100)
@@ -219,13 +147,8 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
         gfx.flush();
         RenderSystem.clear(256, Minecraft.ON_OSX);
 
-        relocateButton.render(gfx, mouseX, mouseY, partialTick);
-        addConnectionButton.render(gfx, mouseX, mouseY, partialTick);
         sendButton.green = !receive;
         receiveButton.green = receive;
-        sendButton.render(gfx, mouseX, mouseY, partialTick);
-        receiveButton.render(gfx, mouseX, mouseY, partialTick);
-        confirmButton.render(gfx, mouseX, mouseY, partialTick);
     }
 
     /** A frequency icon on its colour, as the panel's slots show it. */
@@ -240,13 +163,9 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
 
     @Override
     protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        Component title = getTitle();
-        gfx.drawString(font, title, panelX + PANEL_W / 2 - font.width(title) / 2, panelY + 4, 0x3D3C48, false);
+        drawTitle(gfx, title, panelX + PANEL_W / 2, 0x3D3C48);
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}   // no default container labels
 
     // ── Frequency slots ────────────────────────────────────────────────────────
 
@@ -286,22 +205,17 @@ public class ConfigureRedstoneLinkScreen extends AbstractSimiContainerScreen<Fac
     // ── Commit / close ─────────────────────────────────────────────────────────
 
     @Override
-    public void onClose() {
-        Minecraft.getInstance().setScreen(controller);   // return to the controller; commit fires in removed()
-    }
-
-    @Override
     public void removed() {
         commit();
-        ScreenSounds.panelClose();
         super.removed();
     }
 
-    /** Sends the staged config once (idempotent across the several close paths). */
-    private void commit() {
-        if (committed) return;
-        committed = true;
-        menu.send(new ConfigureRedstoneLinkPacket(
-            menu.controllerPos, linkPos, receive, red, blue));
+    @Override
+    protected void commit() {
+        if (receive == sentReceive && ItemStack.matches(red, sentRed) && ItemStack.matches(blue, sentBlue)) return;
+        sentRed = red;
+        sentBlue = blue;
+        sentReceive = receive;
+        menu.send(new ConfigureRedstoneLinkPacket(menu.controllerPos, componentPos, receive, red, blue));
     }
 }

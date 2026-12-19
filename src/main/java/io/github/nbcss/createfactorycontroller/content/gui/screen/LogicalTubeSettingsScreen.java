@@ -2,15 +2,11 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.AllItems;
-import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.item.TooltipHelper;
 import io.github.nbcss.createfactorycontroller.content.render.ComponentRenderingHelper;
 import io.github.nbcss.createfactorycontroller.content.render.CustomComponentTooltip;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
-import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.LogicalTubeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
@@ -50,8 +46,7 @@ import java.util.List;
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener {
+public class LogicalTubeSettingsScreen extends ComponentSettingsScreen<LogicalTubeBehaviour> {
 
     private static final ResourceLocation PANEL_TEX =   // TEMP: reuse the redstone-link panel texture
         ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "textures/gui/logical_tube.png");
@@ -67,65 +62,38 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
     private static final int TUBE_COL = COLS_PER_SIDE, MID_ROW = 1;
     private static final int MAX_PER_SIDE = COLS_PER_SIDE * 2;    // 5 cols × 2 rows
 
-    private final FactoryControllerScreen controller;
-    private final VirtualComponentPosition tubePos;
-
     private final ComponentRenderingHelper componentRenderingHelper = new ComponentRenderingHelper();
 
-    private int panelX, panelY;
-    private TooltipIconButton relocateButton, addConnectionButton, confirmButton;
     /** One toggle button per {@link LogicalTubeBehaviour.Mode}, ordered as the enum; the live mode glows green. */
     private final java.util.EnumMap<LogicalTubeBehaviour.Mode, TooltipIconButton> modeButtons =
             new java.util.EnumMap<>(LogicalTubeBehaviour.Mode.class);
 
     public LogicalTubeSettingsScreen(FactoryControllerScreen controller, VirtualComponentPosition tubePos) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
-              Component.translatable("createfactorycontroller.component.logical_tube"));
-        this.controller = controller;
-        this.tubePos = tubePos;
-        ScreenSounds.panelOpen();
+        super(controller, tubePos, LogicalTubeBehaviour.class,
+                Component.translatable("createfactorycontroller.component.logical_tube"));
     }
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
+        centerPanel(PANEL_W, PANEL_H);
 
-        panelX = leftPos + (imageWidth - PANEL_W) / 2;
-        panelY = topPos + (imageHeight - PANEL_H) / 2;
-
-        menu.repositionSlots(-2000, -2000, false);
-
-        relocateButton = new TooltipIconButton(panelX + 8, panelY + 79, AllIcons.I_MOVE_GAUGE);
-        relocateButton.withCallback(() -> { controller.beginRelocateMode(tubePos); Minecraft.getInstance().setScreen(controller); });
-        relocateButton.setToolTip(Component.translatable("createfactorycontroller.gui.action_relocate"));
-        addWidget(relocateButton);
-
-        addConnectionButton = new TooltipIconButton(panelX + 30, panelY + 79, AllIcons.I_ADD);
-        addConnectionButton.withCallback(() -> { controller.beginConnectionMode(tubePos); Minecraft.getInstance().setScreen(controller); });
-        addConnectionButton.setToolTip(CreateLang.translate("gui.factory_panel.connect_input").component());
-        addWidget(addConnectionButton);
+        addRelocateButton(panelX + 8, panelY + 79);
+        addConnectionButton(panelX + 30, panelY + 79);
 
         LogicalTubeBehaviour.Mode[] modes = LogicalTubeBehaviour.Mode.values();
         int groupX = panelX + 160 - modes.length * 18 - 4;
         for (int i = 0; i < modes.length; i++) {
             LogicalTubeBehaviour.Mode m = modes[i];
-            ScreenElement element = modeButtonIcon(m);
-            TooltipIconButton button = new TooltipIconButton(groupX + i * 18, panelY + 79, element);
-            button.withCallback(() -> {
-                menu.send(new ConfigureLogicalTubePacket(menu.controllerPos, tubePos, m.name()));
+            TooltipIconButton button = addIconButton(groupX + i * 18, panelY + 79, modeButtonIcon(m), () -> {
+                menu.send(new ConfigureLogicalTubePacket(menu.controllerPos, componentPos, m.name()));
                 ScreenSounds.click();
             });
             button.withTooltip(() -> modeButtonTooltip(m));
             modeButtons.put(m, button);
-            addWidget(button);
         }
 
-        confirmButton = new TooltipIconButton(panelX + 167, panelY + 79, AllIcons.I_CONFIRM);
-        confirmButton.withCallback(() -> Minecraft.getInstance().setScreen(controller));
-        confirmButton.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
-        addWidget(confirmButton);
+        addConfirmButton(panelX + 167, panelY + 79);
 
         addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
                 "rose", "electron-tube.html"));
@@ -172,14 +140,8 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
 
     /** The tube's live mode (fallback OR if it's gone) — committed immediately, so this reflects the server state. */
     private LogicalTubeBehaviour.Mode currentMode() {
-        LogicalTubeBehaviour t = tube();
+        LogicalTubeBehaviour t = component();
         return t != null ? t.getMode() : LogicalTubeBehaviour.Mode.OR;
-    }
-
-    /** Green-highlights the live mode's button (refreshed each frame, since the mode syncs back asynchronously). */
-    private void refreshModeButtons() {
-        LogicalTubeBehaviour.Mode current = currentMode();
-        modeButtons.forEach((m, b) -> b.green = m == current);
     }
 
     private List<FormattedCharSequence> modeButtonTooltip(LogicalTubeBehaviour.Mode m) {
@@ -209,12 +171,8 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
 
     // ── Tube state ────────────────────────────────────────────
 
-    private LogicalTubeBehaviour tube() {
-        return menu.componentAt(tubePos) instanceof LogicalTubeBehaviour t ? t : null;
-    }
-
     private List<Connection> inputs() {
-        LogicalTubeBehaviour t = tube();
+        LogicalTubeBehaviour t = component();
         if (t == null) return List.of();
         List<Connection> l = new ArrayList<>(t.incomingConnections());
         l.sort(Comparator.comparingInt((Connection c) -> c.from.x()).thenComparingInt(c -> c.from.y()));
@@ -222,7 +180,7 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
     }
 
     private List<Connection> outputs() {
-        LogicalTubeBehaviour t = tube();
+        LogicalTubeBehaviour t = component();
         if (t == null) return List.of();
         List<Connection> l = new ArrayList<>(t.outgoingConnections());
         l.sort(Comparator.comparingInt((Connection c) -> c.to.x()).thenComparingInt(c -> c.to.y()));
@@ -232,10 +190,7 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
     // ── Render ────────────────────────────────────────────────────────────────────
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        if (tube() == null) { Minecraft.getInstance().setScreen(controller); return; }   // tube removed externally
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
-
+    protected void renderPanel(@NotNull GuiGraphics gfx, LogicalTubeBehaviour tube, int mouseX, int mouseY) {
         RenderSystem.enableBlend();
         gfx.blit(PANEL_TEX, panelX, panelY, 0, 0, PANEL_W, PANEL_H, PANEL_W, PANEL_H);
 
@@ -249,7 +204,7 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
 
         RenderSystem.enableBlend();
         gfx.blitSprite(
-                LOGIC_GATE_ICON_PREFIX.withSuffix(currentMode().name().toLowerCase()),
+                LOGIC_GATE_ICON_PREFIX.withSuffix(tube.getMode().name().toLowerCase()),
                 cellScreenX(TUBE_COL), cellScreenY(MID_ROW), 16 ,16);
 
         gfx.flush();
@@ -258,11 +213,7 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
         // Decorative electron tube item on the right (off-panel), like the link model.
         GuiGameElement.of(AllItems.ELECTRON_TUBE.asStack()).scale(2.0).at(0, 0, 100).render(gfx, panelX + 206, panelY + 67);
 
-        relocateButton.render(gfx, mouseX, mouseY, partialTick);
-        addConnectionButton.render(gfx, mouseX, mouseY, partialTick);
-        refreshModeButtons();   // track the live mode (synced back asynchronously)
-        modeButtons.values().forEach(b -> b.render(gfx, mouseX, mouseY, partialTick));
-        confirmButton.render(gfx, mouseX, mouseY, partialTick);
+        modeButtons.forEach((mode, button) -> button.green = mode == tube.getMode());
     }
 
     /** Draws every wire in the middle band, ordered INACTIVE → UNPOWERED → POWERED so powered wires sit on top. */
@@ -344,13 +295,9 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
 
     @Override
     protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        Component title = getTitle();
-        gfx.drawString(font, title, panelX + PANEL_W / 2 - font.width(title) / 2, panelY + 4, 0x741A41, false);
+        drawTitle(gfx, title, panelX + PANEL_W / 2, 0x741A41);
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}
 
     @Override
     public List<net.minecraft.client.renderer.Rect2i> getExtraAreas() {
@@ -413,34 +360,5 @@ public class LogicalTubeSettingsScreen extends AbstractSimiContainerScreen<Facto
         int x = (int) Math.floor(mouseX) - cellScreenX(TUBE_COL);
         int y = (int) Math.floor(mouseY) - cellScreenY(MID_ROW);
         return x >= 0 && x < CELL && y >= 0 && y < CELL;
-    }
-
-
-    // ── Overlay plumbing ─────────────────────
-
-    @Override public void onPanelSync() { controller.onPanelSync(); }
-    @Override public FactoryControllerScreen boardScreen() { return controller; }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        controller.tickComponentWidgets();
-    }
-
-    @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
-    public void onClose() {
-        Minecraft.getInstance().setScreen(controller);
-    }
-
-    @Override
-    public void removed() {
-        ScreenSounds.panelClose();
-        super.removed();
     }
 }

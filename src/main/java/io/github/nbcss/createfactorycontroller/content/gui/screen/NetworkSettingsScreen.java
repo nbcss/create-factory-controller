@@ -2,16 +2,13 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.utility.CreateLang;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.compat.viewer.IngredientDropTarget;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.InteractiveAreaWidget;
-import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconButton;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettings;
 import io.github.nbcss.createfactorycontroller.content.packet.SetNetworkSettingsPacket;
@@ -43,8 +40,7 @@ import java.util.UUID;
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener, IngredientDropTarget {
+public class NetworkSettingsScreen extends ControllerOverlayScreen implements IngredientDropTarget {
 
     private static final ResourceLocation PANEL_SPRITE =
         ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "network_settings/frame");
@@ -67,23 +63,15 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
     private static final int ICON_X = 22, ICON_Y = 28, ICON_SIZE = 16;
     private static final int NAME_X = 46, NAME_Y = 28, NAME_W = 138, NAME_H = 16;
 
-    private final FactoryControllerScreen controller;
     private final UUID network;
 
     /** Staged icon copied into the network settings on commit (empty ⇒ default icon). */
     private ItemStack icon = ItemStack.EMPTY;
     private EditBox nameBox;
-    private TooltipIconButton clearButton;
-    private TooltipIconButton confirmButton;
     private InteractiveAreaWidget iconArea;
 
-    private int panelX, panelY;
-    private PlayerInventoryWidget inventoryPanel;
-
     public NetworkSettingsScreen(FactoryControllerScreen controller, UUID network) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
-              Component.translatable("createfactorycontroller.gui.network_settings"));
-        this.controller = controller;
+        super(controller, Component.translatable("createfactorycontroller.gui.network_settings"));
         this.network = network;
         this.icon = controller.getMenu().networkIcon(network).copy();
         ScreenSounds.panelOpen();
@@ -95,30 +83,14 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
+        centerPanel(PANEL_W, PANEL_H + PlayerInventoryWidget.HEIGHT);
+        addPlayerInventory(panelX + (PANEL_W - PlayerInventoryWidget.WIDTH) / 2, panelY + PANEL_H + 6);
 
-        int blockH = PANEL_H + PlayerInventoryWidget.HEIGHT;
-        panelX = leftPos + (imageWidth - PANEL_W) / 2;
-        panelY = topPos + (imageHeight - blockH) / 2;
-
-        int invBgX = panelX + (PANEL_W - PlayerInventoryWidget.WIDTH) / 2;
-        int invBgY = panelY + PANEL_H + 6;
-        int originX = invBgX + PlayerInventoryWidget.SLOT_LEFT - leftPos;                    // slot grid origin
-        int hotbarY = (invBgY + PlayerInventoryWidget.HOTBAR_Y) - topPos;    // hotbar row
-        inventoryPanel = new PlayerInventoryWidget(invBgX, invBgY, font, playerInventoryTitle);
-        menu.repositionSlots(originX, hotbarY, true);
-
-        clearButton = new TooltipIconButton(panelX + PANEL_W - 47, panelY + PANEL_H - 24, AllIcons.I_TRASH);
-        clearButton.withCallback(this::clearToDefault);
-        clearButton.setToolTip(CreateLang.translate("gui.factory_panel.reset").component());
-        addWidget(clearButton);
-
-        confirmButton = new TooltipIconButton(panelX + PANEL_W - 25, panelY + PANEL_H - 24, AllIcons.I_CONFIRM);
-        confirmButton.withCallback(this::returnToController);
-        confirmButton.setToolTip(CommonComponents.GUI_DONE);
-        addWidget(confirmButton);
+        addIconButton(panelX + PANEL_W - 47, panelY + PANEL_H - 24, AllIcons.I_TRASH, this::clearToDefault)
+                .setToolTip(CreateLang.translate("gui.factory_panel.reset").component());
+        addIconButton(panelX + PANEL_W - 25, panelY + PANEL_H - 24, AllIcons.I_CONFIRM, this::onClose)
+                .setToolTip(CommonComponents.GUI_DONE);
 
         String currentName = nameBox != null ? nameBox.getValue() : menu.networkSettings(network).name();
         nameBox = new EditBox(font,
@@ -158,29 +130,7 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
                     }
                     return !nameBox.isMouseOver(mouseX, mouseY);
                 }));
-        addWidget(nameBox);
-    }
-
-    @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        controller.tickComponentWidgets();
-    }
-
-    @Override
-    public FactoryControllerScreen boardScreen() {
-        return controller;
-    }
-
-    @Override
-    public void onPanelSync() {
-        controller.onPanelSync();
+        addRenderableWidget(nameBox);
     }
 
     @Override
@@ -201,11 +151,6 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
         nameBox.setFocused(false);
         icon = ItemStack.EMPTY;
         ScreenSounds.click();
-    }
-
-    private void returnToController() {
-        commit();
-        Minecraft.getInstance().setScreen(controller);
     }
 
     private void commit() {
@@ -232,19 +177,10 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
     // ── Render ────────────────────────────────────────────────────────────────
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
-        renderTooltip(gfx, mouseX, mouseY);   // hovered inventory item
-    }
-
-    @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
-
+    protected void renderPanel(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
         TiledSpriteRenderer.create(PANEL_SPRITE).render(gfx, panelX, panelY, PANEL_W, PANEL_H - PANEL_BOTTOM_H + 1);
         TiledSpriteRenderer.create(PANEL_BOTTOM_SPRITE).render(gfx, panelX, panelY + PANEL_H - PANEL_BOTTOM_H, PANEL_W, PANEL_BOTTOM_H);
         TiledSpriteRenderer.create(PANEL_BOTTOM_VDIV).render(gfx, panelX + PANEL_W - 53, panelY + PANEL_H - PANEL_BOTTOM_H, 2, PANEL_BOTTOM_H);
-        inventoryPanel.render(gfx, mouseX, mouseY, partialTick);
 
         // Icon slot
         renderNetworkIcon(gfx, new NetworkSettings(network, "", icon), panelX + ICON_X, panelY + ICON_Y);
@@ -255,10 +191,6 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
         // Name box
         TiledSpriteRenderer.create(ELEMENT_BORDER_SPRITE).render(gfx, panelX + NAME_X - 2, panelY + NAME_Y - 2, NAME_W + 4, NAME_H + 4);
         TiledSpriteRenderer.create(INPUT_FIELD_SPRITE).render(gfx, panelX + NAME_X - 1 , panelY + NAME_Y - 1, NAME_W + 2, NAME_H + 2);
-
-        clearButton.render(gfx, mouseX, mouseY, partialTick);
-        confirmButton.render(gfx, mouseX, mouseY, partialTick);
-        nameBox.render(gfx, mouseX, mouseY, partialTick);
     }
 
     private void renderNetworkIcon(GuiGraphics gfx, NetworkSettings settings, int x, int y) {
@@ -279,13 +211,9 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
 
     @Override
     protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        Component title = getTitle();
-        gfx.drawString(font, title, panelX + PANEL_W / 2 - font.width(title) / 2, panelY + 4, 0x3D3C48, false);
+        drawTitle(gfx, title, panelX + PANEL_W / 2, 0x3D3C48);
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}   // no default container labels
 
     // ── Input ────────────────────────────────────────────────────────────────
 
@@ -307,7 +235,8 @@ public class NetworkSettingsScreen extends AbstractSimiContainerScreen<FactoryCo
 
     @Override
     public void onClose() {
-        returnToController();   // return to the controller without closing the shared container
+        commit();
+        super.onClose();
     }
 
     @Override

@@ -87,9 +87,6 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
     private final LerpedFloat scroll = LerpedFloat.linear().startWithValue(0);
     private boolean scrollHandleActive;
 
-    /** Green gutter button that returns to the Stock Keeper; only present (and only built) when Deployer is absent. */
-    private TooltipIconButton backButton;
-
     private WeakReference<LivingEntity> stockKeeper = new WeakReference<>(null);
     private WeakReference<BlazeBurnerBlockEntity> blaze = new WeakReference<>(null);
     private final List<int[]> cancelButtons = new ArrayList<>();
@@ -125,13 +122,12 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
         findKeeper();
 
         // Without Deployer there's no tab strip — add a green gutter button that returns to the Stock Keeper.
-        backButton = null;
         if (!DeployerCompat.isLoaded()) {
-            backButton = new TooltipIconButton(gutterButtonX(leftPos), gutterButtonY(topPos), PRODUCTION_ORDER_ICON);
+            TooltipIconButton backButton = new TooltipIconButton(gutterButtonX(leftPos), gutterButtonY(topPos), PRODUCTION_ORDER_ICON);
             backButton.green = true;   // green = currently on the Production Orders page
             backButton.withCallback(() -> { if (minecraft != null) minecraft.setScreen(host); });
             backButton.setToolTip(Component.translatable("createfactorycontroller.gui.production_orders"));
-            addWidget(backButton);
+            addRenderableWidget(backButton);
         }
         addRenderableWidget(new HelpButton(leftPos + WINDOW_W - HelpButton.WIDTH - 13, topPos + 3,
                 "stock_keeper", "production-orders.html"));
@@ -401,8 +397,6 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
         if (DeployerCompat.isLoaded())
             ProductionOrdersStrip.render(host, gfx, mouseX, mouseY, partialTicks);
-        else if (backButton != null)
-            backButton.render(gfx, mouseX, mouseY, partialTicks);
 
         if (mouseY >= viewTop() && mouseY < viewBottom())
             for (SlotTip tip : slotTips)
@@ -434,9 +428,6 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
         return tooltip.build();
     }
 
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics gfx, int mouseX, int mouseY) {}   // no default container labels
-
     // ── Input ───────────────────────────────────────────────────────────────
 
     @Override
@@ -456,7 +447,6 @@ public class ProductionOrdersScreen extends AbstractSimiContainerScreen<StockKee
                 dragScrollTo(mouseY);
                 return true;
             }
-            if (backButton != null && backButton.mouseClicked(mouseX, mouseY, button)) return true;
         }
         if (DeployerCompat.isLoaded()) {
             int result = ProductionOrdersStrip.mouseClicked(host, mouseX, mouseY, button);

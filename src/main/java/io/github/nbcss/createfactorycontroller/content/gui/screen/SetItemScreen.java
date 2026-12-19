@@ -3,14 +3,11 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.gui.AllIcons;
-import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.item.TooltipHelper;
 import io.github.nbcss.createfactorycontroller.content.render.ResourceIconRenderer;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.lang.FontHelper;
-import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
-import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import io.github.nbcss.createfactorycontroller.content.compat.viewer.IngredientDropTarget;
@@ -45,19 +42,16 @@ import java.util.List;
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
-public class SetItemScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
-        implements PanelSyncListener, IngredientDropTarget {
+public class SetItemScreen extends ComponentSettingsScreen<VirtualGaugeBehaviour>
+        implements IngredientDropTarget {
 
     private static final int FILTER_SLOT_SIZE = 16;
 
-    private final FactoryControllerScreen controller;
-    private final VirtualComponentPosition gaugePos;
     private final VirtualGaugeBehaviour behaviour;
     private GaugeStyleData style = GaugeStyleData.DEFAULT;
     /** Staged filter copied into the gauge when the screen closes. */
     private ItemStack filter = ItemStack.EMPTY;
 
-    private TooltipIconButton confirm;
     private TooltipIconButton relocateButton;
     /** Two-button mode toggle (an exact copy of Create's brass-filter respect/ignore-data buttons): respect
      *  vs ignore the filter item's NBT/data. Hidden entirely for a fluid filter. */
@@ -73,72 +67,37 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
     private final Component ignoreDataDesc = CreateLang.translateDirect("gui.filter.ignore_data.description");
     private List<Rect2i> extraAreas = Collections.emptyList();
 
-    private int panelX, panelY;
-    private PlayerInventoryWidget inventoryPanel;
-
-
     public SetItemScreen(FactoryControllerScreen controller, VirtualGaugeBehaviour behaviour) {
-        super(controller.getMenu(), Minecraft.getInstance().player.getInventory(),
-              CreateLang.translate("gui.factory_panel.place_item_to_monitor").component());
-        this.controller = controller;
+        super(controller, behaviour.position(), VirtualGaugeBehaviour.class,
+                CreateLang.translate("gui.factory_panel.place_item_to_monitor").component());
         this.behaviour = behaviour;
-        this.gaugePos = behaviour.position();
-        this.ignoreData = false;
-        /** Chime when the overlay opens — played client-side for this player only. */
-        ScreenSounds.panelOpen();
     }
 
     @Override
     protected void init() {
-        setWindowSize(controller.guiWidth(), controller.guiHeight());
-        setWindowOffset(0, 0);
         super.init();
 
         style = GaugeStyleData.of(behaviour);
 
         AllGuiTextures bg = AllGuiTextures.FACTORY_GAUGE_SET_ITEM;
         int blockW = bg.getWidth();
-        int blockH = bg.getHeight() + PlayerInventoryWidget.HEIGHT;
-        panelX = leftPos + (imageWidth - blockW) / 2;
-        panelY = topPos + (imageHeight - blockH) / 2;
-
-        int invBgX = panelX + (blockW - PlayerInventoryWidget.WIDTH) / 2;
-        int invBgY = panelY + bg.getHeight() + 6;
-        int originX = invBgX + PlayerInventoryWidget.SLOT_LEFT - leftPos;  // slot grid origin
-        int hotbarY = (invBgY + PlayerInventoryWidget.HOTBAR_Y) - topPos;  // hotbar row
-        inventoryPanel = new PlayerInventoryWidget(invBgX, invBgY, font, playerInventoryTitle);
-
-        menu.repositionSlots(originX, hotbarY, true);
+        centerPanel(blockW, bg.getHeight() + PlayerInventoryWidget.HEIGHT);
+        addPlayerInventory(panelX + (blockW - PlayerInventoryWidget.WIDTH) / 2, panelY + bg.getHeight() + 6);
 
         int buttonY = panelY + AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getHeight() - 25;
 
         // why create's confirm button doesn't have tooltip here? it is inconsistent :/
-        confirm = new TooltipIconButton(panelX + AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getWidth() - 40,
-                buttonY, AllIcons.I_CONFIRM);
-        confirm.withCallback(this::returnToController);
-        confirm.setToolTip(CreateLang.translate("gui.factory_panel.save_and_close").component());
-        addWidget(confirm);
-
-        relocateButton = new TooltipIconButton(panelX + 3, buttonY, AllIcons.I_MOVE_GAUGE);
-        relocateButton.withCallback(() -> {
-            menu.send(new GaugeSetItemPacket(
-                    menu.controllerPos, gaugePos, filter.copy(), ignoreData));
-            controller.beginRelocateMode(gaugePos);
-            Minecraft.getInstance().setScreen(controller);
-        });
-        relocateButton.setToolTip(Component.translatable("createfactorycontroller.gui.action_relocate"));
-        addWidget(relocateButton);
+        addConfirmButton(panelX + AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getWidth() - 40, buttonY);
+        relocateButton = addRelocateButton(panelX + 3, buttonY);
 
         // Respect-/ignore-data toggle
         int ignoreDataX = panelX + 97;
-        respectDataButton = new TooltipIconButton(ignoreDataX, buttonY, AllIcons.I_RESPECT_NBT);
-        respectDataButton.withCallback(() -> { ignoreData = false; updateIgnoreDataButtons(); });
+        respectDataButton = addIconButton(ignoreDataX, buttonY, AllIcons.I_RESPECT_NBT,
+                () -> { ignoreData = false; updateIgnoreDataButtons(); });
         respectDataButton.withTooltip(() -> dataButtonTooltip(respectDataName, respectDataDesc));
-        addWidget(respectDataButton);
-        ignoreDataButton = new TooltipIconButton(ignoreDataX + 18, buttonY, AllIcons.I_IGNORE_NBT);
-        ignoreDataButton.withCallback(() -> { ignoreData = true; updateIgnoreDataButtons(); });
+        ignoreDataButton = addIconButton(ignoreDataX + 18, buttonY, AllIcons.I_IGNORE_NBT,
+                () -> { ignoreData = true; updateIgnoreDataButtons(); });
         ignoreDataButton.withTooltip(() -> dataButtonTooltip(ignoreDataName, ignoreDataDesc));
-        addWidget(ignoreDataButton);
 
         addRenderableWidget(new HelpButton(panelX + blockW - HelpButton.WIDTH - 20, panelY + 3,
                 style.helpPalette(), "factory-gauge.html"));
@@ -185,59 +144,21 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
         return tip.build();
     }
 
-    @Override
-    public void resize(@NotNull Minecraft minecraft, int width, int height) {
-        controller.resize(minecraft, width, height);
-        super.resize(minecraft, width, height);
-    }
-
     // ── Layout (tunable to the FACTORY_GAUGE_SET_ITEM texture) ────────────────
     private int filterX()   { return panelX + AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getWidth() / 2 - 18; }
     private int filterY()   { return panelY + 28; }
 
-    @Override
-    public FactoryControllerScreen boardScreen() {
-        return controller;
-    }
-
-    @Override
-    public void onPanelSync() {
-        controller.onPanelSync();
-    }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        controller.tickComponentWidgets();
-    }
-
     // ── Render ───────────────────────────────────────────────────────────────
 
-
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        super.render(gfx, mouseX, mouseY, partialTick);
-        renderTooltip(gfx, mouseX, mouseY);
-    }
-
-    @Override
-    protected void renderBg(@NotNull GuiGraphics gfx, float partialTick, int mouseX, int mouseY) {
-        controller.renderBoard(gfx, -1, -1, partialTick, true);
-
+    protected void renderPanel(@NotNull GuiGraphics gfx, VirtualGaugeBehaviour gauge, int mouseX, int mouseY) {
         AllGuiTextures bg = AllGuiTextures.FACTORY_GAUGE_SET_ITEM;
         RenderSystem.enableBlend();
         style.setFilterBg().blit(gfx, panelX - 5, panelY, bg.getWidth(), bg.getHeight());
-        inventoryPanel.render(gfx, mouseX, mouseY, partialTick);
-
-        confirm.render(gfx, mouseX, mouseY, partialTick);
-        relocateButton.render(gfx, mouseX, mouseY, partialTick);
-        respectDataButton.render(gfx, mouseX, mouseY, partialTick);
-        ignoreDataButton.render(gfx, mouseX, mouseY, partialTick);
-
         renderFilter(gfx, mouseX, mouseY);
 
         // Decorative gauge model.
-        GuiGameElement.of(behaviour.getItem()).scale(3)
+        GuiGameElement.of(gauge.getItem()).scale(3)
                 .render(gfx, panelX + 180, panelY + 48);
     }
 
@@ -249,9 +170,7 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
 
     @Override
     protected void renderForeground(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        gfx.drawString(font, title,
-                panelX + AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getWidth() / 2 - font.width(title) / 2 - 5,
-                panelY + 4, 0x3D3C48, false);
+        drawTitle(gfx, title, panelX + AllGuiTextures.FACTORY_GAUGE_SET_ITEM.getWidth() / 2 - 5, 0x3D3C48);
         super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
 
@@ -268,20 +187,8 @@ public class SetItemScreen extends AbstractSimiContainerScreen<FactoryController
     }
 
     @Override
-    public void onClose() {
-        returnToController();
-    }
-
-    @Override
-    public void removed() {
-        ScreenSounds.panelClose();
-        super.removed();
-    }
-
-    private void returnToController() {
-        menu.send(new GaugeSetItemPacket(
-                menu.controllerPos, gaugePos, filter.copy(), ignoreData));
-        Minecraft.getInstance().setScreen(controller);
+    protected void commit() {
+        menu.send(new GaugeSetItemPacket(menu.controllerPos, componentPos, filter.copy(), ignoreData));
     }
 
     private void setFilterFromCarried(ItemStack source, int mouseButton, boolean allowClear) {
