@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-08-15 11:43+1000\n"
+"POT-Creation-Date: 2026-12-14 03:58+1100\n"
 "PO-Revision-Date: 2026-09-04 12:27+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/components/zh_Hans/>\n"
@@ -17,24 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 2026.7.1\n"
-
-#. type: Table
-#: ../src/index.adoc:14 ../src/components.adoc:14
-#, no-wrap
-msgid "xref:factory-gauge.adoc[Factory Gauge]"
-msgstr "xref:factory-gauge.adoc[工厂仪表]"
-
-#. type: Table
-#: ../src/index.adoc:15 ../src/components.adoc:29
-#, no-wrap
-msgid "xref:electron-tube.adoc[Electron Tube]"
-msgstr "xref:electron-tube.adoc[电子管]"
-
-#. type: Table
-#: ../src/index.adoc:16 ../src/components.adoc:24
-#, no-wrap
-msgid "xref:redstone-link.adoc[Redstone Link]"
-msgstr "xref:redstone-link.adoc[无线红石信号终端]"
 
 #. type: Title =
 #: ../src/components.adoc:1
@@ -77,6 +59,12 @@ msgstr "xref:blueprint.adoc#import-world[可从世界导入]"
 msgid "image:icon-factory-gauge.png[width=32,height=32]"
 msgstr "image:icon-factory-gauge.png[width=32,height=32]"
 
+#. type: #manual-toc
+#: ../src/components.adoc:14 ../src/index.adoc:25
+#, no-wrap
+msgid "xref:factory-gauge.adoc[Factory Gauge]"
+msgstr "xref:factory-gauge.adoc[工厂仪表]"
+
 #. type: Table
 #: ../src/components.adoc:15 ../src/components.adoc:25
 #: ../src/components.adoc:30
@@ -116,11 +104,23 @@ msgstr "Create: Repackaged"
 msgid "image:icon-redstone-link.png[width=32,height=32]"
 msgstr "image:icon-redstone-link.png[width=32,height=32]"
 
+#. type: #manual-toc
+#: ../src/components.adoc:24 ../src/index.adoc:27
+#, no-wrap
+msgid "xref:redstone-link.adoc[Redstone Link]"
+msgstr "xref:redstone-link.adoc[无线红石信号终端]"
+
 #. type: Table
 #: ../src/components.adoc:28
 #, no-wrap
 msgid "image:icon-electron-tube.png[width=32,height=32]"
 msgstr "image:icon-electron-tube.png[width=32,height=32]"
+
+#. type: #manual-toc
+#: ../src/components.adoc:29 ../src/index.adoc:26
+#, no-wrap
+msgid "xref:electron-tube.adoc[Electron Tube]"
+msgstr "xref:electron-tube.adoc[电子管]"
 
 #. type: Table
 #: ../src/components.adoc:31
