@@ -1,0 +1,63 @@
+= Simple Redstone Components
+:xrefstyle: short
+
+Several redstone components can be placed in factory controllers to perform simple tasks.
+
+[#lever]
+== Lever
+
+.Levers in their off and on states
+image::lever-states.png[ ,128,64]
+
+Outputs a constant redstone signal. Left-click to toggle. Right-click to open its settings screen.
+
+[#stone-button]
+== Stone Button
+
+.A stone button
+image::stone-button.png[ ,64,64]
+
+Outputs a redstone signal while pressed. Hold with the left mouse button to press. Right-click to open its settings screen.
+
+[#pulse-repeater]
+== Pulse Repeater
+
+.A pulse repeater
+image::pulse-repeater.png[ ,64,64]
+
+Receives a redstone signal. When powered, delays by a configurable interval, then outputs a redstone signal for 2 ticks. Input is ignored during the delay and output.
+
+Click to open its settings screen.
+
+[#figure-pulse-repeater-settings]
+.Pulse repeater settings
+image::pulse-repeater-settings.svg[ ,384,158]
+
+❶ Redstone interval::
+The configured interval. Scroll to change.
+
+❷ Time unit::
+Time unit of the interval. Scroll to selected between: ticks/seconds/minutes.
+
+❸ Invert output::
+Whether to invert the output. Click to toggle.
+
+[#pulse-extender]
+== Pulse Extender
+
+.A pulse extender
+image::pulse-extender.png[ ,64,64]
+
+Receives a redstone signal. When powered, starts outputting a redstone signal after 2 ticks. When stopped being powered, continues outputting the signal for 1 tick plus the configured interval.
+
+Click to open its settings screen, which is identical to <<figure-pulse-repeater-settings>>.
+
+[#pulse-timer]
+== Pulse Timer
+
+.A pulse timer
+image::pulse-timer.png[ ,64,64]
+
+Outputs a redstone signal pulse every configurable interval. Each pulse lasts 2 ticks, or when the interval is 2 ticks, lasts 1 tick. When powered, this behaviour is disabled. When stopped being powered, the cycle is reset.
+
+Click to open its settings screen, which is identical to <<figure-pulse-repeater-settings>>.

@@ -43,4 +43,29 @@ Some items can be placed inside a factory controller. Once placed, they are refe
 | xref:arithmetic-tube.adoc[Arithmetic Tube]
 | This mod
 | No
+
+^| image:icon-lever.png[width=32,height=32]
+| xref:simple-redstone-components.adoc#lever[Lever]
+| Minecraft
+| No
+
+^| image:icon-stone-button.png[width=32,height=32]
+| xref:simple-redstone-components.adoc#stone-button[Stone Button]
+| Minecraft
+| No
+
+^| image:icon-pulse-repeater.png[width=32,height=32]
+| xref:simple-redstone-components.adoc#pulse-repeater[Pulse Repeater]
+| Create
+| No
+
+^| image:icon-pulse-extender.png[width=32,height=32]
+| xref:simple-redstone-components.adoc#pulse-extender[Pulse Extender]
+| Create
+| No
+
+^| image:icon-pulse-timer.png[width=32,height=32]
+| xref:simple-redstone-components.adoc#pulse-timer[Pulse Timer]
+| Create
+| No
 |===

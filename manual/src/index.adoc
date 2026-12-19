@@ -26,6 +26,7 @@ This manual corresponds to version {mod-version} of the mod. Information may be 
 .. xref:redstone-link.adoc[Redstone Link]
 .. xref:electron-tube.adoc[Electron Tube]
 .. xref:arithmetic-tube.adoc[Arithmetic Tube]
+.. xref:simple-redstone-components.adoc[Simple Redstone Components]
 . xref:remote-terminal.adoc[Remote Terminal]
 . xref:blueprint.adoc[Blueprint]
 . xref:production-orders.adoc[Production Orders]
