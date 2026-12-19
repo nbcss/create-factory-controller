@@ -40,7 +40,6 @@ msgstr "xref:electron-tube.adoc[Электронная Лампа]"
 #. type: #manual-toc
 #: ../src/components.adoc:39 ../src/index.adoc:29
 #, fuzzy, no-wrap
-#| msgid "xref:electron-tube.adoc[Electron Tube]"
 msgid "xref:arithmetic-tube.adoc[Arithmetic Tube]"
 msgstr "xref:electron-tube.adoc[Электронная Лампа]"
 
@@ -109,6 +108,3 @@ msgstr "xref:blueprint.adoc[Чертёж]"
 #: ../src/index.adoc:31
 msgid "xref:production-orders.adoc[Production Orders]"
 msgstr "xref:production-orders.adoc[Производственные Заказы]"
-
-#~ msgid "xref:display-link.adoc[Display Link]"
-#~ msgstr "xref:display-link.adoc[Передатчик Информации]"

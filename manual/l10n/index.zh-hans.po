@@ -103,6 +103,3 @@ msgstr "xref:blueprint.adoc[蓝图]"
 #: ../src/index.adoc:31
 msgid "xref:production-orders.adoc[Production Orders]"
 msgstr "xref:production-orders.adoc[生产订单]"
-
-#~ msgid "xref:display-link.adoc[Display Link]"
-#~ msgstr "xref:display-link.adoc[显示链接器]"

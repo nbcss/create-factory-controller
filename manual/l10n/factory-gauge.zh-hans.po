@@ -839,17 +839,3 @@ msgstr "带有不同 NBT 数据的物品无法互相堆叠。因此，当一个<
 #: ../src/factory-gauge.adoc:345
 msgid "If either <<crafting,mechanical crafting>> or <<arrange-ingredient,custom arrangement>> is enabled, the behaviour is different. Each item stack defined in the recipe must consist of items with identical NBT data. For a unique set of NBT data possessed by N items in storage, items with this set of NBT data are only sent if N is sufficient to fill one ingredient stack."
 msgstr "如果启用了<<crafting,动力合成>>或<<arrange-ingredient,自定义布局>>，行为则会有所不同。配方中定义的每组物品都必须由具有相同 NBT 数据的物品组成。对于库存中的每种被 N 个物品所持有的 NBT 数据，只有当 N 足以填满配方中的一组材料时，这些物品才会被发送。"
-
-#, no-wrap
-#~ msgid "Yes"
-#~ msgstr "是"
-
-#~ msgid "When using Create: Repackaged, place fluid gauges provided by this mod to monitor and produce fluids. Fluids may be set in the <<figure-set-item,\"set item\" screen>> by clicking the filter slot while holding a bucket of fluid or by dragging a fluid entry from JEI."
-#~ msgstr "使用 Create: Repackaged 时，需要放置该模组提供的流体仪表来监测和生产流体。在<<figure-set-item,“设置物品”界面>>中，手持装有目标流体的桶并点击过滤槽，或直接从 JEI 拖入流体条目。"
-
-#~ msgid "In this mode, the target amount (❶) cannot be modified manually. It is automatically set according to downstream [#term-demand]_demand_, that is, the total quantity of the items produced by this gauge defined in the <<term-recipe,recipes>> of all currently <<term-active,active>> consumer gauges."
-#~ msgstr "在此模式下，目标数量（❶）不能手动修改，而是根据下游[#term-demand]__需求__自动计算。即此仪表所生产的物品作为材料在所有当前<<term-active,启动>>的消费端仪表的<<term-recipe,配方>>中所定义的数量总和。"
-
-#, no-wrap
-#~ msgid "Maximum request multiplier"
-#~ msgstr "最大请求倍率"

@@ -75,4 +75,4 @@ Site search requires a local HTTP server.
 
 == Writing Source Documents
 
-Update translation files after making changes: `bundle exec rake po4a:update && git restore "l10n/*.po"`
+Update translation files after making changes: `bundle exec rake po4a:update`

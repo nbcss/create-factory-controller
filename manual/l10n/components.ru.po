@@ -151,7 +151,6 @@ msgstr ""
 #. type: #manual-toc
 #: ../src/components.adoc:39 ../src/index.adoc:22
 #, fuzzy, no-wrap
-#| msgid "xref:electron-tube.adoc[Electron Tube]"
 msgid "xref:arithmetic-tube.adoc[Arithmetic Tube]"
 msgstr "xref:electron-tube.adoc[Электронная Лампа]"
 
