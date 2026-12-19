@@ -2,6 +2,7 @@ package io.github.nbcss.createfactorycontroller.content.render;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.nbcss.createfactorycontroller.ClientConfig;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import net.createmod.catnip.platform.NeoForgeCatnipServices;
 import net.minecraft.CrashReport;
@@ -54,12 +55,17 @@ public final class ResourceIconRenderer {
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.getProfiler().push("ResourceIconRenderer");
 
-            PoseStack.Pose itemPose = pose.last().copy();
-            itemPose.pose().translate(x + 8, y + 8, 0);
-
             FluidStack fluid = FluidCompat.getFilterFluid(stack);
             BakedModel model = fluid.isEmpty()
                     ? minecraft.getItemRenderer().getModel(stack, minecraft.level, minecraft.player, 0) : null;
+            if (model != null && ClientConfig.fastIconRendering()
+                    && ItemIconAtlas.add(pose.last().pose(), stack, model, x, y)) {
+                minecraft.getProfiler().pop();
+                return;
+            }
+
+            PoseStack.Pose itemPose = pose.last().copy();
+            itemPose.pose().translate(x + 8, y + 8, 0);
             (model != null && model.usesBlockLight() ? blockLitItems : flatItems)
                     .add(new BatchRenderedItem(stack, itemPose, fluid, model));
 
@@ -70,6 +76,7 @@ public final class ResourceIconRenderer {
         public void flush(GuiGraphics graphics) {
             Minecraft.getInstance().getProfiler().push("ResourceIconRenderer");
 
+            ItemIconAtlas.flush();
             Lighting.setupForFlatItems();
             render(graphics, flatItems);
             graphics.flush();

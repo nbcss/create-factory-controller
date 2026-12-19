@@ -21,6 +21,7 @@ public final class ClientConfig {
     public static final ModConfigSpec.BooleanValue HIDE_MISSING_LINK_WARNING;
     public static final ModConfigSpec.BooleanValue RENDER_CONNECTED_COMPONENT_OUTLINES;
     public static final ModConfigSpec.BooleanValue ENABLE_SMOOTH_ANIMATION;
+    public static final ModConfigSpec.BooleanValue FAST_ICON_RENDERING;
     public static final ModConfigSpec.IntValue CONNECTION_TOOLTIP_DELAY;
     public static final ModConfigSpec.EnumValue<ComponentTooltipStyle> COMPONENT_TOOLTIP_STYLE;
     public static final ModConfigSpec.IntValue ENHANCED_TOOLTIP_BACKGROUND_OPACITY;
@@ -78,6 +79,10 @@ public final class ClientConfig {
                 .comment("Enable smooth animations in the Controller GUI.")
                 .translation("createfactorycontroller.config.enable_smooth_animation")
                 .define("enableSmoothAnimation", true);
+        FAST_ICON_RENDERING = builder
+                .comment("Draw gauge item icons in the Controller GUI from cached images. Faster on large boards, but icons may look blur or incorrect.")
+                .translation("createfactorycontroller.config.fast_icon_rendering")
+                .define("fastIconRendering", false);
         CONNECTION_TOOLTIP_DELAY = builder
                 .comment("Delay in milliseconds before a hovered connection's tooltip appears.")
                 .translation("createfactorycontroller.config.connection_tooltip_delay")
@@ -145,6 +150,10 @@ public final class ClientConfig {
 
     public static boolean enableSmoothAnimation() {
         return ENABLE_SMOOTH_ANIMATION.get();
+    }
+
+    public static boolean fastIconRendering() {
+        return FAST_ICON_RENDERING.get();
     }
 
     public static int connectionTooltipDelay() {

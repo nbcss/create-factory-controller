@@ -317,6 +317,8 @@
   "createfactorycontroller.config.colored_connected_component_outlines.tooltip": "Show outlines on components connected to the hovered component or connection in the Controller GUI.",
   "createfactorycontroller.config.enable_smooth_animation": "Enable smooth animation",
   "createfactorycontroller.config.enable_smooth_animation.tooltip": "Show smooth transition animations (such as selected target components) in the Controller GUI.",
+  "createfactorycontroller.config.fast_icon_rendering": "Fast icon rendering",
+  "createfactorycontroller.config.fast_icon_rendering.tooltip": "Draw gauge item icons in the Controller GUI from cached images. Faster on large boards, but icons may look blur or incorrect.",
   "createfactorycontroller.config.connection_tooltip_delay": "Connection tooltip delay",
   "createfactorycontroller.config.connection_tooltip_delay.tooltip": "Delay in milliseconds before a hovered connection's tooltip appears.",
   "createfactorycontroller.config.component_tooltip_style": "Component tooltip style",

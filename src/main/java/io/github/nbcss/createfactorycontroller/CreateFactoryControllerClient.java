@@ -3,6 +3,7 @@ package io.github.nbcss.createfactorycontroller;
 import io.github.nbcss.createfactorycontroller.api.client.RegisterGaugeScreenStylesEvent;
 import io.github.nbcss.createfactorycontroller.content.compat.BuiltInGaugeStyles;
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.nbcss.createfactorycontroller.content.render.ItemIconAtlas;
 import io.github.nbcss.createfactorycontroller.content.render.ProductionPatternRenderer;
 import io.github.nbcss.createfactorycontroller.content.render.TerminalHoverTip;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
@@ -24,6 +25,7 @@ import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -149,6 +151,11 @@ public class CreateFactoryControllerClient {
         event.registerAbove(VanillaGuiLayers.HOTBAR,
                 ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "terminal_hover_tip"),
                 TerminalHoverTip.INSTANCE);
+    }
+
+    @SubscribeEvent
+    static void onRenderFramePre(RenderFrameEvent.Pre event) {
+        ItemIconAtlas.prepare();
     }
 
     @SubscribeEvent

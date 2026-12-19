@@ -1,5 +1,8 @@
 ## 1.3.1
 
+Optimization:
+- Introduce Fast Icon Rendering client setting to draw item icon from cached image, default disabled.
+
 Bugfixes:
 - Fixed game can crash while holding item on cursor and shift-click an item slot.
 - Fixed toolbar button render as hovered when cursor is above search suggestion drop-down list.
