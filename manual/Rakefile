@@ -206,8 +206,8 @@ task :translation_progress do
   parser.ignore_fuzzy = false
   parser.report_warning = false
 
-  pots = Dir.glob('*.adoc', base: 'src')
-  .map {|f| File.basename f, '.adoc' }
+  pots = Dir.glob('*.pot', base: 'l10n')
+  .map {|f| File.basename f, '.pot' }
   .to_h do |document|
     pot = parser.parse_file "l10n/#{document}.pot", GetText::PO.new
     [document, pot.reject{|s| s.header? || s.obsolete? }]
