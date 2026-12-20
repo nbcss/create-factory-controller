@@ -480,8 +480,6 @@ public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<Arithm
             }
         }
 
-        /** Scroll over the comparator selector cycles the six comparisons (down → next, matching the left-to-right
-         *  tooltip order), before the panel scroll. */
         @Override
         public boolean scrolled(ArithmeticTubeBehaviour tube, int y, double mx, double my, double scrollY) {
             if (!splitRowBounds(y).mode().contains(mx, my, HALF_OPEN)) return false;
@@ -615,7 +613,7 @@ public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<Arithm
         addConnectionButton.setY(addY);
         addConstantButton.setX(panelX + 7 + ROW_BTN + 4 + ROW_BTN);
         addConstantButton.setY(addY);
-        addConnectionButton.active = true;   // never disabled — a redstone connection is always allowed
+        addConnectionButton.active = true;   // never disabled
         addConstantButton.active = t != null && t.canAddConstant();
         if (scrollView != null) {
             Rect2i viewport = viewportBounds();
@@ -633,17 +631,16 @@ public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<Arithm
         List<ArithmeticTubeBehaviour.NumberInput> prim = tube.getPrimaryInputs();
         ArithmeticOperator.Arity arity = tube.getOperator().arity();
         if (arity == ArithmeticOperator.Arity.BINARY) {
-            // exactly two slots — each is a filled input or a "missing input" placeholder
             list.add(prim.isEmpty() ? new MissingInputRow(true) : new InputRow(true, 0, prim.get(0)));
             ArithmeticTubeBehaviour.NumberInput sec = tube.getSecondaryInput();
             list.add(sec != null ? new InputRow(false, -1, sec) : new MissingInputRow(false));
         } else {
             for (int i = 0; i < prim.size(); i++) list.add(new InputRow(true, i, prim.get(i)));
-            if (prim.isEmpty()) list.add(new MissingInputRow(true));   // one placeholder when nothing is specified
+            if (prim.isEmpty()) list.add(new MissingInputRow(true));
         }
-        if (tube.hasRedstoneInput()) list.add(new RedstoneInputRow());   // sits directly above the result row
-        list.add(new ResultRow());                                       // the numeric output — always present
-        if (tube.hasRedstoneOutput()) list.add(new RedstoneOutputRow()); // sits directly below the result row
+        if (tube.hasRedstoneInput()) list.add(new RedstoneInputRow());
+        list.add(new ResultRow());
+        if (tube.hasRedstoneOutput()) list.add(new RedstoneOutputRow());
         return list;
     }
 

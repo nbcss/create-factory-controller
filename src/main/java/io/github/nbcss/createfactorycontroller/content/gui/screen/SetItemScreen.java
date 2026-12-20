@@ -128,7 +128,7 @@ public class SetItemScreen extends ComponentSettingsScreen<VirtualGaugeBehaviour
 
     private void updateIgnoreDataButtons() {
         boolean noIgnoreData = !behaviour.filterResolver().supportsIgnoreData() || ResourceType.isBulk(filter);
-        if (noIgnoreData) ignoreData = false;   // can't ignore data; the server clamps this too
+        if (noIgnoreData) ignoreData = false;
         respectDataButton.visible = !noIgnoreData;
         ignoreDataButton.visible = !noIgnoreData;
         respectDataButton.green = !noIgnoreData && !ignoreData;
@@ -231,11 +231,11 @@ public class SetItemScreen extends ComponentSettingsScreen<VirtualGaugeBehaviour
                             .withStyle(net.minecraft.ChatFormatting.GRAY))
                     .build();
         }
-        // A gauge of another resource takes a container of it, never an item.
+        // A gauge of another resource takes a container of it
         if (!behaviour.filterResolver().acceptsItemDrop() && !behaviour.filterResolver().acceptsFluidDrop())
             return tooltip.line(Component.translatable("createfactorycontroller.gui.set_item.filter_tip_resource_only")
                     .withStyle(net.minecraft.ChatFormatting.GRAY)).build();
-        // A fluid-only gauge (dedicated fluid factory gauge) takes a fluid, never an item.
+        // A fluid-only gauge (dedicated fluid factory gauge) takes a fluid
         if (behaviour.filterResolver().acceptsFluidDrop() && !behaviour.filterResolver().acceptsItemDrop())
             return tooltip.line(Component.translatable("createfactorycontroller.gui.set_item.filter_tip_fluid_only")
                     .withStyle(net.minecraft.ChatFormatting.GRAY)).build();

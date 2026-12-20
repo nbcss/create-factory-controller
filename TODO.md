@@ -62,15 +62,22 @@
 - [DONE] GUI for button/lever component
 - [DONE] Ponder
 
+# 1.3.+ Patch
+- [DONE] Gauge item LOD optimization
+
 # 1.4.0
-- [TODO] Gauge item LOD optimization
+- [TODO] Network search term
+- [TODO] Component custom name & search term
 - [TODO] Expand controller settings screen
 - [TODO] Visual variant (rotate) of components
 - [TODO] Shift summary for arithmetic tube
 - [TODO] New Components
-  - Controller IO Link
+  - Numeric Link
+  - Display Port
   - Paper
-  - Selector Gauge
+  - Slave Gauge?
+  - Display Board
+  - Logistics Selector
   - Ranged value provider
   - Bulb
 - [TODO] Display link variable collecting

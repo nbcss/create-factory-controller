@@ -38,7 +38,7 @@ import java.util.List;
 
 /**
  * Settings overlay for a brass diode (Pulse Repeater / Extender / Timer): redstone interval as value + unit
- * (Create's ticks / seconds / minutes board) and output inversion. Staged; committed on close.
+ * (Create's ticks / seconds / minutes board) and output inversion. Committed on close.
  */
 @OnlyIn(Dist.CLIENT)
 @IPNIgnore
@@ -72,7 +72,6 @@ public class BrassDiodeSettingsScreen extends ComponentSettingsScreen<BrassDiode
         BrassDiodeBehaviour diode = component();
         sentInterval = diode != null ? diode.getRedstoneInterval() : BrassDiodeBehaviour.MIN_INTERVAL;
         sentInverted = diode != null && diode.isInverted();
-        // Create's BrassDiodeScrollValueBehaviour#getValueSettings
         if (sentInterval > 1200) { stagedUnit = 2; stagedValue = sentInterval / 1200; }
         else if (sentInterval > 60) { stagedUnit = 1; stagedValue = sentInterval / 20; }
         else { stagedUnit = 0; stagedValue = sentInterval; }
@@ -147,7 +146,6 @@ public class BrassDiodeSettingsScreen extends ComponentSettingsScreen<BrassDiode
 
     // ── Value typing ─────────────────────────────────────────────────────────
 
-    /** Typing is unclamped (so "1"→"15" works in Ticks); the range applies here. Empty → minimum. */
     private void commitEdit() {
         if (!editing) return;
         int typed = editBuffer.isEmpty() ? 0 : Integer.parseInt(editBuffer);   // ≤ 2 digits, never overflows

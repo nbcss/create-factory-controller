@@ -210,7 +210,6 @@ public class LogicalTubeSettingsScreen extends ComponentSettingsScreen<LogicalTu
         gfx.flush();
         RenderSystem.clear(256, Minecraft.ON_OSX);
 
-        // Decorative electron tube item on the right (off-panel), like the link model.
         GuiGameElement.of(AllItems.ELECTRON_TUBE.asStack()).scale(2.0).at(0, 0, 100).render(gfx, panelX + 206, panelY + 67);
 
         modeButtons.forEach((mode, button) -> button.green = mode == tube.getMode());

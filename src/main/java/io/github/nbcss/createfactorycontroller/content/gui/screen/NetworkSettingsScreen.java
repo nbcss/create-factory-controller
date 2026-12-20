@@ -66,7 +66,7 @@ public class NetworkSettingsScreen extends ControllerOverlayScreen implements In
     private final UUID network;
 
     /** Staged icon copied into the network settings on commit (empty ⇒ default icon). */
-    private ItemStack icon = ItemStack.EMPTY;
+    private ItemStack icon;
     private EditBox nameBox;
     private InteractiveAreaWidget iconArea;
 
@@ -155,18 +155,18 @@ public class NetworkSettingsScreen extends ControllerOverlayScreen implements In
 
     private void commit() {
         NetworkSettings staged = new NetworkSettings(network, nameBox.getValue().strip(), icon.copy());
-        if (staged.matches(menu.networkSettings(network))) return;   // unchanged — don't resync everyone
-        menu.networkSettings.put(network, staged);   // optimistic; the server resync corrects/authorizes
+        if (staged.matches(menu.networkSettings(network))) return;
+        menu.networkSettings.put(network, staged);
         menu.send(
             new SetNetworkSettingsPacket(menu.controllerPos, network, staged.name(), staged.icon()));
     }
 
     private void setIconFromCarried(ItemStack source, boolean allowClear) {
         if (source.isEmpty()) {
-            if (allowClear) icon = ItemStack.EMPTY;   // click with empty hand clears back to the default icon
+            if (allowClear) icon = ItemStack.EMPTY;
             return;
         }
-        icon = plainIcon(source);   // ghost — the held stack is not consumed
+        icon = plainIcon(source);   // ghost
     }
 
     private static ItemStack plainIcon(ItemStack source) {

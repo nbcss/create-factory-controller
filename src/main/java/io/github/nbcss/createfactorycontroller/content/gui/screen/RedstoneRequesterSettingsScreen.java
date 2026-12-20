@@ -293,8 +293,6 @@ public class RedstoneRequesterSettingsScreen extends ComponentSettingsScreen<Red
         dontAllowPartialButton.green = !stagedPartial;
     }
 
-    /** Items, hover fill, counts. The fill is a depth-less overlay (vanilla's slot highlight), so a JEI-dragged item
-     *  drawn later still shows above it. */
     private void renderSlots(GuiGraphics gfx, int mouseX, int mouseY) {
         for (int i = 0; i < staged.size(); i++)
             gfx.renderItem(staged.get(i).stack, slotX(i), slotY());
