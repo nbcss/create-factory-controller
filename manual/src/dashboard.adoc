@@ -91,9 +91,9 @@ When components are selected, drag on any of them to move all selected component
 [#connections]
 == Creating and Modifying Connections
 
-Components may be connected to one another, or to itself. Refer to a specific component's documentation for the functionality provided by connections.
+To create a xref:connections.adoc[connection] between a xref:connections.adoc#term-source-component[source] and a xref:connections.adoc#term-sink-component[sink] component, click on the sink to open its UI, click on the image:btn-add-connection.png[,18,18] "add connection" button, and then click the source. Alternatively, press the kbd:[C] key while hovering the sink, then click the source.
 
-To connect component A to B, click on B to open its UI, click on the image:btn-add-connection.png[,18,18] "add connection" button, and then click A. Alternatively, press the kbd:[C] key while hovering B, then click A. Some pairs of components may be connected by multiple types of connections, which can be selected by holding kbd:[Shift] and scrolling. Some components may only act as the source or sink of a connection, in which case a valid direction is automatically chosen.
+Some pairs of components may be connected by multiple types of connections, which can be selected by holding kbd:[Shift] and scrolling. Some components may only act as the xref:connections.adoc#term-source-component[source] or xref:connections.adoc#term-sink-component[sink] of a connection, in which case a valid direction is automatically chosen.
 
 Connections can be removed by hovering over them and kbd:[Shift]-clicking. When multiple connections overlap, hold kbd:[Shift] and scroll while hovering over a spot with overlapping connections to select one of them.
 

@@ -1,9 +1,7 @@
 = Arithmetic Tube
 :xrefstyle: short
 
-Arithmetic tube is an item added by this mod. It can be placed in factory controllers to to perform arithmetic operations, such as addition, multiplication, division, rounding and trigonometry.
-
-Arithmetic tubes primarily connect with other components via number connections. They may be used to obtain information from or control components such as xref:factory-gauge.adoc#number-connection[factory gauges] and xref:redstone-link.adoc#signal-strength[redstone links].
+Arithmetic tube is an item added by this mod. It can be placed in factory controllers and connected to other components via xref:connections.adoc#number-connection[number connections], to perform arithmetic operations, such as addition, multiplication, division, rounding and trigonometry.
 
 .Arithmetic tubes with various operators
 image::arithmetic-tube-samples.png[ ,320,256]
@@ -74,9 +72,11 @@ An arithmetic tube can perform various calculations depending on its selected op
 ||
 |===
 
-Each input corresponds to an incoming number connection, or a <<constant-input,constant>>. The result is propogated to the output after 1 tick.
+Each input corresponds to an incoming xref:connections.adoc#number-connection[number connection], or a <<constant-input,constant>>. The result is calculated after 1 tick, and output to the outgoing number connections.
 
-Numbers are 64-bit floating point values. They can represent fractional values, but their precision is limited. Slight rounding may occur during calculation. Integers outside the range ±2^53^ may not be exact. Dividing a non-zero number by 0 results in ∞ or -∞.
+Numbers are 64-bit floating-point values. They can represent fractional values, but their precision is limited. Slight rounding may occur during calculation. Integers outside the range ±2^53^ may not be exact. Dividing a non-zero number by 0 results in ∞ or -∞.
+
+When the calculation cannot be completed, such as when the required number of inputs is not present, a special value NaN is output to represent the problem. xref:connections.adoc#number-connection[Number connections] with NaN values appear differently.
 
 [#configuration]
 == Basic Configuration
@@ -138,12 +138,12 @@ Additionally, the special constants π, τ, e, ∞ and -∞ can be entered via t
 [#redstone]
 == Redstone
 
-An arithmetic tube can also be connected to other components via redstone connections, such as with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links].
+An arithmetic tube can also be connected to other components via xref:connections.adoc#redstone-connection[redstone connections], such as with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links].
 
 [#redstone-input]
 === Redstone Input
 
-When connected by redstone as a sink, the behaviour of the arithmetic tube when powered by redstone can be configured.
+When connected as a xref:connections.adoc#term-sink-component[sink], the behaviour of the arithmetic tube when xref:connections.adoc#term-powered-by-redstone[powered by redstone] can be configured.
 
 .Settings with an incoming redstone connection
 image::arithmetic-tube-settings-redstone-input.svg[ ,368,348]
@@ -159,7 +159,7 @@ When powered by redstone, hold the output at its current value.
 [#redstone-output]
 === Redstone Output
 
-When connected by redstone as a source, the arithmetic tube can be configured to compare the numerical result with a constant, and output a redstone signal when the comparison is satisfied.
+When connected by redstone as a xref:connections.adoc#term-source-component[source], the arithmetic tube can be configured to compare the numerical result with a constant, and power xref:connections.adoc#term-outgoing-connection[outgoing] redstone connections when the comparison is satisfied.
 
 .Settings with an outgoing redstone connection
 image::arithmetic-tube-settings-redstone-output.svg[ ,368,348]

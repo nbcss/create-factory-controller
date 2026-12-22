@@ -81,7 +81,7 @@ Click to confirm the configurations, and close this screen.
 [#basic-production]
 == Basic Production
 
-Beyond monitoring storage, the most basic usage of a factory gauge is to represent a recipe to produce an item, for example, smelting 1 raw iron into 1 iron ingot. The type of the output is the same as its <<term-monitored-item,monitored item>>. To define an ingredient, connect this gauge with another factory gauge monitoring some item, referred to as an [#term-ingredient-gauge]_ingredient gauge_ of this [#term-consumer-gauge]_consumer gauge_.
+Beyond monitoring storage, the most basic usage of a factory gauge is to represent a recipe to produce an item, for example, smelting 1 raw iron into 1 iron ingot. The type of the output is the same as its <<term-monitored-item,monitored item>>. To define an ingredient, use a xref:connections.adoc#logistics-connection[logistics connection] to connect this gauge as the xref:connections.adoc#term-sink-component[sink], and another factory gauge monitoring some item as the xref:connections.adoc#term-source-component[source]. The other gauge is referred to as an [#term-ingredient-gauge]_ingredient gauge_ of this [#term-consumer-gauge]_consumer gauge_.
 
 Click "add connection" (<<figure-iron-smelting-recipe>> ❹) and then the ingredient gauge to connect to it. Each ingredient is shown as an item icon in ❷, on which clicking while holding kbd:[Shift] disconnects the ingredient gauge.
 
@@ -285,17 +285,17 @@ Limiting pending requests is useful for preventing excessive packages from overl
 [#redstone]
 === Redstone
 
-A factory gauge can be connected to some other components via redstone connections, such as with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links]. When connected as the source, it outputs a redstone signal when the <<term-storage-amount,storage amount>> is equal to or greater than the target amount. When connected as the sink, the factory gauge is disabled when it is powered by redstone.
+A factory gauge can be connected to other components via xref:connections.adoc#redstone-connection[redstone connections]. When connected as the xref:connections.adoc#term-source-component[source], it powers the outgoing redstone connections when the <<term-storage-amount,storage amount>> is equal to or greater than the target amount. When connected as the xref:connections.adoc#term-sink-component[sink], the factory gauge is disabled when it is xref:connections.adoc#term-powered-by-redstone[powered by redstone].
 
 .A factory gauge disabled by an incoming redstone signal, and outputting a redstone signal
 image::gauge-redstone-io.png[ ,167,203]
 
-Additionally, when a factory controller block is redstone-powered, all factory gauges inside are disabled.
+Additionally, when a factory controller block is powered by redstone, all factory gauges inside are disabled.
 
 [#number-connection]
 === Number Connections
 
-A factory gauge can also be connected to other components via number connections, such as with xref:arithmetic-tube.adoc[arithmetic tubes]. When connected as the source, it outputs the <<term-storage-amount,storage amount>>. When connected as the sink, the input number is rounded down, and sets the target stock amount. Numbers from multiple input connections are added before rounding.
+A factory gauge can also be connected to other components via xref:connections.adoc#number-connection[number connections]. When connected as the xref:connections.adoc#term-source-component[source], it outputs the <<term-storage-amount,storage amount>>. When connected as the xref:connections.adoc#term-sink-component[sink], the input number is rounded down, and sets the target stock amount. Numbers from multiple xref:connections.adoc#term-incoming-connection[incoming connections] are added before rounding.
 
 .Making the target amount of sticks match the storage amount of iron ingots
 image::gauge-number-io.png[ ,218,204]
@@ -350,4 +350,4 @@ A factory gauge may be configured in the <<figure-set-item,"set item" screen>> t
 
 Items with different NBT data do not stack. Therefore, when an <<term-ingredient-gauge,ingredient gauge>> ignores NBT data, the consumer gauge may receive the ingredient in more stacks than what appears in the <<term-recipe,recipe>>. If the total number of items in a <<term-request,request>> exceeds 9 stacks, the items are split into multiple packages.
 
-If either <<crafting,mechanical crafting>> or <<arrange-ingredient,custom arrangement>> is enabled, the behaviour is different. Each item stack defined in the recipe must consist of items with identical NBT data. For a unique set of NBT data possessed by N items in storage, items with this set of NBT data are only sent if N is sufficient to fill one ingredient stack.
+If either <<crafting,mechanical crafting>> or <<ingredient-arrange,custom arrangement>> is enabled, the behaviour is different. Each item stack defined in the recipe must consist of items with identical NBT data. For a unique set of NBT data possessed by N items in storage, items with this set of NBT data are only sent if N is sufficient to fill one ingredient stack.

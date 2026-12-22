@@ -1,8 +1,7 @@
 = Blueprint
-
 :xrefstyle: short
 
-In a factory controller, you may select any number of xref:components.adoc[components], and save them into a blueprint. The configuration and relative position of each component, as well as the connections between them, are saved into the blueprint. It can then be reused at another location on the virtual board, or in another factory controller.
+In a factory controller, you may select any number of xref:components.adoc[components], and save them into a blueprint. The configuration and relative position of each component, as well as the xref:connections.adoc[connections] between them, are saved into the blueprint. It can then be reused at another location on the virtual board, or in another factory controller.
 
 [#create]
 == Creating Blueprints

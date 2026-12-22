@@ -9,7 +9,7 @@ Several redstone components can be placed in factory controllers to perform simp
 .Levers in their off and on states
 image::lever-states.png[ ,128,64]
 
-Outputs a constant redstone signal. Left-click to toggle. Right-click to open its settings screen.
+Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] when turned on. Left-click to toggle. Right-click to open its settings screen.
 
 [#stone-button]
 == Stone Button
@@ -17,7 +17,7 @@ Outputs a constant redstone signal. Left-click to toggle. Right-click to open it
 .A stone button
 image::stone-button.png[ ,64,64]
 
-Outputs a redstone signal while pressed. Hold with the left mouse button to press. Right-click to open its settings screen.
+Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] while pressed. Hold with the left mouse button to press. Right-click to open its settings screen.
 
 [#pulse-repeater]
 == Pulse Repeater
@@ -25,7 +25,7 @@ Outputs a redstone signal while pressed. Hold with the left mouse button to pres
 .A pulse repeater
 image::pulse-repeater.png[ ,64,64]
 
-Receives a redstone signal. When powered, delays by a configurable interval, then outputs a redstone signal for 2 ticks. Input is ignored during the delay and output.
+Reacts to xref:connections.adoc#term-incoming-connection[incoming] xref:connections.adoc#redstone-connection[redstone connections]. When xref:connections.adoc#term-powered-by-redstone[powered], delays by a configurable interval, then powers xref:connections.adoc#term-outgoing-connection[outgoing] redstone connections for 2 ticks. Input is ignored during the delay and output.
 
 Click to open its settings screen.
 
@@ -48,7 +48,7 @@ Whether to invert the output. Click to toggle.
 .A pulse extender
 image::pulse-extender.png[ ,64,64]
 
-Receives a redstone signal. When powered, starts outputting a redstone signal after 2 ticks. When stopped being powered, continues outputting the signal for 1 tick plus the configured interval.
+Reacts to xref:connections.adoc#term-incoming-connection[incoming] xref:connections.adoc#redstone-connection[redstone connections]. When xref:connections.adoc#term-powered-by-redstone[powered], starts powering xref:connections.adoc#term-outgoing-connection[outgoing] redstone connections after 2 ticks. When no longer powered, continues powering for 1 tick plus the configured interval.
 
 Click to open its settings screen, which is identical to <<figure-pulse-repeater-settings>>.
 
@@ -58,6 +58,6 @@ Click to open its settings screen, which is identical to <<figure-pulse-repeater
 .A pulse timer
 image::pulse-timer.png[ ,64,64]
 
-Outputs a redstone signal pulse every configurable interval. Each pulse lasts 2 ticks, or when the interval is 2 ticks, lasts 1 tick. When powered, this behaviour is disabled. When stopped being powered, the cycle is reset.
+Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] for a pulse every configurable interval. Each pulse lasts 2 ticks, or when the interval is 2 ticks, lasts 1 tick. When xref:connections.adoc#term-powered-by-redstone[powered], this behaviour is disabled. When no longer powered, the cycle is reset.
 
 Click to open its settings screen, which is identical to <<figure-pulse-repeater-settings>>.

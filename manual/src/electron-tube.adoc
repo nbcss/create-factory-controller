@@ -1,6 +1,6 @@
 = Electron Tube
 
-Electron tubes may be placed inside factory controllers, in which they function as boolean logic operators for redstone connections. When placed, they are referred to as "logical tubes".
+Electron tubes may be placed inside factory controllers, in which they function as boolean logic operators for xref:connections.adoc#redstone-connection[redstone connections]. When placed, they are referred to as "logical tubes".
 
 .Logical tubes in each of the 4 modes, powered on and off
 image::logical-tube-modes.png[ ,256,64]
