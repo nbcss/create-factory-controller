@@ -28,7 +28,6 @@ msgstr "xref:factory-gauge.adoc[Фабричный Контроллер]"
 #. type: #manual-toc
 #: ../src/components.adoc:34 ../src/index.adoc:27
 #, fuzzy, no-wrap
-#| msgid "xref:redstone-link.adoc[Redstone Link]"
 msgid "xref:redstone-requester.adoc[Redstone Requester]"
 msgstr "xref:redstone-link.adoc[Редстоуновый Передатчик Сигнала]"
 

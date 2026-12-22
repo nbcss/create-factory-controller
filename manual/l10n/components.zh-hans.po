@@ -142,7 +142,6 @@ msgstr "image:icon-redstone-link.png[width=32,height=32]"
 #. type: #manual-toc
 #: ../src/components.adoc:34 ../src/index.adoc:27
 #, fuzzy, no-wrap
-#| msgid "xref:redstone-link.adoc[Redstone Link]"
 msgid "xref:redstone-requester.adoc[Redstone Requester]"
 msgstr "xref:redstone-link.adoc[无线红石信号终端]"
 

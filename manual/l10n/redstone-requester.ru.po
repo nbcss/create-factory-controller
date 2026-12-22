@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-23 01:56+1100\n"
+"POT-Creation-Date: 2026-12-23 02:21+1100\n"
 "PO-Revision-Date: 2026-12-23 01:56+1100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -15,6 +15,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. type: Title ==
+#: ../src/arithmetic-tube.adoc:160 ../src/redstone-requester.adoc:50
+#, no-wrap
+msgid "Redstone Output"
+msgstr ""
 
 #. type: Title =
 #: ../src/redstone-requester.adoc:1
@@ -89,21 +95,31 @@ msgstr ""
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:39
-msgid "When the redstone requester is xref:connections.adoc#term-powered-by-redstone[powered by redstone], it attempts to request the set of items defined in ❶ to be sent from the logistic network storage this requester is tuned to, to the destination address (❷)."
+msgid "When the redstone requester is xref:connections.adoc#term-powered-by-redstone[powered by redstone], it attempts to [#term-request]_request_ the set of items defined in ❶ to be sent from the logistic network storage this requester is tuned to, to the destination address (❷)."
+msgstr ""
+
+#. type: #figure-redstone-requester-settings
+#: ../src/redstone-requester.adoc:41
+msgid "Redstone requesters in factory controllers do not support crafting recipes configured through stock keepers."
 msgstr ""
 
 #. type: Title ==
-#: ../src/redstone-requester.adoc:41
+#: ../src/redstone-requester.adoc:43
 #, no-wrap
 msgid "Partial Orders"
 msgstr ""
 
 #. type: #partial-order
-#: ../src/redstone-requester.adoc:44
+#: ../src/redstone-requester.adoc:46
 msgid "By default, \"`Must send all items`\" (❻) is selected. This requires the logistic network storage to contain all items defined in ❶, otherwise the request fails and nothing is sent."
 msgstr ""
 
 #. type: #partial-order
-#: ../src/redstone-requester.adoc:45
+#: ../src/redstone-requester.adoc:48
 msgid "Clicking \"`Allow partial orders`\" (❺) allows the request to skip unavailable items. Only the available items are sent."
+msgstr ""
+
+#. type: #redstone-output
+#: ../src/redstone-requester.adoc:52
+msgid "When any item is sent as a result of a <<term-request,request>>, the redstone requester powers its xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connections[redstone connections]."
 msgstr ""

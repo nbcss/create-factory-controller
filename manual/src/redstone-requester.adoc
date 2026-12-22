@@ -35,7 +35,9 @@ Decide whether to allow partial orders. See <<partial-order>>.
 ❼ Confirm button::
 Click to confirm the configurations, and close this screen.
 
-When the redstone requester is xref:connections.adoc#term-powered-by-redstone[powered by redstone], it attempts to request the set of items defined in ❶ to be sent from the logistic network storage this requester is tuned to, to the destination address (❷).
+When the redstone requester is xref:connections.adoc#term-powered-by-redstone[powered by redstone], it attempts to [#term-request]_request_ the set of items defined in ❶ to be sent from the logistic network storage this requester is tuned to, to the destination address (❷).
+
+Redstone requesters in factory controllers do not support crafting recipes configured through stock keepers.
 
 [#partial-order]
 == Partial Orders
@@ -43,3 +45,8 @@ When the redstone requester is xref:connections.adoc#term-powered-by-redstone[po
 By default, "`Must send all items`" (❻) is selected. This requires the logistic network storage to contain all items defined in ❶, otherwise the request fails and nothing is sent.
 
 Clicking "`Allow partial orders`" (❺) allows the request to skip unavailable items. Only the available items are sent.
+
+[#redstone-output]
+== Redstone Output
+
+When any item is sent as a result of a <<term-request,request>>, the redstone requester powers its xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connections[redstone connections].

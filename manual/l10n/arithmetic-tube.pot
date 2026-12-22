@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-23 01:56+1100\n"
+"POT-Creation-Date: 2026-12-23 02:21+1100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -464,8 +464,8 @@ msgstr ""
 msgid "When powered by redstone, hold the output at its current value."
 msgstr ""
 
-#. type: Title ===
-#: ../src/arithmetic-tube.adoc:160
+#. type: Title ==
+#: ../src/arithmetic-tube.adoc:160 ../src/redstone-requester.adoc:50
 #, no-wrap
 msgid "Redstone Output"
 msgstr ""

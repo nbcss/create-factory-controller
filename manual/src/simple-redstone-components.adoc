@@ -9,7 +9,7 @@ Several redstone components can be placed in factory controllers to perform simp
 .Levers in their off and on states
 image::lever-states.png[ ,128,64]
 
-Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] when turned on. Left-click to toggle. Right-click to open its settings screen.
+Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] while turned on. Left-click to toggle. Right-click to open its settings screen.
 
 [#stone-button]
 == Stone Button
