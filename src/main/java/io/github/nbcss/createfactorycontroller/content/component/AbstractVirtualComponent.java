@@ -99,11 +99,12 @@ public abstract class AbstractVirtualComponent implements VirtualComponentBehavi
 
     @Override
     public final void publish(Connection.Type type) {
-        ConnectionValue out = outputValue(type);
+        Connection.Type source = type.sourceType();
+        ConnectionValue out = outputValue(source);
         if (out == null) return;                       // I'm not a source of this type
-        for (Connection c : graph().outgoingConnections(position, type))
-            if (c.setValue(out) && controller != null) {
-                controller.markSinkDirty(c.to, type);
+        for (Connection c : graph().outgoingConnections(position))
+            if (source.equals(c.type.sourceType()) && c.setValue(out) && controller != null) {
+                controller.markSinkDirty(c.to, c.type);
                 controller.syncConnection(ConnectionKey.of(c));   // the edge's carried value is rendered
             }
     }

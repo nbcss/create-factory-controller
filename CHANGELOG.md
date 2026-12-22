@@ -1,6 +1,10 @@
 ## 1.3.1
 
+Features:
+- Deployer gauges (e.g. from Create: Extra Gauges) can be placed in Factory Controller when Deployer is installed.
+
 Changes:
+- Deployer compatibility now requires Deployer 1.3.0 or newer.
 - Rework sound system, so most sounds can play in remote terminal & ponder scene instead of always in world.
 
 Optimization:

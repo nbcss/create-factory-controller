@@ -15,6 +15,8 @@ public class CfcMixinPlugin implements IMixinConfigPlugin {
         "io.github.nbcss.createfactorycontroller.mixin.LogisticsGenericManagerMixin";
     private static final String GENERIC_PROMISE_CODEC_MIXIN =
         "io.github.nbcss.createfactorycontroller.mixin.GenericPromiseCodecMixin";
+    private static final String HOSTED_PANEL_PACKAGE =
+        "io.github.nbcss.createfactorycontroller.mixin.panel.";
     private static final String REPACKAGE_MIXIN =
         "io.github.nbcss.createfactorycontroller.mixin.PackageRepackageHelperMixin";
     private static final String CFA_MIXIN =
@@ -46,6 +48,7 @@ public class CfcMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (DEPLOYER_MIXIN.equals(mixinClassName)) return DEPLOYER_PRESENT;
+        if (mixinClassName.startsWith(HOSTED_PANEL_PACKAGE)) return DEPLOYER_PRESENT;
         if (GENERIC_PROMISE_CODEC_MIXIN.equals(mixinClassName)) return DEPLOYER_PRESENT;
         if (REPACKAGE_MIXIN.equals(mixinClassName)) return !EXTRA_GAUGES_PRESENT;
         if (CFA_MIXIN.equals(mixinClassName)) return CFA_PRESENT;
