@@ -111,14 +111,14 @@ image::dashboard-connection-path-modes.png[ ,408,398]
 .Network selector with no network
 image::network-selector-empty.png[ ,60,60]
 
-Factory gauges need to be tuned to a network before being placed in the controller. The first gauge needs to be tuned the usual way (e.g. by interacting with a stock link with a gauge in hand). Once a tuned gauge is placed in the controller, its network appears in the network selector.
+Some components, such as xref:factory-gauge.adoc[factory gauges] and xref:redstone-requester.adoc[redstone requesters], need to be tuned to a network before being placed in the controller. The first component needs to be tuned the usual way (e.g. by interacting with a stock link with the item in hand). Once a tuned component is placed in the controller, its network appears in the network selector.
 
 .Network selector with a network selected
 image::network-selector-selected.png[ ,385,174]
 
 With an empty cursor, scrolling with the mouse wheel selects one of the tuned networks, highlighting all components tuned to that network with a blue outline. The number of components tuned to the network also appears on the network selector icon.
 
-While holding a factory gauge item, scrolling on the network selector changes the network this item is tuned to, allowing you to quickly tune a new gauge to an existing network. Holding kbd:[Shift] and scrolling accomplishes the same.
+While holding a component in the cursor, scrolling on the network selector changes the network this component is tuned to, allowing you to quickly tune a new component to an existing network known to the factory controller. Holding kbd:[Shift] and scrolling accomplishes the same.
 
 [#additional-interactions]
 == Additional Interactions

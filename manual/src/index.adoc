@@ -23,6 +23,7 @@ This manual corresponds to version {mod-version} of the mod. Information may be 
 . xref:dashboard.adoc[Dashboard]
 . xref:components.adoc[Components]
 .. xref:factory-gauge.adoc[Factory Gauge]
+.. xref:redstone-requester.adoc[Redstone Requester]
 .. xref:redstone-link.adoc[Redstone Link]
 .. xref:electron-tube.adoc[Electron Tube]
 .. xref:arithmetic-tube.adoc[Arithmetic Tube]

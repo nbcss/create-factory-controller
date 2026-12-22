@@ -9,7 +9,7 @@ image::gauge-empty.png[ ,70,67]
 [#place-set-item]
 == Place and Monitor Item
 
-Factory gauges need to be tuned to a logistics network before being placed in a factory controller. To do so, either interact with a stock link in the game world with the gauge in hand, or use the xref:dashboard.adoc#network-selector[network selector] in the dashboard UI to tune to a network that is already tuned to by another gauge in the factory controller.
+Factory gauges need to be tuned to a logistics network before being placed in a factory controller. To do so, either interact with a stock link in the game world with the item in hand, or use the xref:dashboard.adoc#network-selector[network selector] in the dashboard UI.
 
 Once placed, the new factory gauge needs to be configured with a [#term-monitored-item]_monitored item_. You may do so by clicking on the unconfigured gauge with an item in the cursor, or by opening the "set item" screen. Either way, you may also drag a ghost item from JEI or EMI to the filter slot.
 

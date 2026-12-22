@@ -29,6 +29,11 @@ Some items can be placed inside a factory controller. Once placed, they are refe
 | Create: Crafted Beginning
 | Yes
 
+^| image:icon-redstone-requester.png[width=32,height=32]
+| xref:redstone-requester.adoc[Redstone Requester]
+| Create
+| No
+
 ^| image:icon-redstone-link.png[width=32,height=32]
 | xref:redstone-link.adoc[Redstone Link]
 | Create

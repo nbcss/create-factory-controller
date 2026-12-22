@@ -1,0 +1,45 @@
+= Redstone Requester
+:xrefstyle: short
+
+Redstone requesters are used to send a configurable set of items in response to a redstone signal. For their conventional usage and the foundational concepts of higher logistics, see the in-game ponder. When placed in a factory controller, they receive redstone signals from other components via xref:connections.adoc#redstone-connection[redstone connections].
+
+.A redstone requester connected with a xref:simple-redstone-components.adoc#stone-button[stone button]
+image::redstone-requester-example.png[ ,192,64]
+
+[#usage]
+== Usage
+
+Redstone requesters need to be tuned to a logistics network before being placed in a factory controller. To do so, either interact with a stock link in the game world with the item in hand, or use the xref:dashboard.adoc#network-selector[network selector] in the dashboard UI.
+
+Once placed, clicking on the redstone requester opens its settings screen.
+
+[#figure-redstone-requester-settings]
+.Redstone requester settings
+image::redstone-requester-settings.svg[ ,448,240]
+
+❶ Item slots::
+Defines the set of items to send in a request. Click a slot with an item in hand, or drag an item from JEI to add an item. Scroll the adjust the amount of an item.
+
+❷ Destination address::
+The address to which the items will be packaged and sent.
+
+❸ Relocate button::
+Click to move the location of this redstone requester on the virtual board.
+
+❹ Add connection button::
+Click to connect to other components.
+
+❺❻ Partial order switch::
+Decide whether to allow partial orders. See <<partial-order>>.
+
+❼ Confirm button::
+Click to confirm the configurations, and close this screen.
+
+When the redstone requester is xref:connections.adoc#term-powered-by-redstone[powered by redstone], it attempts to request the set of items defined in ❶ to be sent from the logistic network storage this requester is tuned to, to the destination address (❷).
+
+[#partial-order]
+== Partial Orders
+
+By default, "`Must send all items`" (❻) is selected. This requires the logistic network storage to contain all items defined in ❶, otherwise the request fails and nothing is sent.
+
+Clicking "`Allow partial orders`" (❺) allows the request to skip unavailable items. Only the available items are sent.

@@ -49,7 +49,7 @@ Logistics connections are used by xref:factory-gauge.adoc[factory gauges]. Each 
 [#redstone-connection]
 == Redstone Connection
 
-Redstone connections carry redstone signals from <<term-source-component,sources>> such as xref:simple-redstone-components.adoc#lever[levers], and are used to control <<term-sink-component,sinks>> such as xref:factory-gauge.adoc#redstone[factory gauges]. They may also be used to work with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links].
+Redstone connections carry redstone signals from <<term-source-component,sources>> such as xref:simple-redstone-components.adoc#lever[levers], and are used to control <<term-sink-component,sinks>> such as xref:factory-gauge.adoc#redstone[factory gauges] and xref:redstone-requester.adoc[redstone requesters]. They may also be used to work with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links].
 
 Unlike redstone wires in the world, redstone connections in a factory controller can only be "`powered`" or "`unpowered`". They do not carry the signal strength. Use <<number-connection,number connections>> for that purpose. See also xref:redstone-link.adoc#signal-strength[Redstone Link § Signal Strength].
 
