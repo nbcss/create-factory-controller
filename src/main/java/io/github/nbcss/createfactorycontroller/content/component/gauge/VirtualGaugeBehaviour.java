@@ -1,7 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.component.gauge;
 
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType;
@@ -41,6 +40,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Vali
 import io.github.nbcss.createfactorycontroller.content.displaylink.DisplayDataProvider;
 import io.github.nbcss.createfactorycontroller.content.displaylink.DisplayMode;
 import io.github.nbcss.createfactorycontroller.content.production.ProductionOrderManager;
+import io.github.nbcss.createfactorycontroller.content.sound.BoardSound;
 import io.github.nbcss.createfactorycontroller.content.promise.ControllerPromise;
 import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
 import io.github.nbcss.createfactorycontroller.content.logistics.LogisticsBackend;
@@ -811,10 +811,8 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
         // Bulb-update chime on the unsatisfied → satisfied transition (Create's tickStorageMonitor),
         // played at the controller block so nearby players hear the gauge light up.
-        if (!wasSatisfied && satisfied && demand > 0) {
-            controller.playSound(AllSoundEvents.CONFIRM, 0.3f, 1f);
-            controller.playSound(AllSoundEvents.CONFIRM_2, 0.5f, 0.575f);
-        }
+        if (!wasSatisfied && satisfied && demand > 0)
+            controller.sounds().playInWorld(BoardSound.GAUGE_SATISFIED);
 
         controller.setChanged();
         controller.syncComponentState(position);

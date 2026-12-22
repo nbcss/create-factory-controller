@@ -12,6 +12,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Logi
 import io.github.nbcss.createfactorycontroller.content.component.gauge.LogicalTubeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ConfigureRedstoneLinkScreen;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.SetItemScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.recipe.ConfigureRecipeScreen;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettings;
@@ -20,6 +21,7 @@ import io.github.nbcss.createfactorycontroller.content.ponder.Anchor;
 import io.github.nbcss.createfactorycontroller.content.ponder.ControllerSceneBuilder;
 import io.github.nbcss.createfactorycontroller.content.ponder.ControllerSceneBuilder.Placement;
 import io.github.nbcss.createfactorycontroller.content.ponder.PonderBoard;
+import io.github.nbcss.createfactorycontroller.content.sound.BoardSound;
 import io.github.nbcss.createfactorycontroller.content.supply.AdjacentContainerSource;
 import io.github.nbcss.createfactorycontroller.content.supply.ComponentSupplyCatalog;
 import io.github.nbcss.createfactorycontroller.content.supply.ComponentSupplyHotbar;
@@ -243,7 +245,7 @@ public final class FactoryControllerScenes {
         board.travel(22, above);
         scene.idle(12);
         board.step(s -> s.view.endPreview());
-        board.edit(menu -> menu.move(Map.of(first, above)));
+        board.edit(BoardSound.MOVE, menu -> menu.move(Map.of(first, above)));
         scene.idle(30);
 
         scene.addKeyframe();
@@ -278,6 +280,7 @@ public final class FactoryControllerScenes {
         board.step(s -> {
             s.menu.move(s.view.finishMove(moved));
             s.board.onPanelSync();
+            ScreenSounds.play(BoardSound.MOVE);
         });
         scene.idle(25);
         board.calloutLeft(55, Anchor.cell(moved), "");
@@ -332,7 +335,7 @@ public final class FactoryControllerScenes {
             board.travel(20, ingredient);
             scene.idle(explain ? 28 : 12);
             board.step(s -> s.view.endPreview());
-            board.edit(menu -> menu.putConnection(new LogisticsConnection(ingredient, sword, 1)));
+            board.edit(BoardSound.CONNECT, menu -> menu.putConnection(new LogisticsConnection(ingredient, sword, 1)));
             scene.idle(18);
         }
         scene.addKeyframe();
@@ -418,7 +421,7 @@ public final class FactoryControllerScenes {
 
     private static void placeGauge(ControllerSceneBuilder board, VirtualComponentPosition pos) {
         board.travel(18, pos);
-        board.edit(menu -> {
+        board.edit(BoardSound.place(AllBlocks.FACTORY_GAUGE.asItem()), menu -> {
             menu.applyNetworkSettings(NETWORKS);
             menu.addComponent(gauge(pos));
             menu.getCarried().shrink(1);
@@ -427,7 +430,7 @@ public final class FactoryControllerScenes {
 
     private static void removeGauges(ControllerSceneBuilder board, VirtualComponentPosition... positions) {
         board.gesture(18, ICON_LMB, shift());
-        board.edit(menu -> {
+        board.edit(BoardSound.remove(AllBlocks.FACTORY_GAUGE.asItem()), menu -> {
             for (var pos : positions) menu.removeComponentAt(pos);
             menu.playerInventory().add(AllBlocks.FACTORY_GAUGE.asStack(positions.length));
         });
@@ -459,6 +462,7 @@ public final class FactoryControllerScenes {
         scene.idle(45);
         board.step(s -> s.view.inventory().setExpanded(false));
         board.componentSupply(true);
+        board.clickSound();
         board.callout(75, supply, Placement.UPPER_LEFT, "");
         scene.idle(85);
 
@@ -475,6 +479,7 @@ public final class FactoryControllerScenes {
         board.travel(20, EXPAND);
         scene.idle(65);
         board.step(s -> s.view.inventory().setExpanded(true));
+        board.clickSound();
         board.travel(20, Anchor.slot(0));
         scene.idle(45);
         board.travel(14, Anchor.slot(1));
@@ -487,6 +492,7 @@ public final class FactoryControllerScenes {
         board.callout(100, adjacent, Placement.ABOVE, "");
         scene.idle(105);
         board.step(s -> s.board.setUseAdjacentContainers(true));
+        board.clickSound();
         scene.idle(24);
 
         scene.addKeyframe();
@@ -523,6 +529,7 @@ public final class FactoryControllerScenes {
     private static void expand(ControllerSceneBuilder board, boolean expanded) {
         board.travel(18, EXPAND);
         board.step(s -> s.view.inventory().setExpanded(expanded));
+        board.clickSound();
     }
 
     private static ControllerSceneBuilder supplyScreen(SceneBuilder scene) {

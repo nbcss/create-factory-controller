@@ -43,7 +43,7 @@ public record AddConnectionPacket(BlockPos pos, String connectionType,
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer player)) return;
             if (!(ControllerAccessor.getBlockEntity(player, packet.pos()) instanceof FactoryControllerBlockEntity be)) return;
-            be.addConnection(packet.connectionType(), packet.source(), packet.sink(), packet.arrowBendMode());
+            be.addConnection(packet.connectionType(), packet.source(), packet.sink(), packet.arrowBendMode(), player);
         });
     }
 }

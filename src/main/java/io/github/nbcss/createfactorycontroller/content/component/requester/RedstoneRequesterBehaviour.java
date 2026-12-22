@@ -2,7 +2,6 @@ package io.github.nbcss.createfactorycontroller.content.component.requester;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllDataComponents;
-import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType;
@@ -22,8 +21,8 @@ import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBa
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionValue;
 import io.github.nbcss.createfactorycontroller.content.component.connection.RedstoneConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ValidationResult;
+import io.github.nbcss.createfactorycontroller.content.sound.BoardSound;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -36,7 +35,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -208,15 +206,7 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
     }
 
     private void playEffect(boolean success) {
-        Level level = controller.getLevel();
-        if (level == null) return;
-        BlockPos pos = controller.getBlockPos();
-        if (success) {
-            AllSoundEvents.CONFIRM.playOnServer(level, pos, 0.25f, 1.5f);
-            AllSoundEvents.STOCK_LINK.playOnServer(level, pos, 0.5f, 1f);
-        } else {
-            AllSoundEvents.DENY.playOnServer(level, pos, 0.25f, 1f);
-        }
+        controller.sounds().playInWorld(success ? BoardSound.REQUEST_SENT : BoardSound.REQUEST_FAILED);
     }
 
     private void setOutput(boolean on) {

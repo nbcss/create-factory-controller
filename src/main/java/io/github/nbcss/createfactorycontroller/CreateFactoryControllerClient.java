@@ -9,6 +9,7 @@ import io.github.nbcss.createfactorycontroller.content.render.TerminalHoverTip;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ProductionOrdersTab;
 import io.github.nbcss.createfactorycontroller.content.ponder.CfcPonderPlugin;
+import io.github.nbcss.createfactorycontroller.content.ponder.ControllerScreenElement;
 import net.createmod.ponder.foundation.PonderIndex;
 import io.github.nbcss.createfactorycontroller.registry.CFCItems;
 import net.minecraft.client.KeyMapping;
@@ -27,6 +28,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -156,6 +158,11 @@ public class CreateFactoryControllerClient {
     @SubscribeEvent
     static void onRenderFramePre(RenderFrameEvent.Pre event) {
         ItemIconAtlas.prepare();
+    }
+
+    @SubscribeEvent
+    static void onPlaySound(PlaySoundEvent event) {
+        if (ControllerScreenElement.isMuted()) event.setSound(null);
     }
 
     @SubscribeEvent

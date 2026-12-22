@@ -1,9 +1,13 @@
 package io.github.nbcss.createfactorycontroller.content.ponder;
 
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
+import io.github.nbcss.createfactorycontroller.content.sound.BoardSound;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.enums.PonderGuiTextures;
+import net.createmod.ponder.foundation.PonderScene;
+import net.createmod.ponder.foundation.instruction.PonderInstruction;
 import net.createmod.ponder.foundation.instruction.TextInstruction;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
@@ -24,15 +28,26 @@ public final class ControllerSceneBuilder {
     public ControllerSceneBuilder(SceneBuilder scene, PonderBoard board) {
         this.scene = scene;
         element = new ControllerScreenElement(board);
+        // In the scene from its very start, so that the element knows of a skip before the first step runs.
+        scene.addInstruction(new PonderInstruction() {
+            @Override
+            public void onScheduled(PonderScene s) { s.addElement(element); }
+
+            @Override
+            public boolean isComplete() { return true; }
+
+            @Override
+            public void tick(PonderScene s) {}
+        });
     }
 
     /** Opens the board with every component in view. */
     public void open() {
-        scene.addInstruction(element::open);
+        scene.addInstruction(s -> element.run(() -> element.open(s)));
     }
 
     public void close() {
-        scene.addInstruction(s -> element.close());
+        scene.addInstruction(s -> element.run(element::close));
     }
 
     /** Opens a component screen over the board. */
@@ -51,6 +66,17 @@ public final class ControllerSceneBuilder {
             session.menu.updateStatuses();
             session.board.onPanelSync();
         });
+    }
+
+    /** A player's edit, with the sound the server would answer it with. Leave the sound out for scene setup. */
+    public void edit(BoardSound sound, Consumer<PonderControllerMenu> change) {
+        edit(change);
+        step(session -> ScreenSounds.play(sound));
+    }
+
+    /** The click of a button that the scene operates without going through its mouse handler. */
+    public void clickSound() {
+        step(session -> ScreenSounds.click());
     }
 
     /** Switches the inventory panel between the player inventory and Component Supply. */
@@ -117,7 +143,7 @@ public final class ControllerSceneBuilder {
     public void step(Consumer<ControllerSession> action) {
         scene.addInstruction(s -> {
             ControllerSession session = element.session();
-            if (session != null) action.accept(session);
+            if (session != null) element.run(() -> action.accept(session));
         });
     }
 }

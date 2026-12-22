@@ -1,6 +1,5 @@
 package io.github.nbcss.createfactorycontroller.content.block;
 
-import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -30,6 +29,8 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.ConnectionPath
 import io.github.nbcss.createfactorycontroller.content.helper.ControllerAccessor;
 import io.github.nbcss.createfactorycontroller.content.helper.ControllerDataFixer;
 import io.github.nbcss.createfactorycontroller.content.helper.GaugeMigration;
+import io.github.nbcss.createfactorycontroller.content.sound.BoardSound;
+import io.github.nbcss.createfactorycontroller.content.sound.ControllerSounds;
 import io.github.nbcss.createfactorycontroller.content.supply.AdjacentContainerSource;
 import io.github.nbcss.createfactorycontroller.content.supply.ComponentItemTier;
 import io.github.nbcss.createfactorycontroller.content.supply.PlayerInventorySource;
@@ -49,12 +50,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -70,7 +67,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettings;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettingsStore;
 import io.github.nbcss.createfactorycontroller.content.network.MissingLinkStatus;
@@ -252,6 +248,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
 
         if (!deltaTracker.isEmpty())
             syncMenuToPlayers();
+        sounds.flush((ServerLevel) level, getBlockPos(), this::viewers);
     }
 
     @Override
@@ -413,7 +410,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     // ── Gauge attach ───────────────────────────────────────────────────────
 
     public void attachComponent(VirtualComponentPosition pos, Player player, @Nullable UUID selectedNetwork) {
-        if (!ControllerAccessor.canTransferItems(player)) { playDenySound(); return; }
+        if (!ControllerAccessor.canTransferItems(player)) { ControllerSounds.deny(player); return; }
         ItemStack carried = player.containerMenu.getCarried();
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(carried.getItem());
 
@@ -469,7 +466,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
                 if (slot >= 0) taken = player.getInventory().removeItem(slot, 1);
             }
             if (taken.isEmpty()) {
-                playDenySound();
+                ControllerSounds.deny(player);
                 return;
             }
         }
@@ -484,7 +481,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     private void commitAttach(VirtualComponentPosition pos, VirtualComponentBehaviour behaviour, Item item) {
         components.put(pos, behaviour);
         behaviour.onAdded();
-        playBlockSound(item, true);
+        sounds.playToViewers(BoardSound.place(item));
         markOrderableDirty();
         setChanged();
         syncComponentFull(pos);
@@ -515,24 +512,24 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         if (level == null || level.isClientSide()) return;
         boolean inventoryUsable = ControllerAccessor.canTransferItems(player);
         AdjacentContainerSource containers = componentSupply ? adjacentContainers() : AdjacentContainerSource.NONE;
-        if (!inventoryUsable && containers.isEmpty()) { playDenySound(); return; }
+        if (!inventoryUsable && containers.isEmpty()) { ControllerSounds.deny(player); return; }
 
         CompoundTag root;
         try {
             root = readCompressedBoard(payload);
         } catch (IOException | RuntimeException ignored) {
-            playDenySound();
+            ControllerSounds.deny(player);
             return;
         }
         if (!root.getString("Format").equals(CreateFactoryController.MODID + ":blueprint")
                 || root.getInt("Version") > BlueprintStorage.FORMAT_VERSION) {
-            playDenySound();
+            ControllerSounds.deny(player);
             return;
         }
 
         ListTag componentList = root.getList("Components", Tag.TAG_COMPOUND);
         if (componentList.isEmpty() || components.size() + componentList.size() > maxComponents()) {
-            playDenySound();
+            ControllerSounds.deny(player);
             return;
         }
         // Migrate blueprint gauges up front
@@ -556,20 +553,20 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
             CompoundTag component = componentList.getCompound(i);
             ResourceLocation itemId = ResourceLocation.tryParse(component.getString("Item"));
             if (itemId == null || !ComponentRegistry.contains(itemId)) {
-                playDenySound();
+                ControllerSounds.deny(player);
                 return;
             }
             VirtualComponentPosition target = offsetBy(
                     VirtualComponentPosition.fromNBT(component.getCompound("Pos")), anchor);
             if (isOutBoard(target) || components.containsKey(target) || !targets.add(target)) {
-                playDenySound();
+                ControllerSounds.deny(player);
                 return;
             }
             UUID network = null;
             if (ComponentRegistry.needsNetwork(itemId)) {
                 network = resolveNetwork(component, assignments, bindable);
                 if (network == null) {
-                    playDenySound();
+                    ControllerSounds.deny(player);
                     return;
                 }
                 known.add(network);
@@ -594,7 +591,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
                 else invalidateComponentSupplyStock();
             }
             if (!spent) {
-                playDenySound();
+                ControllerSounds.deny(player);
                 return;
             }
         }
@@ -658,7 +655,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         settleConnections();
 
         if (!newNetworks.isEmpty()) syncNetworks();
-        playBlockSound(placed.isEmpty() ? Items.AIR : placed.getFirst().getItem(), true);
+        if (!placed.isEmpty()) sounds.playToViewers(BoardSound.place(placed.getFirst().getItem()));
         markOrderableDirty();
         setChanged();
         syncEverything();
@@ -784,7 +781,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
                 ? adjacentContainers() : AdjacentContainerSource.NONE;
         if (!ControllerAccessor.canTransferItems(player)
                 && (containers.isEmpty() || !containers.insert(new ItemStack(existing.getItem()), true).isEmpty())) {
-            playDenySound();
+            ControllerSounds.deny(player);
             return;
         }
         VirtualComponentBehaviour behaviour = components.remove(pos);
@@ -805,7 +802,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         if (pruneEmptyNetworks())   // removing the last gauge on a network auto-forgets that network
             syncNetworks();
 
-        playBlockSound(behaviour.getItem(), false);
+        sounds.playToViewers(BoardSound.remove(behaviour.getItem()));
         markOrderableDirty();
         setChanged();
         syncComponentRemoved(pos);
@@ -888,13 +885,13 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
 
     // ── Component relocate ─────────────────────────────────────────────────────
 
-    public void moveComponent(VirtualComponentPosition from, VirtualComponentPosition to) {
+    public void moveComponent(VirtualComponentPosition from, VirtualComponentPosition to, ServerPlayer player) {
         if (from.equals(to)) return;
         VirtualComponentBehaviour behaviour = components.get(from);
         if (behaviour == null) return;
         if (isOutBoard(to)) return;     // can't relocate off the finite board
         if (components.containsKey(to)) {
-            playDenySound();
+            ControllerSounds.deny(player);
             return;
         }
 
@@ -905,7 +902,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         UnaryOperator<VirtualComponentPosition> remap = p -> p.equals(from) ? to : p;
         for (VirtualComponentBehaviour c : components.values()) c.onComponentsRelocated(remap);
 
-        playSound(SoundEvents.COPPER_BREAK, 1f, 1f);
+        sounds.playToViewers(BoardSound.MOVE);
         markOrderableDirty();
         setChanged();
 
@@ -918,7 +915,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
      * by another moving component; otherwise nothing moves (deny blip). Connection references to any moved cell are
      * remapped through {@code f(p) = moving ? p+delta : p}, so wires survive whether one or both endpoints moved.
      */
-    public void moveComponents(List<VirtualComponentPosition> sources, int dx, int dy) {
+    public void moveComponents(List<VirtualComponentPosition> sources, int dx, int dy, ServerPlayer player) {
         if (dx == 0 && dy == 0) return;
 
         // Live moving set (skip stale positions sent by the client).
@@ -931,7 +928,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         for (VirtualComponentPosition p : moving) {
             VirtualComponentPosition to = new VirtualComponentPosition(p.x() + dx, p.y() + dy);
             if (isOutBoard(to) || (components.containsKey(to) && !moving.contains(to))) {
-                playDenySound();
+                ControllerSounds.deny(player);
                 return;
             }
         }
@@ -952,7 +949,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
             components.put(to, mover);
         }
 
-        playSound(SoundEvents.COPPER_BREAK, 1f, 1f);
+        sounds.playToViewers(BoardSound.MOVE);
         markOrderableDirty();
         setChanged();
         syncEverything();   // same reasoning as moveComponent
@@ -1104,12 +1101,13 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     public void addConnection(String typeName,
                               VirtualComponentPosition sourcePos,
                               VirtualComponentPosition sinkPos,
-                              int arrowBendMode) {
+                              int arrowBendMode,
+                              ServerPlayer player) {
         Connection.Type type = Connection.Type.get(typeName);
         VirtualComponentBehaviour source = components.get(sourcePos);
         VirtualComponentBehaviour sink = components.get(sinkPos);
         if (type == null || source == null || sink == null) {
-            playDenySound();
+            ControllerSounds.deny(player);
             return;
         }
         boolean loop = sourcePos.equals(sinkPos);
@@ -1119,7 +1117,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
                 ? ConnectionResolver.resolveLoopAs(source, type).ok()
                 : ConnectionResolver.validate(type, source, sink).isSuccess();
         if (!valid) {
-            playDenySound();
+            ControllerSounds.deny(player);
             return;
         }
         Connection conn = type.create(source, sink);
@@ -1131,7 +1129,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         if (sink.onConnectionSetChanged(type)) syncComponentFull(sinkPos);
         source.publish(type);          // write the new edge's value + flag the sink (new edge enters at fold identity)
         settleConnections();           // fold the sink once
-        playSound(SoundEvents.AMETHYST_BLOCK_PLACE, 0.5f, 0.5f);
+        sounds.playToViewers(BoardSound.CONNECT);
         setChanged();
     }
 
@@ -1191,11 +1189,12 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     /** Swaps the direction of the wire {@code from → to} (→ {@code to → from}), if the reversed orientation is legal
      *  (rejected for a redstone link, whose role fixes direction) and doesn't collide with an existing {@code to → from}
      *  edge. {@code connectionGraph.reverse} keeps the rendered path shape stable (only the arrow flips). */
-    public void reverseConnection(VirtualComponentPosition from, VirtualComponentPosition to, Connection.Type type) {
+    public void reverseConnection(VirtualComponentPosition from, VirtualComponentPosition to, Connection.Type type,
+                                  ServerPlayer player) {
         Connection conn = connectionGraph.get(from, to, type);
         if (conn == null) return;
         if (!conn.canReverse(this)) {   // one authority (shared with the UI): kind is reversible + reversed edge is legal
-            playDenySound();
+            ControllerSounds.deny(player);
             return;
         }
         connectionGraph.reverse(conn);
@@ -1209,7 +1208,6 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
             if (c != null) { c.publish(conn.type); markSinkDirty(p, conn.type); }
         }
         settleConnections();
-        playSound(SoundEvents.AMETHYST_BLOCK_PLACE, 0.5f, 0.5f);
         setChanged();
     }
 
@@ -1300,34 +1298,9 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
 
     // ── Sounds ──────────────────────────────────────────────────────────────
 
-    /** Plays a Create sound entry (e.g. {@code CONFIRM}) at the controller. */
-    public void playSound(AllSoundEvents.SoundEntry entry, float volume, float pitch) {
-        if (level == null || level.isClientSide()) return;
-        entry.playOnServer(level, getBlockPos(), volume, pitch);
-    }
+    private final ControllerSounds sounds = new ControllerSounds();
 
-    /** Plays a vanilla sound event at the controller (BLOCKS category). */
-    public void playSound(SoundEvent sound, float volume, float pitch) {
-        if (level == null || level.isClientSide()) return;
-        level.playSound(null, getBlockPos(), sound, SoundSource.BLOCKS, volume, pitch);
-    }
-
-    /** Create's rejection blip — invalid placement, connection, or relocate. */
-    public void playDenySound() {
-        if (level == null || level.isClientSide()) return;
-        AllSoundEvents.DENY.playOnServer(level, getBlockPos());
-    }
-
-    /** Place/break sound of the component's underlying block (matches Create placing/breaking a gauge). */
-    private void playBlockSound(Item item, boolean place) {
-        if (level == null || level.isClientSide()) return;
-        Block block = Block.byItem(item);
-        SoundType type = block.defaultBlockState().getSoundType(level, getBlockPos(), null);
-        if (place)
-            playSound(type.getPlaceSound(), 1f, 1f);
-        else
-            playSound(type.getBreakSound(), (type.volume + 1f) / 2f, type.pitch * 0.8f);
-    }
+    public ControllerSounds sounds() { return sounds; }
 
     // ── Live menu sync ─────────────────────────────────────────────────────
 
@@ -1340,18 +1313,23 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         deltaTracker.everything();
     }
 
+    /** Every player with this controller open, at the block or through a terminal. */
+    private List<ServerPlayer> viewers() {
+        List<ServerPlayer> viewers = new ArrayList<>();
+        for (ServerPlayer player : ((ServerLevel) level).getServer().getPlayerList().getPlayers())
+            if (player.containerMenu instanceof FactoryControllerMenu menu
+                    && menu.activeControllerPos().equals(getBlockPos())
+                    && level.dimension().equals(menu.activeControllerDimension()))
+                viewers.add(player);
+        return viewers;
+    }
+
     /** Ships this tick's accumulated changes to every player with this controller's menu open: the full
      *  snapshot when escalated (or requested via resync), else one delta. Bumps {@link #syncRevision} only
      *  when something is actually sent. */
     private void syncMenuToPlayers() {
         if (level == null || level.isClientSide()) return;
-        ServerLevel serverLevel = (ServerLevel) level;
-        List<ServerPlayer> viewers = new ArrayList<>();
-        for (ServerPlayer player : serverLevel.getServer().getPlayerList().getPlayers())
-            if (player.containerMenu instanceof FactoryControllerMenu menu
-                    && menu.activeControllerPos().equals(getBlockPos())
-                    && level.dimension().equals(menu.activeControllerDimension()))
-                viewers.add(player);
+        List<ServerPlayer> viewers = viewers();
         if (viewers.isEmpty()) {
             deltaTracker.clear();
             return;

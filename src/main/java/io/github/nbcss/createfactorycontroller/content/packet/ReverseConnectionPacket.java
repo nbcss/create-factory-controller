@@ -46,7 +46,7 @@ public record ReverseConnectionPacket(BlockPos pos, VirtualComponentPosition fro
             if (!(ControllerAccessor.getBlockEntity(player, packet.pos()) instanceof FactoryControllerBlockEntity be)) return;
             Connection.Type type = Connection.Type.get(packet.connectionType());
             if (type == null) return;
-            be.reverseConnection(packet.from(), packet.to(), type);
+            be.reverseConnection(packet.from(), packet.to(), type, player);
         });
     }
 }

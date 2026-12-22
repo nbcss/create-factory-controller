@@ -1,5 +1,8 @@
 ## 1.3.1
 
+Changes:
+- Rework sound system, so most sounds can play in remote terminal & ponder scene instead of always in world.
+
 Optimization:
 - Introduce Fast Icon Rendering client setting to draw item icon from cached image, default disabled.
 
@@ -7,6 +10,7 @@ Bugfixes:
 - Fixed game can crash while holding item on cursor and shift-click an item slot.
 - Fixed toolbar button render as hovered when cursor is above search suggestion drop-down list.
 - Fixed scrollbar in Blueprint Edit GUI is not draggable.
+- Fixed reverse connection sound was missing/incorrect.
 
 ## 1.3.0
 

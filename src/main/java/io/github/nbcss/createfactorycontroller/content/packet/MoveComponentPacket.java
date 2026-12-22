@@ -44,7 +44,7 @@ public record MoveComponentPacket(BlockPos pos, VirtualComponentPosition from, V
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer player)) return;
             if (!(ControllerAccessor.getBlockEntity(player, packet.pos()) instanceof FactoryControllerBlockEntity be)) return;
-            be.moveComponent(packet.from(), packet.to());
+            be.moveComponent(packet.from(), packet.to(), player);
         });
     }
 }

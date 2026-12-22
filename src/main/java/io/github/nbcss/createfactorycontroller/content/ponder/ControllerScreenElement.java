@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ConfigureRedstoneLinkScreen;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.createmod.ponder.api.element.PonderSceneElement;
 import net.createmod.ponder.api.level.PonderLevel;
@@ -46,6 +47,7 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
     private static final int BACKDROP_BOTTOM = 0xD0101010;
 
     private static RenderTarget target;
+    private static boolean muted;
 
     private final PonderBoard start;
     @Nullable private ControllerSession session;
@@ -53,6 +55,7 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
     private int fadeAge;
     /** Ponder skips the overlay in identify mode; the screen then hides too, to show the blocks being identified. */
     private boolean overlayDrawn;
+    private boolean skipRequested, skipping;
 
     public ControllerScreenElement(PonderBoard start) {
         this.start = start;
@@ -70,7 +73,27 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
         if (menu == null) return;
         session = new ControllerSession(menu, width(), height());
         setVisible(true);
-        scene.addElement(this);
+    }
+
+    /** Whether the sound about to play belongs to a step the viewer is skipping over. */
+    public static boolean isMuted() {
+        return muted;
+    }
+
+    /** Runs a step of the scene, silently while skipping: a skip runs all its steps at once. */
+    void run(Runnable step) {
+        muted = skipping;
+        try {
+            step.run();
+        } finally {
+            muted = false;
+        }
+    }
+
+    /** Called ahead of every skipped tick. */
+    @Override
+    public void whileSkipping(PonderScene scene) {
+        skipRequested = true;
     }
 
     @Override
@@ -84,12 +107,15 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
 
     void close() {
         if (session == null || closing) return;
+        ScreenSounds.controllerClose();
         closing = true;
         fadeAge = 0;
     }
 
     @Override
     public void tick(PonderScene scene) {
+        skipping = skipRequested;
+        skipRequested = false;
         if (session == null) return;
         boolean fadedByPonder = fadeAge > FADE_TICKS && getFade(0) == 0 && getFade(1) == 0;
         if (fadedByPonder || closing && fadeAge == FADE_TICKS) {
@@ -101,7 +127,7 @@ public class ControllerScreenElement extends AnimatedOverlayElementBase implemen
             float progress = Math.min(1, ++fadeAge / (float) FADE_TICKS);
             setFade(closing ? 1 - progress : progress);
         }
-        session.tick();
+        run(session::tick);
     }
 
     @Override

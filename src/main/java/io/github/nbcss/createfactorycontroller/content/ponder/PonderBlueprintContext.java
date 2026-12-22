@@ -4,9 +4,11 @@ import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintPlacem
 import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintStorage;
 import io.github.nbcss.createfactorycontroller.content.blueprint.SchematicImport;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
+import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.blueprint.BlueprintContext;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.network.NetworkSettings;
+import io.github.nbcss.createfactorycontroller.content.sound.BoardSound;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -59,5 +61,6 @@ final class PonderBlueprintContext implements BlueprintContext {
             }
         }
         controller.onPanelSync();
+        ScreenSounds.play(BoardSound.place(BuiltInRegistries.ITEM.get(placement.info().materials().getFirst().item())));
     }
 }

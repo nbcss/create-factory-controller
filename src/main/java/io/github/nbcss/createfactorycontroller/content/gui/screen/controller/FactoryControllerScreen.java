@@ -2247,7 +2247,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                         conn.from, conn.to, conn.type.name(), CycleConnectionArrowModePacket.DIRECTION));
                 return true;
             }
-            if (hoveredConn != null && hoveredConn.connection.type.reversible()) {
+            if (hoveredConn != null) {
                 revealConnectionTooltip();
                 Connection conn = hoveredConn.connection;
                 if (conn.canReverse(this::componentAt)) {

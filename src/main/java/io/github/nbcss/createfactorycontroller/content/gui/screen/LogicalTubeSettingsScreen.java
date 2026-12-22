@@ -122,13 +122,17 @@ public class LogicalTubeSettingsScreen extends ComponentSettingsScreen<LogicalTu
                     ConnectionSlot hovered = connectionSlotAt(mouseX, mouseY);
                     if (hovered == null) return false;
                     Connection connection = hovered.connection();
-                    if (hasShiftDown())
+                    if (hasShiftDown()) {
                         menu.send(new RemoveConnectionPacket(
                                 menu.controllerPos, connection.from, connection.to, connection.type.name()));
-                    else
+                        ScreenSounds.click();
+                    } else if (connection.canReverse(menu)) {
                         menu.send(new ReverseConnectionPacket(
                                 menu.controllerPos, connection.from, connection.to, connection.type.name()));
-                    ScreenSounds.click();
+                        ScreenSounds.wrench();
+                    } else {
+                        ScreenSounds.deny();
+                    }
                     return true;
                 }));
     }

@@ -2,8 +2,10 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen;
 
 import com.simibubi.create.AllSoundEvents;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
+import io.github.nbcss.createfactorycontroller.content.sound.BoardSound;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.api.distmarker.Dist;
@@ -38,6 +40,13 @@ public final class ScreenSounds {
 
     /** Create's wrench-rotate click, for board edits done with the wrench keys. */
     public static void wrench() { play(AllSoundEvents.WRENCH_ROTATE.getMainEvent(), 1f); }
+
+    /** A board sound, without a position but still under its own volume slider. */
+    public static void play(BoardSound sound) {
+        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(sound.event().getLocation(),
+                sound.source(), sound.volume(), sound.pitch(), SoundInstance.createUnseededRandom(), false, 0,
+                SoundInstance.Attenuation.NONE, 0, 0, 0, true));
+    }
 
     /** UI sound at {@code forUI}'s default volume (0.25). */
     public static void play(SoundEvent sound, float pitch) {
