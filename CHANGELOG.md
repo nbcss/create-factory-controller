@@ -12,6 +12,7 @@ Bugfixes:
 - Fixed scrollbar in Blueprint Edit GUI is not draggable.
 - Fixed reverse connection sound was missing/incorrect.
 - Fixed middle-click slot in Redstone Requester will clear slot content.
+- Fixed forge mod jar didn't update localisation files.
 
 ## 1.3.0
 
