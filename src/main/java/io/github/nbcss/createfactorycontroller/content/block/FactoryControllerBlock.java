@@ -114,6 +114,13 @@ public class FactoryControllerBlock extends HorizontalDirectionalBlock
     }
 
     @Override
+    protected boolean triggerEvent(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos,
+                                   int id, int param) {
+        BlockEntity be = level.getBlockEntity(pos);
+        return be != null && be.triggerEvent(id, param);
+    }
+
+    @Override
     protected void onRemove(@NotNull BlockState state,
                             @NotNull Level level,
                             @NotNull BlockPos pos,

@@ -3,6 +3,8 @@ package io.github.nbcss.createfactorycontroller;
 import io.github.nbcss.createfactorycontroller.api.client.RegisterGaugeScreenStylesEvent;
 import io.github.nbcss.createfactorycontroller.content.compat.BuiltInGaugeStyles;
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import io.github.nbcss.createfactorycontroller.content.render.FactoryControllerRenderer;
 import io.github.nbcss.createfactorycontroller.content.render.ItemIconAtlas;
 import io.github.nbcss.createfactorycontroller.content.render.ProductionPatternRenderer;
 import io.github.nbcss.createfactorycontroller.content.render.TerminalHoverTip;
@@ -11,6 +13,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.ProductionOrde
 import io.github.nbcss.createfactorycontroller.content.ponder.CfcPonderPlugin;
 import io.github.nbcss.createfactorycontroller.content.ponder.ControllerScreenElement;
 import net.createmod.ponder.foundation.PonderIndex;
+import io.github.nbcss.createfactorycontroller.registry.CFCBlockEntityTypes;
 import io.github.nbcss.createfactorycontroller.registry.CFCItems;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -26,6 +29,7 @@ import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
@@ -46,6 +50,10 @@ import org.lwjgl.glfw.GLFW;
 @Mod(value = CreateFactoryController.MODID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = CreateFactoryController.MODID, value = Dist.CLIENT)
 public class CreateFactoryControllerClient {
+
+    /** Must exist before models load, so it can't live in the lazily loaded renderer. */
+    public static final PartialModel CONTROLLER_BULB = PartialModel.of(
+            ResourceLocation.fromNamespaceAndPath(CreateFactoryController.MODID, "block/factory_controller_bulb"));
 
     /** Cycles the hovered component's connection arrow-bend mode. Rebindable from Options ▸ Controls */
     public static final KeyMapping CYCLE_ARROW_MODE = new KeyMapping(
@@ -146,6 +154,12 @@ public class CreateFactoryControllerClient {
         event.register(PICK_COMPONENT);
         event.register(RETURN_COMPONENT);
         event.register(PLACE_COMPONENT);
+    }
+
+    @SubscribeEvent
+    static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(CFCBlockEntityTypes.FACTORY_CONTROLLER.get(),
+                context -> new FactoryControllerRenderer());
     }
 
     @SubscribeEvent

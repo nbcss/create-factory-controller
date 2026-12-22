@@ -46,6 +46,7 @@ import io.github.nbcss.createfactorycontroller.content.production.PassiveDemandS
 import io.github.nbcss.createfactorycontroller.content.production.ProductionOrderManager;
 import io.github.nbcss.createfactorycontroller.content.packet.SyncPanelDeltaPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.SyncPanelStatePacket;
+import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -219,7 +220,11 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     @Override
     public void tick() {
         super.tick();
-        if (level == null || level.isClientSide()) return;
+        if (level == null) return;
+        if (level.isClientSide()) {
+            bulb.tickChaser();
+            return;
+        }
         lastTickTime = level.getGameTime();
         refreshMissingLinks();
 
@@ -1301,6 +1306,24 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     private final ControllerSounds sounds = new ControllerSounds();
 
     public ControllerSounds sounds() { return sounds; }
+
+    // ── Bulb flash ──────────────────────────────────────────────────────────
+
+    private static final int FLASH_BULB_EVENT = 1;
+
+    /** Client only: glow of the block's bulb, fading at the same rate as Create's gauge bulb. */
+    public final LerpedFloat bulb = LerpedFloat.linear().startWithValue(0).chase(0, 0.175, LerpedFloat.Chaser.EXP);
+
+    public void flashBulb() {
+        if (level != null) level.blockEvent(getBlockPos(), getBlockState().getBlock(), FLASH_BULB_EVENT, 0);
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int param) {
+        if (id != FLASH_BULB_EVENT) return super.triggerEvent(id, param);
+        if (level != null && level.isClientSide()) bulb.setValue(1);
+        return true;
+    }
 
     // ── Live menu sync ─────────────────────────────────────────────────────
 

@@ -1075,6 +1075,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
             dispatch.forEach(Runnable::run);
             setConnectionsSuccess(true);
+            controller.flashBulb();
             addPromise(networkId, filter, ignoreData, Math.max(1, recipeOutput) * batch * scaler);
             controller.setChanged();
         } finally {
