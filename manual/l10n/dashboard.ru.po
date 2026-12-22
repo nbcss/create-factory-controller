@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-16 22:31+1100\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
 "PO-Revision-Date: 2026-09-04 12:27+0000\n"
 "Last-Translator: Prefill add-on <noreply-addon-prefill@weblate.org>\n"
 "Language-Team: Russian <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/dashboard/ru/>\n"
@@ -240,12 +240,12 @@ msgstr ""
 
 #. type: #connections
 #: ../src/dashboard.adoc:95
-msgid "Components may be connected to one another, or to itself. Refer to a specific component's documentation for the functionality provided by connections."
+msgid "To create a xref:connections.adoc[connection] between a xref:connections.adoc#term-source-component[source] and a xref:connections.adoc#term-sink-component[sink] component, click on the sink to open its UI, click on the image:btn-add-connection.png[,18,18] \"add connection\" button, and then click the source. Alternatively, press the kbd:[C] key while hovering the sink, then click the source."
 msgstr ""
 
 #. type: #connections
 #: ../src/dashboard.adoc:97
-msgid "To connect component A to B, click on B to open its UI, click on the image:btn-add-connection.png[,18,18] \"add connection\" button, and then click A. Alternatively, press the kbd:[C] key while hovering B, then click A. Some pairs of components may be connected by multiple types of connections, which can be selected by holding kbd:[Shift] and scrolling. Some components may only act as the source or sink of a connection, in which case a valid direction is automatically chosen."
+msgid "Some pairs of components may be connected by multiple types of connections, which can be selected by holding kbd:[Shift] and scrolling. Some components may only act as the xref:connections.adoc#term-source-component[source] or xref:connections.adoc#term-sink-component[sink] of a connection, in which case a valid direction is automatically chosen."
 msgstr ""
 
 #. type: #connections
@@ -284,7 +284,7 @@ msgstr ""
 
 #. type: #network-selector
 #: ../src/dashboard.adoc:115
-msgid "Factory gauges need to be tuned to a network before being placed in the controller. The first gauge needs to be tuned the usual way (e.g. by interacting with a stock link with a gauge in hand). Once a tuned gauge is placed in the controller, its network appears in the network selector."
+msgid "Some components, such as xref:factory-gauge.adoc[factory gauges] and xref:redstone-requester.adoc[redstone requesters], need to be tuned to a network before being placed in the controller. The first component needs to be tuned the usual way (e.g. by interacting with a stock link with the item in hand). Once a tuned component is placed in the controller, its network appears in the network selector."
 msgstr ""
 
 #. type: Block title
@@ -300,7 +300,7 @@ msgstr ""
 
 #. type: #network-selector
 #: ../src/dashboard.adoc:122
-msgid "While holding a factory gauge item, scrolling on the network selector changes the network this item is tuned to, allowing you to quickly tune a new gauge to an existing network. Holding kbd:[Shift] and scrolling accomplishes the same."
+msgid "While holding a component in the cursor, scrolling on the network selector changes the network this component is tuned to, allowing you to quickly tune a new component to an existing network known to the factory controller. Holding kbd:[Shift] and scrolling accomplishes the same."
 msgstr ""
 
 #. type: Title ==

@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-04 18:00+1100\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
 "PO-Revision-Date: 2026-10-20 06:35+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/remote-terminal/zh_Hans/>\n"
@@ -19,11 +19,17 @@ msgstr ""
 "X-Generator: Weblate 2026.7.1\n"
 
 #. type: Title ==
-#: ../src/arithmetic-tube.adoc:15 ../src/factory-controller.adoc:11
+#: ../src/arithmetic-tube.adoc:13 ../src/factory-controller.adoc:11
 #: ../src/remote-terminal.adoc:9
 #, no-wrap
 msgid "Obtaining"
 msgstr "获取"
+
+#. type: Title ==
+#: ../src/redstone-requester.adoc:10 ../src/remote-terminal.adoc:22
+#, no-wrap
+msgid "Usage"
+msgstr "使用方法"
 
 #. type: Title =
 #: ../src/remote-terminal.adoc:1
@@ -68,12 +74,6 @@ msgstr "每个远程控制台终端可以绑定至 1-4 个工厂控制台。手�
 #: ../src/remote-terminal.adoc:21
 msgid "During linking, the coordinates of the factory controller is remembered. The terminal locates the factory controller at these coordinates. If the factory controller has been moved, or if the chunk it resides in has been unloaded, it is unable to be accessed."
 msgstr "在绑定时，工厂控制台的坐标会被记录下来。终端会根据此坐标定位工厂控制台。如果工厂控制台已被移动，或者所在的区块已被卸载，它将无法被访问。"
-
-#. type: Title ==
-#: ../src/remote-terminal.adoc:22
-#, no-wrap
-msgid "Usage"
-msgstr "使用方法"
 
 #. type: #obtaining
 #: ../src/remote-terminal.adoc:25

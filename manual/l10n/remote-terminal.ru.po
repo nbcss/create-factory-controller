@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-04 18:00+1100\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
 "PO-Revision-Date: 2026-10-19 22:14+1100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,10 +17,16 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #. type: Title ==
-#: ../src/arithmetic-tube.adoc:15 ../src/factory-controller.adoc:11
+#: ../src/arithmetic-tube.adoc:13 ../src/factory-controller.adoc:11
 #: ../src/remote-terminal.adoc:9
 #, no-wrap
 msgid "Obtaining"
+msgstr ""
+
+#. type: Title ==
+#: ../src/redstone-requester.adoc:10 ../src/remote-terminal.adoc:22
+#, no-wrap
+msgid "Usage"
 msgstr ""
 
 #. type: Title =
@@ -66,12 +72,6 @@ msgstr ""
 #. type: #obtaining
 #: ../src/remote-terminal.adoc:21
 msgid "During linking, the coordinates of the factory controller is remembered. The terminal locates the factory controller at these coordinates. If the factory controller has been moved, or if the chunk it resides in has been unloaded, it is unable to be accessed."
-msgstr ""
-
-#. type: Title ==
-#: ../src/remote-terminal.adoc:22
-#, no-wrap
-msgid "Usage"
 msgstr ""
 
 #. type: #obtaining

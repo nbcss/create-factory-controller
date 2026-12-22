@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-16 22:31+1100\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
 "PO-Revision-Date: 2026-12-16 11:47+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/dashboard/zh_Hans/>\n"
@@ -242,12 +242,14 @@ msgstr "创建和修改连接"
 
 #. type: #connections
 #: ../src/dashboard.adoc:95
-msgid "Components may be connected to one another, or to itself. Refer to a specific component's documentation for the functionality provided by connections."
-msgstr "不同组件或自身之间可以建立连接，参见特定组件的文档以了解连接所提供的功能。"
+msgid "To create a xref:connections.adoc[connection] between a xref:connections.adoc#term-source-component[source] and a xref:connections.adoc#term-sink-component[sink] component, click on the sink to open its UI, click on the image:btn-add-connection.png[,18,18] \"add connection\" button, and then click the source. Alternatively, press the kbd:[C] key while hovering the sink, then click the source."
+msgstr ""
 
 #. type: #connections
 #: ../src/dashboard.adoc:97
-msgid "To connect component A to B, click on B to open its UI, click on the image:btn-add-connection.png[,18,18] \"add connection\" button, and then click A. Alternatively, press the kbd:[C] key while hovering B, then click A. Some pairs of components may be connected by multiple types of connections, which can be selected by holding kbd:[Shift] and scrolling. Some components may only act as the source or sink of a connection, in which case a valid direction is automatically chosen."
+#, fuzzy
+#| msgid "To connect component A to B, click on B to open its UI, click on the image:btn-add-connection.png[,18,18] \"add connection\" button, and then click A. Alternatively, press the kbd:[C] key while hovering B, then click A. Some pairs of components may be connected by multiple types of connections, which can be selected by holding kbd:[Shift] and scrolling. Some components may only act as the source or sink of a connection, in which case a valid direction is automatically chosen."
+msgid "Some pairs of components may be connected by multiple types of connections, which can be selected by holding kbd:[Shift] and scrolling. Some components may only act as the xref:connections.adoc#term-source-component[source] or xref:connections.adoc#term-sink-component[sink] of a connection, in which case a valid direction is automatically chosen."
 msgstr "若要将组件 A 连接至组件 B，请打开 B 的配置界面，单击 image:btn-add-connection.png[,18,18]“新建连接”按钮，再点击 A 。你也可以在悬浮于 B 上时按 kbd:[C] 键，然后点击 A 。一些组件之间可以存在多种不同的连接类型，它们可以通过按住 kbd:[Shift] 滚动来选择。部分组件只能作为连接的输入端或输出端，此时系统会自动选择有效方向。"
 
 #. type: #connections
@@ -286,7 +288,9 @@ msgstr "未选中网络时的网络选择器"
 
 #. type: #network-selector
 #: ../src/dashboard.adoc:115
-msgid "Factory gauges need to be tuned to a network before being placed in the controller. The first gauge needs to be tuned the usual way (e.g. by interacting with a stock link with a gauge in hand). Once a tuned gauge is placed in the controller, its network appears in the network selector."
+#, fuzzy
+#| msgid "Factory gauges need to be tuned to a network before being placed in the controller. The first gauge needs to be tuned the usual way (e.g. by interacting with a stock link with a gauge in hand). Once a tuned gauge is placed in the controller, its network appears in the network selector."
+msgid "Some components, such as xref:factory-gauge.adoc[factory gauges] and xref:redstone-requester.adoc[redstone requesters], need to be tuned to a network before being placed in the controller. The first component needs to be tuned the usual way (e.g. by interacting with a stock link with the item in hand). Once a tuned component is placed in the controller, its network appears in the network selector."
 msgstr "工厂仪表在放入控制台前必须设定物流网络。第一个工厂仪表需要按常规方式绑定（例如手持仪表与仓储链接站交互）。将已设定网络的仪表放入控制台后，对应网络便会出现在网络选择器中。"
 
 #. type: Block title
@@ -302,7 +306,9 @@ msgstr "鼠标指针为空时，在网络选择器上滚动鼠标滚轮可选择
 
 #. type: #network-selector
 #: ../src/dashboard.adoc:122
-msgid "While holding a factory gauge item, scrolling on the network selector changes the network this item is tuned to, allowing you to quickly tune a new gauge to an existing network. Holding kbd:[Shift] and scrolling accomplishes the same."
+#, fuzzy
+#| msgid "While holding a factory gauge item, scrolling on the network selector changes the network this item is tuned to, allowing you to quickly tune a new gauge to an existing network. Holding kbd:[Shift] and scrolling accomplishes the same."
+msgid "While holding a component in the cursor, scrolling on the network selector changes the network this component is tuned to, allowing you to quickly tune a new component to an existing network known to the factory controller. Holding kbd:[Shift] and scrolling accomplishes the same."
 msgstr "手持工厂仪表时，在网络选择器上滚动鼠标滚轮可改变手中仪表所绑定的网络，从而快速将新仪表加入现有网络。按住 kbd:[Shift] 滚动也能完成相同操作。"
 
 #. type: Title ==

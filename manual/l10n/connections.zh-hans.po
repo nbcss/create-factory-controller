@@ -1,0 +1,312 @@
+# Language zh-hans translations for Create: Factory Controller Manual package
+# Copyright (C) 2026 Contributors
+# This file is distributed under the same license as the Create: Factory Controller Manual package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Create: Factory Controller Manual 1\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
+"PO-Revision-Date: 2026-12-23 01:56+1100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: zh-hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. type: Title =
+#: ../src/connections.adoc:1
+#, fuzzy, no-wrap
+#| msgid "Number Connections"
+msgid "Connections"
+msgstr "数字连接"
+
+#. type: Plain text
+#: ../src/connections.adoc:4
+msgid "xref:components.adoc[Components] in a factory controller primarily cooperate by connecting with one another. Connections are distinguished by type, which represents different relationships between components."
+msgstr ""
+
+#. type: Plain text
+#: ../src/connections.adoc:6
+msgid "Connections are directional. A connection originates from a [#term-source-component]_source component_ (❶), and terminates at a [#term-sink-component]_sink component_ (❷). A component may also connect to itself, acting as both the source and sink."
+msgstr ""
+
+#. type: Block title
+#: ../src/connections.adoc:7
+#, no-wrap
+msgid "2 components connected by a redstone connection"
+msgstr ""
+
+#. type: Block title
+#: ../src/connections.adoc:10
+#, no-wrap
+msgid "A component connected to itself"
+msgstr ""
+
+#. type: Plain text
+#: ../src/connections.adoc:14
+msgid "A connection is referred to as an [#term-outgoing-connection]_outgoing connection_ from its <<term-source-component,source component>>, and an [#term-incoming-connection]_incoming connection_ to its <<term-sink-component,sink component>>."
+msgstr ""
+
+#. type: Plain text
+#: ../src/connections.adoc:16
+msgid "Each component may support different types of outgoing and incoming connections. For details, refer to the documentation of that component."
+msgstr ""
+
+#. type: Title ==
+#: ../src/connections.adoc:18
+#, no-wrap
+msgid "Logistics Connection"
+msgstr ""
+
+#. type: #logistics-connection
+#: ../src/connections.adoc:21
+msgid "Logistics connections are used by xref:factory-gauge.adoc[factory gauges]. Each connection represents an item or other resource located in a logistic network storage, that the <<term-source-component,source component>> is providing to the <<term-sink-component,sink component>>."
+msgstr ""
+
+#. type: Block title
+#: ../src/connections.adoc:22
+#, no-wrap
+msgid "Appearances of logistics connections"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:25 ../src/connections.adoc:61
+#: ../src/connections.adoc:85
+#, no-wrap
+msgid "Appearance"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:27
+#, no-wrap
+msgid "State of Sink"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:28
+#, fuzzy, no-wrap
+#| msgid "image:production-order-invalid.png[,14,14]"
+msgid "image:connection/logistics-inactive.png[,80,16]"
+msgstr "image:production-order-invalid.png[,14,14]"
+
+#. type: Table
+#: ../src/connections.adoc:30
+#, no-wrap
+msgid "Inactive (not configured for xref:factory-gauge.adoc#basic-production[production], or xref:factory-gauge.adoc#redstone[disabled by redstone])"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:31
+#, no-wrap
+msgid "image:connection/logistics-waiting.png[,80,16]"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:33
+#, no-wrap
+msgid "Waiting for the logistic network to load"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:34
+#, fuzzy, no-wrap
+#| msgid "image:production-order-processing.png[,14,14]"
+msgid "image:connection/logistics-pending.png[,80,16]"
+msgstr "image:production-order-processing.png[,14,14]"
+
+#. type: Table
+#: ../src/connections.adoc:36
+#, fuzzy, no-wrap
+#| msgid "❾ Storage amount:: The <<term-storage-amount,storage amount>> of this factory gauge."
+msgid "xref:factory-gauge.adoc#term-storage-amount[Storage amount] is below the target"
+msgstr "❾ 库存数量:: 此工厂仪表的<<term-storage-amount,库存数量>>。"
+
+#. type: Table
+#: ../src/connections.adoc:37
+#, no-wrap
+msgid "image:connection/logistics-promised.png[,80,16]"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:39
+#, no-wrap
+msgid "xref:factory-gauge.adoc#term-storage-amount[Storage amount] will reach the target when the xref:factory-gauge.adoc#promise[promised items] arrive"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:40
+#, no-wrap
+msgid "image:connection/logistics-satisfied.png[,80,16]"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:42
+#, fuzzy, no-wrap
+#| msgid "❾ Storage amount:: The <<term-storage-amount,storage amount>> of this factory gauge."
+msgid "xref:factory-gauge.adoc#term-storage-amount[Storage amount] has reached the target"
+msgstr "❾ 库存数量:: 此工厂仪表的<<term-storage-amount,库存数量>>。"
+
+#. type: Table
+#: ../src/connections.adoc:43
+#, no-wrap
+msgid "image:connection/logistics-success.png[,80,16] (flash)"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:45
+#, fuzzy, no-wrap
+#| msgid "xref:factory-gauge.adoc#fluid[Fluid Gauge]"
+msgid "xref:factory-gauge.adoc#term-request[Request] succeeded"
+msgstr "xref:factory-gauge.adoc#fluid[流体仪表]"
+
+#. type: Table
+#: ../src/connections.adoc:46
+#, no-wrap
+msgid "image:connection/logistics-failure.png[,80,16] (flash)"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:47
+#, fuzzy, no-wrap
+#| msgid "xref:factory-gauge.adoc#fluid[Fluid Gauge]"
+msgid "xref:factory-gauge.adoc#term-request[Request] failed"
+msgstr "xref:factory-gauge.adoc#fluid[流体仪表]"
+
+#. type: Title ==
+#: ../src/connections.adoc:50
+#, fuzzy, no-wrap
+#| msgid "Remove connection"
+msgid "Redstone Connection"
+msgstr "移除连接"
+
+#. type: #redstone-connection
+#: ../src/connections.adoc:53
+msgid "Redstone connections carry redstone signals from <<term-source-component,sources>> such as xref:simple-redstone-components.adoc#lever[levers], and are used to control <<term-sink-component,sinks>> such as xref:factory-gauge.adoc#redstone[factory gauges] and xref:redstone-requester.adoc[redstone requesters]. They may also be used to work with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links]."
+msgstr ""
+
+#. type: #redstone-connection
+#: ../src/connections.adoc:55
+msgid "Unlike redstone wires in the world, redstone connections in a factory controller can only be \"`powered`\" or \"`unpowered`\". They do not carry the signal strength. Use <<number-connection,number connections>> for that purpose. See also xref:redstone-link.adoc#signal-strength[Redstone Link § Signal Strength]."
+msgstr ""
+
+#. type: #redstone-connection
+#: ../src/connections.adoc:57
+msgid "A redstone connection can also be \"`inactive`\", this is equivalent to being unpowered and indicates that the source is inactive."
+msgstr ""
+
+#. type: Block title
+#: ../src/connections.adoc:58
+#, fuzzy, no-wrap
+#| msgid "Settings with an incoming redstone connection"
+msgid "Appearances of redstone connections"
+msgstr "具有红石输入连接的设置"
+
+#. type: Table
+#: ../src/connections.adoc:63
+#, no-wrap
+msgid "State"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:64
+#, fuzzy, no-wrap
+#| msgid "image:redstone-link-send-unpowered.png[,64,64]"
+msgid "image:connection/redstone-unpowered.png[,80,16]"
+msgstr "image:redstone-link-send-unpowered.png[,64,64]"
+
+#. type: Table
+#: ../src/connections.adoc:66 ../src/redstone-link.adoc:13
+#, no-wrap
+msgid "Unpowered"
+msgstr "未充能"
+
+#. type: Table
+#: ../src/connections.adoc:67
+#, fuzzy, no-wrap
+#| msgid "image:redstone-link-send-powered.png[,64,64]"
+msgid "image:connection/redstone-powered.png[,80,16]"
+msgstr "image:redstone-link-send-powered.png[,64,64]"
+
+#. type: Table
+#: ../src/connections.adoc:69 ../src/redstone-link.adoc:17
+#, no-wrap
+msgid "Powered"
+msgstr "已充能"
+
+#. type: Table
+#: ../src/connections.adoc:70
+#, fuzzy, no-wrap
+#| msgid "image:production-order-invalid.png[,14,14]"
+msgid "image:connection/redstone-inactive.png[,80,16]"
+msgstr "image:production-order-invalid.png[,14,14]"
+
+#. type: Table
+#: ../src/connections.adoc:71
+#, no-wrap
+msgid "Inactive"
+msgstr ""
+
+#. type: Plain text
+#: ../src/connections.adoc:74
+msgid "A component is considered [#term-powered-by-redstone]_powered by redstone_ when it has at least one powered <<term-incoming-connection,incoming>> redstone connection."
+msgstr ""
+
+#. type: Title ==
+#: ../src/connections.adoc:76
+#, fuzzy, no-wrap
+#| msgid "Number Connections"
+msgid "Number Connection"
+msgstr "数字连接"
+
+#. type: #number-connection
+#: ../src/connections.adoc:79
+#, fuzzy
+#| msgid "Arithmetic tubes primarily connect with other components via number connections. They may be used to obtain information from or control components such as xref:factory-gauge.adoc#number-connection[factory gauges] and xref:redstone-link.adoc#signal-strength[redstone links]."
+msgid "Number connections carry numbers from <<term-source-component,sources>> to <<term-sink-component,sinks>>. They may be used to obtain information from or control components such as xref:factory-gauge.adoc#number-connection[factory gauges] and xref:redstone-link.adoc#signal-strength[redstone links]. They may also be used to work with xref:arithmetic-tube.adoc[arithmetic tubes]."
+msgstr "算术管通常主要数字连接来连接至与其他组件。它们可用于从xref:factory-gauge.adoc#number-connection[工厂仪表]和xref:redstone-link.adoc#signal-strength[无线红石信号终端]之类的组件获取信息或控制它们。"
+
+#. type: #number-connection
+#: ../src/connections.adoc:81
+msgid "The numbers are represented in the game as 64-bit floating-point values. They can represent fractional values with limited precision, -∞ and ∞, as well as NaN (an invalid value)."
+msgstr ""
+
+#. type: Block title
+#: ../src/connections.adoc:82
+#, fuzzy, no-wrap
+#| msgid "Number Connections"
+msgid "Appearances of number connections"
+msgstr "数字连接"
+
+#. type: Table
+#: ../src/connections.adoc:87
+#, no-wrap
+msgid "Value"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:88
+#, fuzzy, no-wrap
+#| msgid "image:production-order-invalid.png[,14,14]"
+msgid "image:connection/number-valid.png[,80,16]"
+msgstr "image:production-order-invalid.png[,14,14]"
+
+#. type: Table
+#: ../src/connections.adoc:90
+#, no-wrap
+msgid "Any valid value"
+msgstr ""
+
+#. type: Table
+#: ../src/connections.adoc:91
+#, fuzzy, no-wrap
+#| msgid "image:production-order-invalid.png[,14,14]"
+msgid "image:connection/number-nan.png[,80,16]"
+msgstr "image:production-order-invalid.png[,14,14]"
+
+#. type: Table
+#: ../src/connections.adoc:92
+#, no-wrap
+msgid "NaN"
+msgstr ""

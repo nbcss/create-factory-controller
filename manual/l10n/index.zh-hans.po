@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-14 00:30+1100\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
 "PO-Revision-Date: 2026-12-13 16:42+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/home/zh_Hans/>\n"
@@ -25,19 +25,26 @@ msgid "xref:factory-gauge.adoc[Factory Gauge]"
 msgstr "xref:factory-gauge.adoc[工厂仪表]"
 
 #. type: #manual-toc
-#: ../src/components.adoc:29 ../src/index.adoc:27
+#: ../src/components.adoc:34 ../src/index.adoc:27
+#, fuzzy, no-wrap
+#| msgid "xref:redstone-link.adoc[Redstone Link]"
+msgid "xref:redstone-requester.adoc[Redstone Requester]"
+msgstr "xref:redstone-link.adoc[无线红石信号终端]"
+
+#. type: #manual-toc
+#: ../src/components.adoc:39 ../src/index.adoc:28
 #, no-wrap
 msgid "xref:redstone-link.adoc[Redstone Link]"
 msgstr "xref:redstone-link.adoc[无线红石信号终端]"
 
 #. type: #manual-toc
-#: ../src/components.adoc:34 ../src/index.adoc:28
+#: ../src/components.adoc:44 ../src/index.adoc:29
 #, no-wrap
 msgid "xref:electron-tube.adoc[Electron Tube]"
 msgstr "xref:electron-tube.adoc[电子管]"
 
 #. type: #manual-toc
-#: ../src/components.adoc:39 ../src/index.adoc:29
+#: ../src/components.adoc:49 ../src/index.adoc:30
 #, no-wrap
 msgid "xref:arithmetic-tube.adoc[Arithmetic Tube]"
 msgstr "xref:arithmetic-tube.adoc[算术管]"
@@ -90,16 +97,30 @@ msgid "xref:components.adoc[Components]"
 msgstr "xref:components.adoc[可放置组件]"
 
 #. type: #manual-toc
-#: ../src/index.adoc:30
+#: ../src/index.adoc:31
+#, fuzzy
+#| msgid "xref:components.adoc[Components]"
+msgid "xref:simple-redstone-components.adoc[Simple Redstone Components]"
+msgstr "xref:components.adoc[可放置组件]"
+
+#. type: #manual-toc
+#: ../src/index.adoc:32
+#, fuzzy
+#| msgid "xref:components.adoc[Components]"
+msgid "xref:connections.adoc[Connections]"
+msgstr "xref:components.adoc[可放置组件]"
+
+#. type: #manual-toc
+#: ../src/index.adoc:33
 msgid "xref:remote-terminal.adoc[Remote Terminal]"
 msgstr "xref:remote-terminal.adoc[远程终端]"
 
 #. type: #manual-toc
-#: ../src/index.adoc:31
+#: ../src/index.adoc:34
 msgid "xref:blueprint.adoc[Blueprint]"
 msgstr "xref:blueprint.adoc[蓝图]"
 
 #. type: #manual-toc
-#: ../src/index.adoc:31
+#: ../src/index.adoc:34
 msgid "xref:production-orders.adoc[Production Orders]"
 msgstr "xref:production-orders.adoc[生产订单]"

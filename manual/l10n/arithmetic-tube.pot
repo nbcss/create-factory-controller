@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-10-19 22:14+1100\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,65 +26,58 @@ msgstr ""
 #: ../src/arithmetic-tube.adoc:5
 msgid ""
 "Arithmetic tube is an item added by this mod. It can be placed in factory "
-"controllers to to perform arithmetic operations, such as addition, "
-"multiplication, division, rounding and trigonometry."
-msgstr ""
-
-#. type: Plain text
-#: ../src/arithmetic-tube.adoc:7
-msgid ""
-"Arithmetic tubes primarily connect with other components via number "
-"connections. They may be used to obtain information from or control "
-"components such as xref:factory-gauge.adoc#number-connection[factory gauges] "
-"and xref:redstone-link.adoc#signal-strength[redstone links]."
+"controllers and connected to other components via "
+"xref:connections.adoc#number-connection[number connections], to perform "
+"arithmetic operations, such as addition, multiplication, division, rounding "
+"and trigonometry."
 msgstr ""
 
 #. type: Block title
-#: ../src/arithmetic-tube.adoc:8
+#: ../src/arithmetic-tube.adoc:6
 #, no-wrap
 msgid "Arithmetic tubes with various operators"
 msgstr ""
 
 #. type: Block title
-#: ../src/arithmetic-tube.adoc:11
+#: ../src/arithmetic-tube.adoc:9
 #, no-wrap
 msgid "An arithmetic tube calculating the ratio between iron and gold ingots monitored by factory gauges"
 msgstr ""
 
 #. type: Title ==
-#: ../src/arithmetic-tube.adoc:15 ../src/factory-controller.adoc:11
+#: ../src/arithmetic-tube.adoc:13 ../src/factory-controller.adoc:11
 #: ../src/remote-terminal.adoc:9
 #, no-wrap
 msgid "Obtaining"
 msgstr ""
 
 #. type: Block title
-#: ../src/arithmetic-tube.adoc:17
+#: ../src/arithmetic-tube.adoc:15
 #, no-wrap
 msgid "Recipe tree of arithmetic tubes (by EMI)"
 msgstr ""
 
 #. type: #obtaining
-#: ../src/arithmetic-tube.adoc:21
+#: ../src/arithmetic-tube.adoc:19
 msgid ""
 "Cut an amethyst shard into 2 cut amethyst with a stonecutter or mechanical "
 "saw."
 msgstr ""
 
 #. type: #obtaining
-#: ../src/arithmetic-tube.adoc:22
+#: ../src/arithmetic-tube.adoc:20
 msgid ""
 "Each cut amethyst can be crafted with an iron plate into an arithmetic tube."
 msgstr ""
 
 #. type: Title ==
-#: ../src/arithmetic-tube.adoc:24 ../src/redstone-link.adoc:22
+#: ../src/arithmetic-tube.adoc:22 ../src/redstone-link.adoc:22
 #, no-wrap
 msgid "Operating Principle"
 msgstr ""
 
 #. type: #principle
-#: ../src/arithmetic-tube.adoc:27
+#: ../src/arithmetic-tube.adoc:25
 msgid ""
 "An arithmetic tube can perform various calculations depending on its "
 "selected operator. Arithmetic operators can be categorized by the number of "
@@ -92,13 +85,13 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/arithmetic-tube.adoc:28
+#: ../src/arithmetic-tube.adoc:26
 #, no-wrap
 msgid "Arithmetic operators categorized by arity"
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:33
+#: ../src/arithmetic-tube.adoc:31
 #, no-wrap
 msgid ""
 "*N-ary* +\n"
@@ -106,7 +99,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:35
+#: ../src/arithmetic-tube.adoc:33
 #, no-wrap
 msgid ""
 "+ +\n"
@@ -114,7 +107,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:37
+#: ../src/arithmetic-tube.adoc:35
 #, no-wrap
 msgid ""
 "× +\n"
@@ -122,7 +115,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:39
+#: ../src/arithmetic-tube.adoc:37
 #, no-wrap
 msgid ""
 "`max` +\n"
@@ -130,7 +123,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:41
+#: ../src/arithmetic-tube.adoc:39
 #, no-wrap
 msgid ""
 "`min` +\n"
@@ -138,7 +131,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:45
+#: ../src/arithmetic-tube.adoc:43
 #, no-wrap
 msgid ""
 "*Binary* +\n"
@@ -146,7 +139,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:47
+#: ../src/arithmetic-tube.adoc:45
 #, no-wrap
 msgid ""
 "- +\n"
@@ -154,7 +147,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:49
+#: ../src/arithmetic-tube.adoc:47
 #, no-wrap
 msgid ""
 "÷ +\n"
@@ -162,7 +155,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:51
+#: ../src/arithmetic-tube.adoc:49
 #, no-wrap
 msgid ""
 "x^y^ +\n"
@@ -170,7 +163,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:53
+#: ../src/arithmetic-tube.adoc:51
 #, no-wrap
 msgid ""
 "^y^√x̅ +\n"
@@ -178,7 +171,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:56
+#: ../src/arithmetic-tube.adoc:54
 #, no-wrap
 msgid ""
 "`log` +\n"
@@ -186,7 +179,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:58
+#: ../src/arithmetic-tube.adoc:56
 #, no-wrap
 msgid ""
 "*Unary* +\n"
@@ -194,13 +187,13 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:58
+#: ../src/arithmetic-tube.adoc:56
 #, no-wrap
 msgid "\\"
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:60
+#: ../src/arithmetic-tube.adoc:58
 #, no-wrap
 msgid ""
 "+\n"
@@ -208,7 +201,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:62
+#: ../src/arithmetic-tube.adoc:60
 #, no-wrap
 msgid ""
 "⌈ ⌉ +\n"
@@ -216,7 +209,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:64
+#: ../src/arithmetic-tube.adoc:62
 #, no-wrap
 msgid ""
 "⌊ ⌋ +\n"
@@ -224,7 +217,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:66
+#: ../src/arithmetic-tube.adoc:64
 #, no-wrap
 msgid ""
 "`sgn` +\n"
@@ -232,7 +225,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:70
+#: ../src/arithmetic-tube.adoc:68
 #, no-wrap
 msgid ""
 "`sin` +\n"
@@ -240,7 +233,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:72
+#: ../src/arithmetic-tube.adoc:70
 #, no-wrap
 msgid ""
 "`cos` +\n"
@@ -248,7 +241,7 @@ msgid ""
 msgstr ""
 
 #. type: Table
-#: ../src/arithmetic-tube.adoc:74
+#: ../src/arithmetic-tube.adoc:72
 #, no-wrap
 msgid ""
 "`tan` +\n"
@@ -256,19 +249,29 @@ msgid ""
 msgstr ""
 
 #. type: Plain text
+#: ../src/arithmetic-tube.adoc:76
+msgid ""
+"Each input corresponds to an incoming xref:connections.adoc#number-"
+"connection[number connection], or a <<constant-input,constant>>. The result "
+"is calculated after 1 tick, and output to the outgoing number connections."
+msgstr ""
+
+#. type: Plain text
 #: ../src/arithmetic-tube.adoc:78
 msgid ""
-"Each input corresponds to an incoming number connection, or a <<constant-"
-"input,constant>>. The result is propogated to the output after 1 tick."
+"Numbers are 64-bit floating-point values. They can represent fractional "
+"values, but their precision is limited. Slight rounding may occur during "
+"calculation. Integers outside the range ±2^53^ may not be exact. Dividing a "
+"non-zero number by 0 results in ∞ or -∞."
 msgstr ""
 
 #. type: Plain text
 #: ../src/arithmetic-tube.adoc:80
 msgid ""
-"Numbers are 64-bit floating point values. They can represent fractional "
-"values, but their precision is limited. Slight rounding may occur during "
-"calculation. Integers outside the range ±2^53^ may not be exact. Dividing a "
-"non-zero number by 0 results in ∞ or -∞."
+"When the calculation cannot be completed, such as when the required number "
+"of inputs is not present, a special value NaN is output to represent the "
+"problem. xref:connections.adoc#number-connection[Number connections] with "
+"NaN values appear differently."
 msgstr ""
 
 #. type: Title ==
@@ -407,9 +410,10 @@ msgstr ""
 #. type: #redstone
 #: ../src/arithmetic-tube.adoc:142
 msgid ""
-"An arithmetic tube can also be connected to other components via redstone "
-"connections, such as with xref:electron-tube.adoc[logical tubes] and "
-"xref:redstone-link.adoc[redstone links]."
+"An arithmetic tube can also be connected to other components via "
+"xref:connections.adoc#redstone-connection[redstone connections], such as "
+"with xref:electron-tube.adoc[logical tubes] and xref:redstone-"
+"link.adoc[redstone links]."
 msgstr ""
 
 #. type: Title ===
@@ -421,8 +425,9 @@ msgstr ""
 #. type: #redstone-input
 #: ../src/arithmetic-tube.adoc:147
 msgid ""
-"When connected by redstone as a sink, the behaviour of the arithmetic tube "
-"when powered by redstone can be configured."
+"When connected as a xref:connections.adoc#term-sink-component[sink], the "
+"behaviour of the arithmetic tube when xref:connections.adoc#term-powered-by-"
+"redstone[powered by redstone] can be configured."
 msgstr ""
 
 #. type: Block title
@@ -468,9 +473,11 @@ msgstr ""
 #. type: #redstone-output
 #: ../src/arithmetic-tube.adoc:163
 msgid ""
-"When connected by redstone as a source, the arithmetic tube can be "
-"configured to compare the numerical result with a constant, and output a "
-"redstone signal when the comparison is satisfied."
+"When connected by redstone as a xref:connections.adoc#term-source-"
+"component[source], the arithmetic tube can be configured to compare the "
+"numerical result with a constant, and power xref:connections.adoc#term-"
+"outgoing-connection[outgoing] redstone connections when the comparison is "
+"satisfied."
 msgstr ""
 
 #. type: Block title

@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-10-19 22:14+1100\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
 "PO-Revision-Date: 2026-10-20 06:35+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/components/zh_Hans/>\n"
@@ -60,14 +60,16 @@ msgid "image:icon-factory-gauge.png[width=32,height=32]"
 msgstr "image:icon-factory-gauge.png[width=32,height=32]"
 
 #. type: #manual-toc
-#: ../src/components.adoc:14 ../src/index.adoc:19
+#: ../src/components.adoc:14 ../src/index.adoc:26
 #, no-wrap
 msgid "xref:factory-gauge.adoc[Factory Gauge]"
 msgstr "xref:factory-gauge.adoc[工厂仪表]"
 
 #. type: Table
-#: ../src/components.adoc:15 ../src/components.adoc:30
-#: ../src/components.adoc:35
+#: ../src/components.adoc:15 ../src/components.adoc:35
+#: ../src/components.adoc:40 ../src/components.adoc:45
+#: ../src/components.adoc:65 ../src/components.adoc:70
+#: ../src/components.adoc:75
 #, no-wrap
 msgid "Create"
 msgstr "机械动力"
@@ -75,6 +77,7 @@ msgstr "机械动力"
 #. type: Table
 #: ../src/components.adoc:17 ../src/components.adoc:22
 #: ../src/components.adoc:27 ../src/components.adoc:32
+#: ../src/components.adoc:42
 #, no-wrap
 msgid "Yes"
 msgstr "是"
@@ -92,7 +95,7 @@ msgid "xref:factory-gauge.adoc#fluid[Fluid Gauge]"
 msgstr "xref:factory-gauge.adoc#fluid[流体仪表]"
 
 #. type: Table
-#: ../src/components.adoc:20 ../src/factory-gauge.adoc:314
+#: ../src/components.adoc:20 ../src/factory-gauge.adoc:317
 #, no-wrap
 msgid "Create: Repackaged"
 msgstr "Create: Repackaged"
@@ -111,30 +114,43 @@ msgstr "流体包裹（Create: FluidLogistics）"
 
 #. type: Table
 #: ../src/components.adoc:28
-#, no-wrap
-msgid "image:icon-redstone-link.png[width=32,height=32]"
-msgstr "image:icon-redstone-link.png[width=32,height=32]"
+#, fuzzy, no-wrap
+#| msgid "image:icon-factory-gauge.png[width=32,height=32]"
+msgid "image:icon-gas-gauge.png[width=32,height=32]"
+msgstr "image:icon-factory-gauge.png[width=32,height=32]"
 
-#. type: #manual-toc
-#: ../src/components.adoc:29 ../src/index.adoc:20
+#. type: Table
+#: ../src/components.adoc:29
+#, fuzzy, no-wrap
+#| msgid "xref:factory-gauge.adoc[Factory Gauge]"
+msgid "xref:factory-gauge.adoc#gas[Gas Factory Gauge]"
+msgstr "xref:factory-gauge.adoc[工厂仪表]"
+
+#. type: Table
+#: ../src/components.adoc:30
 #, no-wrap
-msgid "xref:redstone-link.adoc[Redstone Link]"
-msgstr "xref:redstone-link.adoc[无线红石信号终端]"
+msgid "Create: Crafted Beginning"
+msgstr ""
 
 #. type: Table
 #: ../src/components.adoc:33
-#, no-wrap
-msgid "image:icon-electron-tube.png[width=32,height=32]"
-msgstr "image:icon-electron-tube.png[width=32,height=32]"
+#, fuzzy, no-wrap
+#| msgid "image:icon-redstone-link.png[width=32,height=32]"
+msgid "image:icon-redstone-requester.png[width=32,height=32]"
+msgstr "image:icon-redstone-link.png[width=32,height=32]"
 
 #. type: #manual-toc
-#: ../src/components.adoc:34 ../src/index.adoc:21
-#, no-wrap
-msgid "xref:electron-tube.adoc[Electron Tube]"
-msgstr "xref:electron-tube.adoc[电子管]"
+#: ../src/components.adoc:34 ../src/index.adoc:27
+#, fuzzy, no-wrap
+#| msgid "xref:redstone-link.adoc[Redstone Link]"
+msgid "xref:redstone-requester.adoc[Redstone Requester]"
+msgstr "xref:redstone-link.adoc[无线红石信号终端]"
 
 #. type: Table
-#: ../src/components.adoc:37 ../src/components.adoc:41
+#: ../src/components.adoc:37 ../src/components.adoc:47
+#: ../src/components.adoc:52 ../src/components.adoc:57
+#: ../src/components.adoc:62 ../src/components.adoc:67
+#: ../src/components.adoc:72 ../src/components.adoc:76
 #, no-wrap
 msgid "No"
 msgstr "否"
@@ -142,17 +158,112 @@ msgstr "否"
 #. type: Table
 #: ../src/components.adoc:38
 #, no-wrap
+msgid "image:icon-redstone-link.png[width=32,height=32]"
+msgstr "image:icon-redstone-link.png[width=32,height=32]"
+
+#. type: #manual-toc
+#: ../src/components.adoc:39 ../src/index.adoc:28
+#, no-wrap
+msgid "xref:redstone-link.adoc[Redstone Link]"
+msgstr "xref:redstone-link.adoc[无线红石信号终端]"
+
+#. type: Table
+#: ../src/components.adoc:43
+#, no-wrap
+msgid "image:icon-electron-tube.png[width=32,height=32]"
+msgstr "image:icon-electron-tube.png[width=32,height=32]"
+
+#. type: #manual-toc
+#: ../src/components.adoc:44 ../src/index.adoc:29
+#, no-wrap
+msgid "xref:electron-tube.adoc[Electron Tube]"
+msgstr "xref:electron-tube.adoc[电子管]"
+
+#. type: Table
+#: ../src/components.adoc:48
+#, no-wrap
 msgid "image:icon-arithmetic-tube.png[width=32,height=32]"
 msgstr "image:icon-arithmetic-tube.png[width=32,height=32]"
 
 #. type: #manual-toc
-#: ../src/components.adoc:39 ../src/index.adoc:22
+#: ../src/components.adoc:49 ../src/index.adoc:30
 #, no-wrap
 msgid "xref:arithmetic-tube.adoc[Arithmetic Tube]"
 msgstr "xref:arithmetic-tube.adoc[算术管]"
 
 #. type: Table
-#: ../src/components.adoc:40
+#: ../src/components.adoc:50
 #, no-wrap
 msgid "This mod"
 msgstr "此模组"
+
+#. type: Table
+#: ../src/components.adoc:53
+#, fuzzy, no-wrap
+#| msgid "image:icon-electron-tube.png[width=32,height=32]"
+msgid "image:icon-lever.png[width=32,height=32]"
+msgstr "image:icon-electron-tube.png[width=32,height=32]"
+
+#. type: Table
+#: ../src/components.adoc:54
+#, no-wrap
+msgid "xref:simple-redstone-components.adoc#lever[Lever]"
+msgstr ""
+
+#. type: Table
+#: ../src/components.adoc:55 ../src/components.adoc:60
+#, no-wrap
+msgid "Minecraft"
+msgstr ""
+
+#. type: Table
+#: ../src/components.adoc:58
+#, fuzzy, no-wrap
+#| msgid "image:icon-redstone-link.png[width=32,height=32]"
+msgid "image:icon-stone-button.png[width=32,height=32]"
+msgstr "image:icon-redstone-link.png[width=32,height=32]"
+
+#. type: Table
+#: ../src/components.adoc:59
+#, no-wrap
+msgid "xref:simple-redstone-components.adoc#stone-button[Stone Button]"
+msgstr ""
+
+#. type: Table
+#: ../src/components.adoc:63
+#, fuzzy, no-wrap
+#| msgid "image:icon-electron-tube.png[width=32,height=32]"
+msgid "image:icon-pulse-repeater.png[width=32,height=32]"
+msgstr "image:icon-electron-tube.png[width=32,height=32]"
+
+#. type: Table
+#: ../src/components.adoc:64
+#, no-wrap
+msgid "xref:simple-redstone-components.adoc#pulse-repeater[Pulse Repeater]"
+msgstr ""
+
+#. type: Table
+#: ../src/components.adoc:68
+#, fuzzy, no-wrap
+#| msgid "image:icon-electron-tube.png[width=32,height=32]"
+msgid "image:icon-pulse-extender.png[width=32,height=32]"
+msgstr "image:icon-electron-tube.png[width=32,height=32]"
+
+#. type: Table
+#: ../src/components.adoc:69
+#, no-wrap
+msgid "xref:simple-redstone-components.adoc#pulse-extender[Pulse Extender]"
+msgstr ""
+
+#. type: Table
+#: ../src/components.adoc:73
+#, fuzzy, no-wrap
+#| msgid "image:icon-electron-tube.png[width=32,height=32]"
+msgid "image:icon-pulse-timer.png[width=32,height=32]"
+msgstr "image:icon-electron-tube.png[width=32,height=32]"
+
+#. type: Table
+#: ../src/components.adoc:74
+#, no-wrap
+msgid "xref:simple-redstone-components.adoc#pulse-timer[Pulse Timer]"
+msgstr ""

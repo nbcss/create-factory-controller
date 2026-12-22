@@ -1,0 +1,150 @@
+# Language zh-hans translations for Create: Factory Controller Manual package
+# Copyright (C) 2026 Contributors
+# This file is distributed under the same license as the Create: Factory Controller Manual package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Create: Factory Controller Manual 1\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
+"PO-Revision-Date: 2026-12-23 01:56+1100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: zh-hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. type: Title =
+#: ../src/simple-redstone-components.adoc:1
+#, fuzzy, no-wrap
+#| msgid "Remove component"
+msgid "Simple Redstone Components"
+msgstr "移除组件"
+
+#. type: Plain text
+#: ../src/simple-redstone-components.adoc:5
+#, fuzzy
+#| msgid "Redstone links placed in factory controllers"
+msgid "Several redstone components can be placed in factory controllers to perform simple tasks."
+msgstr "在工厂控制台中放置的无线红石信号终端"
+
+#. type: Title ==
+#: ../src/simple-redstone-components.adoc:7
+#, no-wrap
+msgid "Lever"
+msgstr ""
+
+#. type: Block title
+#: ../src/simple-redstone-components.adoc:9
+#, no-wrap
+msgid "Levers in their off and on states"
+msgstr ""
+
+#. type: #lever
+#: ../src/simple-redstone-components.adoc:13
+msgid "Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] when turned on. Left-click to toggle. Right-click to open its settings screen."
+msgstr ""
+
+#. type: Title ==
+#: ../src/simple-redstone-components.adoc:15
+#, no-wrap
+msgid "Stone Button"
+msgstr ""
+
+#. type: Block title
+#: ../src/simple-redstone-components.adoc:17
+#, fuzzy, no-wrap
+#| msgid "Redstone Output"
+msgid "A stone button"
+msgstr "红石输出"
+
+#. type: #stone-button
+#: ../src/simple-redstone-components.adoc:21
+msgid "Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] while pressed. Hold with the left mouse button to press. Right-click to open its settings screen."
+msgstr ""
+
+#. type: Title ==
+#: ../src/simple-redstone-components.adoc:23
+#, no-wrap
+msgid "Pulse Repeater"
+msgstr ""
+
+#. type: Block title
+#: ../src/simple-redstone-components.adoc:25
+#, no-wrap
+msgid "A pulse repeater"
+msgstr ""
+
+#. type: #pulse-repeater
+#: ../src/simple-redstone-components.adoc:29
+msgid "Reacts to xref:connections.adoc#term-incoming-connection[incoming] xref:connections.adoc#redstone-connection[redstone connections]. When xref:connections.adoc#term-powered-by-redstone[powered], delays by a configurable interval, then powers xref:connections.adoc#term-outgoing-connection[outgoing] redstone connections for 2 ticks. Input is ignored during the delay and output."
+msgstr ""
+
+#. type: #pulse-repeater
+#: ../src/simple-redstone-components.adoc:31
+#, fuzzy
+#| msgid "Clicking on the placed logical tube opens its settings screen."
+msgid "Click to open its settings screen."
+msgstr "点击已放置的逻辑管可打开设置界面。"
+
+#. type: Block title
+#: ../src/simple-redstone-components.adoc:33
+#, no-wrap
+msgid "Pulse repeater settings"
+msgstr ""
+
+#. type: #figure-pulse-repeater-settings
+#: ../src/simple-redstone-components.adoc:38
+msgid "❶ Redstone interval:: The configured interval. Scroll to change."
+msgstr ""
+
+#. type: #figure-pulse-repeater-settings
+#: ../src/simple-redstone-components.adoc:41
+msgid "❷ Time unit:: Time unit of the interval. Scroll to selected between: ticks/seconds/minutes."
+msgstr ""
+
+#. type: #figure-pulse-repeater-settings
+#: ../src/simple-redstone-components.adoc:44
+msgid "❸ Invert output:: Whether to invert the output. Click to toggle."
+msgstr ""
+
+#. type: Title ==
+#: ../src/simple-redstone-components.adoc:46
+#, no-wrap
+msgid "Pulse Extender"
+msgstr ""
+
+#. type: Block title
+#: ../src/simple-redstone-components.adoc:48
+#, no-wrap
+msgid "A pulse extender"
+msgstr ""
+
+#. type: #pulse-extender
+#: ../src/simple-redstone-components.adoc:52
+msgid "Reacts to xref:connections.adoc#term-incoming-connection[incoming] xref:connections.adoc#redstone-connection[redstone connections]. When xref:connections.adoc#term-powered-by-redstone[powered], starts powering xref:connections.adoc#term-outgoing-connection[outgoing] redstone connections after 2 ticks. When no longer powered, continues powering for 1 tick plus the configured interval."
+msgstr ""
+
+#. type: #pulse-timer
+#: ../src/simple-redstone-components.adoc:54
+#: ../src/simple-redstone-components.adoc:63
+msgid "Click to open its settings screen, which is identical to <<figure-pulse-repeater-settings>>."
+msgstr ""
+
+#. type: Title ==
+#: ../src/simple-redstone-components.adoc:56
+#, no-wrap
+msgid "Pulse Timer"
+msgstr ""
+
+#. type: Block title
+#: ../src/simple-redstone-components.adoc:58
+#, no-wrap
+msgid "A pulse timer"
+msgstr ""
+
+#. type: #pulse-timer
+#: ../src/simple-redstone-components.adoc:62
+msgid "Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] for a pulse every configurable interval. Each pulse lasts 2 ticks, or when the interval is 2 ticks, lasts 1 tick. When xref:connections.adoc#term-powered-by-redstone[powered], this behaviour is disabled. When no longer powered, the cycle is reset."
+msgstr ""

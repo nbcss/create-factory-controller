@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-04 18:00+1100\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
 "PO-Revision-Date: 2026-09-04 12:27+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/electron-tube/zh_Hans/>\n"
@@ -26,7 +26,9 @@ msgstr "电子管"
 
 #. type: Plain text
 #: ../src/electron-tube.adoc:4
-msgid "Electron tubes may be placed inside factory controllers, in which they function as boolean logic operators for redstone connections. When placed, they are referred to as \"logical tubes\"."
+#, fuzzy
+#| msgid "Electron tubes may be placed inside factory controllers, in which they function as boolean logic operators for redstone connections. When placed, they are referred to as \"logical tubes\"."
+msgid "Electron tubes may be placed inside factory controllers, in which they function as boolean logic operators for xref:connections.adoc#redstone-connection[redstone connections]. When placed, they are referred to as \"logical tubes\"."
 msgstr "电子管可以放入工厂控制台，并作为红石连接的布尔逻辑运算组件。放入后，电子管被称为“逻辑管”。"
 
 #. type: Block title

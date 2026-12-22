@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-04 18:00+1100\n"
+"POT-Creation-Date: 2026-12-23 01:56+1100\n"
 "PO-Revision-Date: 2026-09-04 12:27+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Russian <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/electron-tube/ru/>\n"
@@ -26,7 +26,7 @@ msgstr ""
 
 #. type: Plain text
 #: ../src/electron-tube.adoc:4
-msgid "Electron tubes may be placed inside factory controllers, in which they function as boolean logic operators for redstone connections. When placed, they are referred to as \"logical tubes\"."
+msgid "Electron tubes may be placed inside factory controllers, in which they function as boolean logic operators for xref:connections.adoc#redstone-connection[redstone connections]. When placed, they are referred to as \"logical tubes\"."
 msgstr ""
 
 #. type: Block title
