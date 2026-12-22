@@ -112,6 +112,7 @@ public class SetItemScreen extends ComponentSettingsScreen<VirtualGaugeBehaviour
                                         : getTooltipFromItem(Minecraft.getInstance(), filter))
                                 .build())
                 .onClick(button -> {
+                    if (button != 0 && button != 1) return true;
                     setFilterFromCarried(menu.getCarried(), button, true);
                     updateIgnoreDataButtons();
                     return true;

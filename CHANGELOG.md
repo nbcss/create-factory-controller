@@ -11,7 +11,7 @@ Bugfixes:
 - Fixed toolbar button render as hovered when cursor is above search suggestion drop-down list.
 - Fixed scrollbar in Blueprint Edit GUI is not draggable.
 - Fixed reverse connection sound was missing/incorrect.
-- Fixed middle-click slot in Redstone Requester will clear slot content.
+- Fixed middle-click slot in GUIs will clear slot content.
 - Fixed forge mod jar didn't update localisation files.
 
 ## 1.3.0

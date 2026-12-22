@@ -96,6 +96,7 @@ public class ConfigureRedstoneLinkScreen extends ComponentSettingsScreen<Virtual
                         ? freqEmptyTooltip(1)
                         : TooltipBuilder.of(font).lines(getTooltipFromItem(Minecraft.getInstance(), red)).build())
                 .onClick(button -> {
+                    if (button != 0 && button != 1) return true;
                     ItemStack carried = menu.getCarried();
                     red = carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1);
                     return true;
@@ -106,6 +107,7 @@ public class ConfigureRedstoneLinkScreen extends ComponentSettingsScreen<Virtual
                         ? freqEmptyTooltip(2)
                         : TooltipBuilder.of(font).lines(getTooltipFromItem(Minecraft.getInstance(), blue)).build())
                 .onClick(button -> {
+                    if (button != 0 && button != 1) return true;
                     ItemStack carried = menu.getCarried();
                     blue = carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1);
                     return true;

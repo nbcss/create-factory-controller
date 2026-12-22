@@ -110,6 +110,7 @@ public class NetworkSettingsScreen extends ControllerOverlayScreen implements In
                                 : Screen.getTooltipFromItem(Minecraft.getInstance(), icon))
                         .build())
                 .onClick(button -> {
+                    if (button != 0 && button != 1) return true;
                     setIconFromCarried(menu.getCarried(), true);
                     ScreenSounds.click();
                     return true;
