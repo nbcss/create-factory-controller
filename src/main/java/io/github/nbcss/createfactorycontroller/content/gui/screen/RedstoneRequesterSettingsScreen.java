@@ -106,6 +106,7 @@ public class RedstoneRequesterSettingsScreen extends ComponentSettingsScreen<Red
             final int slot = i;
             addRenderableWidget(new InteractiveAreaWidget(slotX(i), slotY(), SLOT_SIZE, SLOT_SIZE, () -> slotTooltip(slot))
                     .onClick(button -> {
+                        if (button != 0 && button != 1) return true;
                         ItemStack carried = menu.getCarried();
                         if (carried.isEmpty()) {
                             if (slot < staged.size()) staged.remove(slot);
