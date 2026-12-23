@@ -140,6 +140,7 @@ public class RedstoneRequesterSettingsScreen extends ComponentSettingsScreen<Red
 
         addRenderableWidget(new HelpButton(panelX + BG_X + TITLE_BAR_W - HelpButton.WIDTH - 5, panelY + 3,
                 "logistics", "redstone-requester.html"));
+        addRenameableTitle(BG_X + TITLE_BAR_W / 2, BG_X + 5, BG_X + TITLE_BAR_W - HelpButton.WIDTH - 9, TITLE_COLOR, "logistics");
         addRenderableWidget(addressBox);   // last: its suggestions cover the widgets below it
     }
 
@@ -285,7 +286,6 @@ public class RedstoneRequesterSettingsScreen extends ComponentSettingsScreen<Red
     protected void renderPanel(@NotNull GuiGraphics gfx, RedstoneRequesterBehaviour requester, int mouseX, int mouseY) {
         RenderSystem.enableBlend();
         BG.render(gfx, panelX + BG_X, panelY);
-        drawTitle(gfx, requester.getName(), panelX + 117, TITLE_COLOR);
         GuiGameElement.of(requester.getItem()).scale(3).render(gfx, panelX + 245, panelY + 80);
 
         renderSlots(gfx, mouseX, mouseY);

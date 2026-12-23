@@ -2,7 +2,6 @@ package io.github.nbcss.createfactorycontroller.content.component.redstone;
 
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
 import io.github.nbcss.createfactorycontroller.content.component.AbstractVirtualComponent;
-import io.github.nbcss.createfactorycontroller.content.component.SyncCodecs;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
@@ -85,8 +84,7 @@ public abstract class ManualRedstoneSourceBehaviour extends AbstractVirtualCompo
 
     @Override
     public void writeClient(RegistryFriendlyByteBuf buf) {
-        SyncCodecs.writePos(buf, position);
-        buf.writeResourceLocation(getItemId());
+        super.writeClient(buf);
         writeClientState(buf);
     }
 

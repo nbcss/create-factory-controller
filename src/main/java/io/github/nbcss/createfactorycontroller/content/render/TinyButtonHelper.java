@@ -36,16 +36,17 @@ public final class TinyButtonHelper {
      */
     private static Map<String, ColorPalette> COLOR_PALETTES = Map.of();
 
-    public record ColorPalette(int fgColor, int fgHoverColor) {
+    public record ColorPalette(int highlightColor, int fgColor, int fgHoverColor) {
         private static int toArgb(int abgr) {
             return abgr & 0xFF000000 | abgr << 16 & 0xFF0000 | abgr & 0xFF00 | abgr >> 16 & 0xFF;
         }
         ColorPalette(NativeImage image) {
             this(
+                    toArgb(image.getPixelRGBA(0, 0)),
                     toArgb(image.getPixelRGBA(3, 0)),
                     toArgb(image.getPixelRGBA(4, 0)));
         }
-        public static final ColorPalette DEFAULT = new ColorPalette(0xFF000000, 0xFFFFFFFF);
+        public static final ColorPalette DEFAULT = new ColorPalette(0xFFFFFFFF, 0xFF000000, 0xFFFFFFFF);
     }
 
     public static ColorPalette getColorPalette(String colorPaletteName) {

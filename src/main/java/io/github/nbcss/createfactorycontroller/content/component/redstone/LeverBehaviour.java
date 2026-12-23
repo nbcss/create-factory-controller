@@ -36,7 +36,7 @@ public class LeverBehaviour extends ManualRedstoneSourceBehaviour {
         @Override
         public VirtualComponentBehaviour fromNBT(FactoryControllerBlockEntity controller, CompoundTag tag,
                                                  HolderLookup.Provider registries) {
-            return LeverBehaviour.fromNBT(controller, tag);
+            return LeverBehaviour.fromNBT(controller, tag, registries);
         }
 
         @Override
@@ -44,6 +44,7 @@ public class LeverBehaviour extends ManualRedstoneSourceBehaviour {
             VirtualComponentPosition pos = SyncCodecs.readPos(buf);
             Item item = BuiltInRegistries.ITEM.get(buf.readResourceLocation());
             LeverBehaviour lever = new LeverBehaviour(null, pos, item);
+            lever.setCustomName(buf.readUtf());
             lever.readClientState(buf);
             return lever;
         }
@@ -74,19 +75,23 @@ public class LeverBehaviour extends ManualRedstoneSourceBehaviour {
 
     @Override
     public CompoundTag toNBT(HolderLookup.Provider registries, NbtProfile profile) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("Type", TYPE.id());
-        tag.put("Pos", position.toNBT());
-        tag.putString("Item", getItemId().toString());
+        CompoundTag tag = super.toNBT(registries, profile);
         tag.putBoolean("Powered", powered);
         return tag;
     }
 
-    public static LeverBehaviour fromNBT(FactoryControllerBlockEntity controller, CompoundTag tag) {
+    public static LeverBehaviour fromNBT(FactoryControllerBlockEntity controller, CompoundTag tag,
+                                         HolderLookup.Provider registries) {
         VirtualComponentPosition pos = VirtualComponentPosition.fromNBT(tag.getCompound("Pos"));
         Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("Item")));
         LeverBehaviour lever = new LeverBehaviour(controller, pos, item);
-        lever.powered = tag.getBoolean("Powered");
+        lever.readNBT(tag, registries);
         return lever;
+    }
+
+    @Override
+    protected void readNBT(CompoundTag tag, HolderLookup.Provider registries) {
+        super.readNBT(tag, registries);
+        powered = tag.getBoolean("Powered");
     }
 }

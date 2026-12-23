@@ -8,6 +8,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.Fac
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -87,10 +88,8 @@ public interface VirtualComponentWidget {
         return getTooltip(menu, selected).stream().map(ClientTooltipComponent::create).toList();
     }
 
-    /** This component's name in its colour. */
-    default ClientTooltipComponent nameRow() {
-        return ClientTooltipComponent.create(
-                behaviour().getName().copy().withColor(behaviour().getColor()).getVisualOrderText());
+    default Component getDisplayName() {
+        return behaviour().displayName().copy().withColor(behaviour().getColor());
     }
 
     default List<ClientTooltipComponent> infoRows() {

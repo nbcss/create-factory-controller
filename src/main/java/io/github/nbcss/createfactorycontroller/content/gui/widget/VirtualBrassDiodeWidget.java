@@ -89,7 +89,7 @@ public record VirtualBrassDiodeWidget(BrassDiodeBehaviour behaviour, String outp
     @Override
     public List<FormattedCharSequence> getTooltip(FactoryControllerMenu menu, boolean selected) {
         TooltipBuilder tooltip = TooltipBuilder.of(Minecraft.getInstance().font)
-                .line(behaviour.getName().copy().withColor(behaviour.getColor()));
+                .line(getDisplayName());
         for (Component line : behaviour.infoTooltip()) tooltip.line(line);
         tooltip.line(selected
                 ? Component.translatable("createfactorycontroller.gui.drag_to_relocate").withStyle(ChatFormatting.GRAY)

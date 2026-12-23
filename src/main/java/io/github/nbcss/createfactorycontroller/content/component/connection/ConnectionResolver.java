@@ -225,7 +225,7 @@ public final class ConnectionResolver {
     /** "{@code a} cannot connect to {@code b}" — the generic failure for two identified, incompatible components
      *  (no shared/matching connection type or direction).*/
     public static Component cannotConnect(VirtualComponentBehaviour a, VirtualComponentBehaviour b) {
-        return Component.translatable("createfactorycontroller.connection.cannot_connect", a.getName(), b.getName())
+        return Component.translatable("createfactorycontroller.connection.cannot_connect", a.displayName(), b.displayName())
                 .withStyle(ChatFormatting.RED);
     }
 }

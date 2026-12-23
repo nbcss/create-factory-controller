@@ -62,7 +62,7 @@ public abstract class VirtualManualSourceWidget<T extends ManualRedstoneSourceBe
     @Override
     public List<FormattedCharSequence> getTooltip(FactoryControllerMenu menu, boolean selected) {
         TooltipBuilder tooltip = TooltipBuilder.of(Minecraft.getInstance().font)
-                .line(behaviour.getName().copy().withColor(behaviour.getColor()))
+                .line(getDisplayName())
                 .line(behaviour.stateLine());
         if (selected) {
             tooltip.line(Component.translatable("createfactorycontroller.gui.drag_to_relocate")

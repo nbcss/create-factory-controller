@@ -113,7 +113,9 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         public VirtualComponentBehaviour fromClient(net.minecraft.network.RegistryFriendlyByteBuf buf) {
             VirtualComponentPosition pos = SyncCodecs.readPos(buf);
             Item item = BuiltInRegistries.ITEM.get(buf.readResourceLocation());
+            String name = buf.readUtf();
             VirtualGaugeBehaviour g = new VirtualGaugeBehaviour(null, pos, buf.readUUID(), item);
+            g.setCustomName(name);
             g.readClientBody(buf);
             return g;
         }
@@ -314,6 +316,8 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     private ItemStack ingredientAt(VirtualComponentPosition pos) {
         return siblingAt(pos) instanceof LogisticsSource s ? s.logisticsItem() : ItemStack.EMPTY;
     }
+
+    @Override public boolean canRename() { return !filter.isEmpty(); }
 
     public Component getFilterName() {
         return filter.isEmpty() ? ItemStack.EMPTY.getHoverName() : FluidCompat.filterName(filter);
@@ -1416,8 +1420,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
     @Override
     public void writeClient(net.minecraft.network.RegistryFriendlyByteBuf buf) {
-        SyncCodecs.writePos(buf, position);
-        buf.writeResourceLocation(getItemId());
+        super.writeClient(buf);
         buf.writeUUID(networkId);
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, filter);
         buf.writeBoolean(ignoreData);
@@ -1494,10 +1497,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
     @Override
     public CompoundTag toNBT(net.minecraft.core.HolderLookup.Provider registries, NbtProfile profile) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("Type", componentType().id());
-        tag.put("Pos", position.toNBT());
-        tag.putString("Item", getItemId().toString());
+        CompoundTag tag = super.toNBT(registries, profile);
         tag.putUUID("Network", networkId);
 
         if (!filter.isEmpty()) tag.put("Filter", filter.saveOptional(registries));
@@ -1571,12 +1571,15 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         UUID networkId = tag.getUUID("Network");
 
         VirtualGaugeBehaviour b = new VirtualGaugeBehaviour(controller, pos, networkId, gaugeItem);
-        b.readGaugeNBT(tag, registries);
+        b.readNBT(tag, registries);
         return b;
     }
 
-    protected void readGaugeNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+    @Override
+    protected void readNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readNBT(tag, registries);
         filter = DeployerCompat.upgradeKey(ItemStack.parseOptional(registries, tag.getCompound("Filter")));
+        if (!canRename()) setCustomName("");
         ignoreData = tag.getBoolean("IgnoreData");
         unit = ThresholdUnit.byId(tag.getString("Unit"));
         count = Math.clamp(tag.getInt("Count"), 0, unit.getMaxRequestCount());

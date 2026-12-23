@@ -88,6 +88,7 @@
   "createfactorycontroller.gui.help.open_wiki": "Open online documentation",
   "createfactorycontroller.gui.capacity": "Capacity",
   "createfactorycontroller.gui.zoom": "Zoom",
+  "createfactorycontroller.gui.monitoring": "Monitoring: %1$s",
   "createfactorycontroller.gui.in_stock": "In stock: %1$s",
   "createfactorycontroller.gui.promised": "Promised: %1$s",
   "createfactorycontroller.gui.crafting_description": "Unpacked into connected\nmechanical crafters (%1$sx%2$s)",

@@ -92,6 +92,7 @@ public class VirtualRedstoneLinkBehaviour extends AbstractVirtualComponent imple
             VirtualComponentPosition pos = SyncCodecs.readPos(buf);
             Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(buf.readResourceLocation());
             VirtualRedstoneLinkBehaviour b = new VirtualRedstoneLinkBehaviour(null, pos, item);
+            b.setCustomName(buf.readUtf());
             b.receive = buf.readBoolean();
             b.redFreq = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
             b.blueFreq = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
@@ -104,8 +105,7 @@ public class VirtualRedstoneLinkBehaviour extends AbstractVirtualComponent imple
 
     @Override
     public void writeClient(net.minecraft.network.RegistryFriendlyByteBuf buf) {
-        SyncCodecs.writePos(buf, position);
-        buf.writeResourceLocation(getItemId());
+        super.writeClient(buf);
         buf.writeBoolean(receive);
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, redFreq);
         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, blueFreq);
@@ -450,10 +450,7 @@ public class VirtualRedstoneLinkBehaviour extends AbstractVirtualComponent imple
 
     @Override
     public CompoundTag toNBT(HolderLookup.Provider registries, NbtProfile profile) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("Type", TYPE.id());
-        tag.put("Pos", position.toNBT());
-        tag.putString("Item", getItemId().toString());
+        CompoundTag tag = super.toNBT(registries, profile);
         tag.putBoolean("Receive", receive);
         tag.put("RedFreq", redFreq.saveOptional(registries));
         tag.put("BlueFreq", blueFreq.saveOptional(registries));
@@ -468,11 +465,17 @@ public class VirtualRedstoneLinkBehaviour extends AbstractVirtualComponent imple
         ResourceLocation itemId = ResourceLocation.parse(tag.getString("Item"));
         Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId);
         VirtualRedstoneLinkBehaviour b = new VirtualRedstoneLinkBehaviour(controller, pos, item);
-        b.receive = tag.getBoolean("Receive");
-        b.redFreq = ItemStack.parseOptional(registries, tag.getCompound("RedFreq"));
-        b.blueFreq = ItemStack.parseOptional(registries, tag.getCompound("BlueFreq"));
-        b.strength = tag.contains("Strength") ? tag.getInt("Strength")
-                   : tag.getBoolean("Powered") ? TRANSMIT_STRENGTH : 0;
+        b.readNBT(tag, registries);
         return b;
+    }
+
+    @Override
+    protected void readNBT(CompoundTag tag, HolderLookup.Provider registries) {
+        super.readNBT(tag, registries);
+        receive = tag.getBoolean("Receive");
+        redFreq = ItemStack.parseOptional(registries, tag.getCompound("RedFreq"));
+        blueFreq = ItemStack.parseOptional(registries, tag.getCompound("BlueFreq"));
+        strength = tag.contains("Strength") ? tag.getInt("Strength")
+                   : tag.getBoolean("Powered") ? TRANSMIT_STRENGTH : 0;
     }
 }

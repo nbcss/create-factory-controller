@@ -34,6 +34,7 @@ public final class NetworkHandler {
         registrar.playToServer(RequestStockPacket.TYPE, RequestStockPacket.STREAM_CODEC, RequestStockPacket::handle);
         registrar.playToServer(RetuneCarriedPacket.TYPE, RetuneCarriedPacket.STREAM_CODEC, RetuneCarriedPacket::handle);
         registrar.playToServer(RenameControllerPacket.TYPE, RenameControllerPacket.STREAM_CODEC, RenameControllerPacket::handle);
+        registrar.playToServer(RenameComponentPacket.TYPE, RenameComponentPacket.STREAM_CODEC, RenameComponentPacket::handle);
         registrar.playToServer(SetAdjacentContainersPacket.TYPE, SetAdjacentContainersPacket.STREAM_CODEC, SetAdjacentContainersPacket::handle);
         registrar.playToServer(SetNetworkSettingsPacket.TYPE, SetNetworkSettingsPacket.STREAM_CODEC, SetNetworkSettingsPacket::handle);
         registrar.playToServer(RequestProductionOrdersPacket.TYPE, RequestProductionOrdersPacket.STREAM_CODEC, RequestProductionOrdersPacket::handle);

@@ -127,7 +127,7 @@ public final class ConnectionModeState {
         if (choice.possible().isEmpty()) {
             if (loop) return List.of();
             return List.of(Component.translatable("createfactorycontroller.connection.unable_to_connect",
-                            target.getName().copy().withColor(target.getColor()))
+                            target.displayName().copy().withColor(target.getColor()))
                     .withStyle(ChatFormatting.RED));
         }
 

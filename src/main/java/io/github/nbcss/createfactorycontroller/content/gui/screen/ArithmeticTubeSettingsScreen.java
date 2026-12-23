@@ -576,6 +576,7 @@ public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<Arithm
         });
 
         helpButton = addRenderableWidget(new HelpButton(0, 0, "arithmetic", "arithmetic-tube.html"));
+        addRenameableTitle(PANEL_W / 2, 5, PANEL_W - HelpButton.WIDTH - 9, TITLE_COLOR, "arithmetic");
 
         recomputeLayout();
         scrollView.reset();
@@ -691,7 +692,7 @@ public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<Arithm
         super.render(gfx, mouseX, mouseY, partialTick);
         if (hoveredSource == null) return;
         List<ClientTooltipComponent> tooltip = new ArrayList<>();
-        tooltip.add(hoveredSource.nameRow());
+        tooltip.add(ClientTooltipComponent.create(hoveredSource.getDisplayName().getVisualOrderText()));
         tooltip.addAll(hoveredSource.infoRows());
         CustomComponentTooltip.renderVanilla(gfx, font, tooltip, mouseX, mouseY);
     }
@@ -776,12 +777,6 @@ public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<Arithm
     private static void setColor(GuiGraphics gfx, int argb) {
         gfx.setColor(((argb >> 16) & 0xFF) / 255f, ((argb >> 8) & 0xFF) / 255f,
                 (argb & 0xFF) / 255f, ((argb >>> 24) & 0xFF) / 255f);
-    }
-
-    @Override
-    protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        drawTitle(gfx, title, panelX + PANEL_W / 2, TITLE_COLOR);
-        super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
 
     @Override

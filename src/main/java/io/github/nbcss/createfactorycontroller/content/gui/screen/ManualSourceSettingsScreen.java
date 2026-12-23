@@ -79,6 +79,7 @@ public class ManualSourceSettingsScreen extends ComponentSettingsScreen<ManualRe
         addRelocateButton(panelX + 7, panelY + BUTTON_Y);
         addConnectionButton(panelX + 29, panelY + BUTTON_Y);
         addConfirmButton(panelX + PANEL_W - 25, panelY + BUTTON_Y);
+        addRenameableTitle(PANEL_W / 2, 5, PANEL_W - 5, TITLE_COLOR, "general");
     }
 
     private int iconX() { return panelX + (PANEL_W - ICON_SIZE) / 2; }
@@ -96,7 +97,7 @@ public class ManualSourceSettingsScreen extends ComponentSettingsScreen<ManualRe
         VirtualManualSourceWidget<?> w = widget();
         if (source == null || w == null) return List.of();
         return TooltipBuilder.of(font)
-                .line(source.getName().copy().withColor(source.getColor()))
+                .line(source.displayName().copy().withColor(source.getColor()))
                 .line(source.stateLine())
                 .line(w.actionHint().copy().withStyle(ChatFormatting.GRAY))
                 .build();
@@ -141,13 +142,6 @@ public class ManualSourceSettingsScreen extends ComponentSettingsScreen<ManualRe
             state = state.setValue(BlockStateProperties.POWERED, powered);
         GuiGameElement.of(state).rotateBlock(30, 45, 0).scale(30).at(0, 0, 100)
                 .render(gfx, panelX + PANEL_W + 12, panelY + PANEL_H - 10);
-    }
-
-    @Override
-    protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        ManualRedstoneSourceBehaviour source = component();
-        if (source != null) drawTitle(gfx, source.getName(), panelX + PANEL_W / 2, TITLE_COLOR);
-        super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
 
     @Override

@@ -114,11 +114,12 @@ public class ControllerNameBar implements ControllerScreenElement {
         return bounds != null && bounds.contains((int) x, (int) y, Rect2i.Boundary.HALF_OPEN);
     }
 
-    /** Clicking the name starts editing it with all text selected. */
+    /** Clicking the name starts editing it with all text selected; a right-click clears it. */
     @Override
     public boolean clickAt(double x, double y, int button) {
         if (box == null) return false;
         boolean over = isMouseOver(x, y);
+        if (over && button == 1) box.setValue("");
         if (!box.isFocused() && over) {
             box.setFocused(true);
             box.setCursorPosition(box.getValue().length());

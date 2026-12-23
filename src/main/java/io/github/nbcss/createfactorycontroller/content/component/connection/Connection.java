@@ -169,7 +169,7 @@ public abstract class Connection {
 
         public Component successMessage(VirtualComponentBehaviour source, VirtualComponentBehaviour sink) {
             return Component.translatable("createfactorycontroller.connection.connected",
-                    source.getName(), sink.getName()).withStyle(ChatFormatting.GREEN);
+                    source.displayName(), sink.displayName()).withStyle(ChatFormatting.GREEN);
         }
 
         /** Whether a wire of this kind may be direction-flipped by the player. */

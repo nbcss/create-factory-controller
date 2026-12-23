@@ -264,7 +264,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     @Override
     protected void init() {
         int imageW = Math.max(MIN_IMAGE_W, width - 2 * ClientConfig.controllerScreenSideMargin());
-        int imageH = Math.min(height, Math.max(MIN_IMAGE_H, height - 2 * VERTICAL_MARGIN));
+        int imageH = Mth.clamp(height - 2 * VERTICAL_MARGIN, MIN_IMAGE_H, height);
 
         setWindowSize(imageW, imageH);
         setWindowOffset(0, 0);
@@ -1205,7 +1205,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     public void beginRelocateMode(VirtualComponentPosition target) {
         pendingRelocateTarget = target;
         VirtualComponentBehaviour behaviour = componentAt(target);
-        Component name = behaviour == null ? Component.empty() : behaviour.getName();
+        Component name = behaviour == null ? Component.empty() : behaviour.displayName();
         setPersistentPrompt(Component.translatable("createfactorycontroller.gui.relocate_mode_prompt", name)
                 .withStyle(ChatFormatting.WHITE));
     }
@@ -1611,7 +1611,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         pendingRelocateTarget = null;
         clearPersistentPrompt();
         VirtualComponentBehaviour moving = componentAt(from);
-        Component name = moving == null ? Component.empty() : moving.getName();
+        Component name = moving == null ? Component.empty() : moving.displayName();
         if (widget == null && !FactoryControllerBlockEntity.isOutBoard(clicked)) {
             menu.send(new MoveComponentPacket(menu.controllerPos, from, clicked));
             setTimedPrompt(Component.translatable("createfactorycontroller.gui.relocated", name)
@@ -2155,7 +2155,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
         if (pendingRelocateTarget != null && keyCode == GLFW.GLFW_KEY_ESCAPE) {
             VirtualComponentBehaviour moving = componentAt(pendingRelocateTarget);
-            Component name = moving == null ? Component.empty() : moving.getName();
+            Component name = moving == null ? Component.empty() : moving.displayName();
             pendingRelocateTarget = null;
             clearPersistentPrompt();
             setTimedPrompt(Component.translatable("createfactorycontroller.gui.relocation_aborted", name)

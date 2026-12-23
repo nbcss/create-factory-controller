@@ -46,7 +46,7 @@ public class ButtonBehaviour extends ManualRedstoneSourceBehaviour {
         @Override
         public VirtualComponentBehaviour fromNBT(FactoryControllerBlockEntity controller, CompoundTag tag,
                                                  HolderLookup.Provider registries) {
-            return ButtonBehaviour.fromNBT(controller, tag);
+            return ButtonBehaviour.fromNBT(controller, tag, registries);
         }
 
         @Override
@@ -54,6 +54,7 @@ public class ButtonBehaviour extends ManualRedstoneSourceBehaviour {
             VirtualComponentPosition pos = SyncCodecs.readPos(buf);
             Item item = BuiltInRegistries.ITEM.get(buf.readResourceLocation());
             ButtonBehaviour button = new ButtonBehaviour(null, pos, item);
+            button.setCustomName(buf.readUtf());
             button.readClientState(buf);
             return button;
         }
@@ -138,20 +139,18 @@ public class ButtonBehaviour extends ManualRedstoneSourceBehaviour {
 
     // ── NBT ─────────────────────────────────────────────────────────────────────
 
-    @Override
-    public CompoundTag toNBT(HolderLookup.Provider registries, NbtProfile profile) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("Type", TYPE.id());
-        tag.put("Pos", position.toNBT());
-        tag.putString("Item", getItemId().toString());
-        return tag;
-    }
-
-    public static ButtonBehaviour fromNBT(FactoryControllerBlockEntity controller, CompoundTag tag) {
+    public static ButtonBehaviour fromNBT(FactoryControllerBlockEntity controller, CompoundTag tag,
+                                          HolderLookup.Provider registries) {
         VirtualComponentPosition pos = VirtualComponentPosition.fromNBT(tag.getCompound("Pos"));
         Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("Item")));
         ButtonBehaviour button = new ButtonBehaviour(controller, pos, item);
-        button.republish = true;
+        button.readNBT(tag, registries);
         return button;
+    }
+
+    @Override
+    protected void readNBT(CompoundTag tag, HolderLookup.Provider registries) {
+        super.readNBT(tag, registries);
+        republish = true;
     }
 }

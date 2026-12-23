@@ -103,7 +103,7 @@ public class ConfiguredGaugeBehaviour extends VirtualGaugeBehaviour {
             VirtualComponentPosition pos = VirtualComponentPosition.fromNBT(tag.getCompound("Pos"));
             Item gaugeItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("Item")));
             ConfiguredGaugeBehaviour b = new ConfiguredGaugeBehaviour(this, controller, pos, tag.getUUID("Network"), gaugeItem);
-            b.readGaugeNBT(tag, registries);
+            b.readNBT(tag, registries);
             return b;
         }
 
@@ -111,7 +111,9 @@ public class ConfiguredGaugeBehaviour extends VirtualGaugeBehaviour {
         public VirtualComponentBehaviour fromClient(RegistryFriendlyByteBuf buf) {
             VirtualComponentPosition pos = SyncCodecs.readPos(buf);
             Item item = BuiltInRegistries.ITEM.get(buf.readResourceLocation());
+            String name = buf.readUtf();
             ConfiguredGaugeBehaviour g = new ConfiguredGaugeBehaviour(this, null, pos, buf.readUUID(), item);
+            g.setCustomName(name);
             g.readClientBody(buf);
             return g;
         }

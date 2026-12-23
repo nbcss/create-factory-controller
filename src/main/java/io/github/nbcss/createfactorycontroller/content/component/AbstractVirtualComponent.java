@@ -9,6 +9,9 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Conn
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionResolver;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionValue;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ValidationResult;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
@@ -24,6 +27,7 @@ public abstract class AbstractVirtualComponent implements VirtualComponentBehavi
     protected VirtualComponentPosition position;
     protected final Item item;
     private ComponentHolder holder;
+    private String customName = "";
 
     /** The connection store backing this component when it has no controller (client snapshot); the server reads the
      *  controller's graph instead. See {@link #graph}. */
@@ -42,6 +46,39 @@ public abstract class AbstractVirtualComponent implements VirtualComponentBehavi
     @Override public VirtualComponentPosition position() { return position; }
     @Override public void setPosition(VirtualComponentPosition pos) { this.position = pos; }
     @Override public Item getItem() { return item; }
+    @Override public String customName() { return customName; }
+    @Override public boolean canRename() { return true; }
+
+    @Override
+    public void setCustomName(String name) {
+        String stripped = name.strip();
+        customName = stripped.substring(0, Math.min(stripped.length(), FactoryControllerBlockEntity.MAX_NAME_LENGTH));
+    }
+
+    // ── Persistence & client sync ───────────────────────────────────────────
+
+    @Override
+    public CompoundTag toNBT(HolderLookup.Provider registries, NbtProfile profile) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("Type", typeId());
+        tag.put("Pos", position.toNBT());
+        tag.putString("Item", getItemId().toString());
+        if (!customName.isEmpty()) tag.putString("CustomName", customName);
+        return tag;
+    }
+
+    /** Reads back what {@link #toNBT} wrote, except the constructor's arguments. */
+    protected void readNBT(CompoundTag tag, HolderLookup.Provider registries) {
+        setCustomName(tag.getString("CustomName"));
+    }
+
+    /** Writes the position, item and custom name; {@code Type.fromClient} reads them in that order. */
+    @Override
+    public void writeClient(RegistryFriendlyByteBuf buf) {
+        SyncCodecs.writePos(buf, position);
+        buf.writeResourceLocation(getItemId());
+        buf.writeUtf(customName);
+    }
 
     // ── Connection graph ──────────────────────────────────────────────────────
 

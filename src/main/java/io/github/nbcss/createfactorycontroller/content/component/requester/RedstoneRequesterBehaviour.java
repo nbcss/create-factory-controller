@@ -73,14 +73,7 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
                     VirtualComponentPosition.fromNBT(tag.getCompound("Pos")),
                     BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("Item"))),
                     tag.getUUID("Network"));
-            if (tag.contains("Request"))
-                requester.request = sanitize(BigItemStack.CODEC.listOf()
-                        .parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("Request"))
-                        .result().orElse(List.of()));
-            requester.address = tag.getString("Address");
-            requester.allowPartial = tag.getBoolean("AllowPartial");
-            requester.inputPowered = tag.getBoolean("Powered");
-            requester.lastRequestSucceeded = tag.getBoolean("Success");
+            requester.readNBT(tag, registries);
             return requester;
         }
 
@@ -88,7 +81,9 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
         public VirtualComponentBehaviour fromClient(RegistryFriendlyByteBuf buf) {
             VirtualComponentPosition pos = SyncCodecs.readPos(buf);
             Item item = BuiltInRegistries.ITEM.get(buf.readResourceLocation());
+            String name = buf.readUtf();
             RedstoneRequesterBehaviour requester = new RedstoneRequesterBehaviour(null, pos, item, buf.readUUID());
+            requester.setCustomName(name);
             requester.request = REQUEST_STREAM_CODEC.decode(buf);
             requester.address = buf.readUtf();
             requester.allowPartial = buf.readBoolean();
@@ -258,8 +253,7 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
 
     @Override
     public void writeClient(RegistryFriendlyByteBuf buf) {
-        SyncCodecs.writePos(buf, position);
-        buf.writeResourceLocation(getItemId());
+        super.writeClient(buf);
         buf.writeUUID(networkId);
         REQUEST_STREAM_CODEC.encode(buf, request);
         buf.writeUtf(address);
@@ -283,10 +277,7 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
 
     @Override
     public CompoundTag toNBT(HolderLookup.Provider registries, NbtProfile profile) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("Type", typeId());
-        tag.put("Pos", position.toNBT());
-        tag.putString("Item", getItemId().toString());
+        CompoundTag tag = super.toNBT(registries, profile);
         tag.putUUID("Network", networkId);
         if (!request.isEmpty())
             tag.put("Request", BigItemStack.CODEC.listOf()
@@ -298,5 +289,18 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
             if (lastRequestSucceeded) tag.putBoolean("Success", true);
         }
         return tag;
+    }
+
+    @Override
+    protected void readNBT(CompoundTag tag, HolderLookup.Provider registries) {
+        super.readNBT(tag, registries);
+        if (tag.contains("Request"))
+            request = sanitize(BigItemStack.CODEC.listOf()
+                    .parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("Request"))
+                    .result().orElse(List.of()));
+        address = tag.getString("Address");
+        allowPartial = tag.getBoolean("AllowPartial");
+        inputPowered = tag.getBoolean("Powered");
+        lastRequestSucceeded = tag.getBoolean("Success");
     }
 }

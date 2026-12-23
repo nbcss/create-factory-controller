@@ -97,6 +97,8 @@ public class LogicalTubeSettingsScreen extends ComponentSettingsScreen<LogicalTu
 
         addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
                 "rose", "electron-tube.html"));
+        // The panel's last 8px are the pointer, right of the title bar.
+        addRenameableTitle((PANEL_W - 8) / 2, 5, PANEL_W - HelpButton.WIDTH - 17, 0x741A41, "rose");
 
         addRenderableWidget(new InteractiveAreaWidget(
                 gridX(), gridY(), GRID_COLS * CELL, 3 * CELL,
@@ -297,12 +299,6 @@ public class LogicalTubeSettingsScreen extends ComponentSettingsScreen<LogicalTu
     }
 
     @Override
-    protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        drawTitle(gfx, title, panelX + PANEL_W / 2, 0x741A41);
-        super.renderForeground(gfx, mouseX, mouseY, partialTicks);
-    }
-
-    @Override
     public List<net.minecraft.client.renderer.Rect2i> getExtraAreas() {
         return List.of(new net.minecraft.client.renderer.Rect2i(panelX + 196, panelY + 60, 40, 40));   // the decorative electron tube on the right
     }
@@ -320,7 +316,7 @@ public class LogicalTubeSettingsScreen extends ComponentSettingsScreen<LogicalTu
         VirtualComponentWidget partner = controller.componentWidgetAt(
                 slot.output() ? slot.connection().to : slot.connection().from);
         if (partner != null) {
-            rows.add(partner.nameRow());
+            rows.add(ClientTooltipComponent.create(partner.getDisplayName().getVisualOrderText()));
             rows.addAll(partner.infoRows());
         }
         TooltipBuilder hints = TooltipBuilder.of(font);

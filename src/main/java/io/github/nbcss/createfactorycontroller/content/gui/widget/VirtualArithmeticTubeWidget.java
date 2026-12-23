@@ -180,8 +180,7 @@ public record VirtualArithmeticTubeWidget(ArithmeticTubeBehaviour behaviour) imp
     @Override
     public List<FormattedCharSequence> getTooltip(FactoryControllerMenu menu, boolean selected) {
         return TooltipBuilder.of(Minecraft.getInstance().font)
-                .line(Component.translatable("createfactorycontroller.component.arithmetic_tube")
-                        .withColor(behaviour.getColor()))
+                .line(getDisplayName())
                 .line(Component.translatable("createfactorycontroller.arithmetic_tube.operator_prefix",
                         behaviour.getOperator().displayName().copy().withStyle(ChatFormatting.WHITE))
                         .withStyle(ChatFormatting.GRAY))

@@ -367,6 +367,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
 
     private void refreshGaugeIdentity(VirtualGaugeBehaviour g, boolean filterIdentityChanged) {
         if (g.filter.isEmpty()) {
+            g.setCustomName("");
             invalidateGaugeTasks(g);
             g.gaugeId = null;
             return;
@@ -961,6 +962,17 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     }
 
     // ── Configure panel ────────────────────────────────────────────────────
+
+    /** Sets a component's custom name (blank clears it). */
+    public void renameComponent(VirtualComponentPosition pos, String name) {
+        VirtualComponentBehaviour component = components.get(pos);
+        if (component == null || !component.canRename()) return;
+        String previous = component.customName();
+        component.setCustomName(name);
+        if (component.customName().equals(previous)) return;
+        setChanged();
+        syncComponentFull(pos);
+    }
 
     public void setComponentItem(VirtualComponentPosition pos, ItemStack filter, boolean ignoreData) {
         if (!(components.get(pos) instanceof VirtualGaugeBehaviour gauge)) return;

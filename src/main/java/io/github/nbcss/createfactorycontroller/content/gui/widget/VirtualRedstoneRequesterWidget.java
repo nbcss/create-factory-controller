@@ -50,7 +50,7 @@ public record VirtualRedstoneRequesterWidget(RedstoneRequesterBehaviour behaviou
     @Override
     public List<FormattedCharSequence> getTooltip(FactoryControllerMenu menu, boolean selected) {
         return TooltipBuilder.of(Minecraft.getInstance().font)
-                .line(behaviour.getName().copy().withColor(behaviour.getColor()))
+                .line(getDisplayName())
                 .line(selected
                         ? Component.translatable("createfactorycontroller.gui.drag_to_relocate").withStyle(ChatFormatting.GRAY)
                         : Component.translatable("createfactorycontroller.gui.action_configure").withStyle(ChatFormatting.GRAY))

@@ -188,7 +188,7 @@ final class SearchSuggestions {
 
     boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (!isMouseOver(mouseX, mouseY)) return false;
-        scroll = Math.max(0, Math.min(options.size() - MAX_ROWS, scroll - (int) Math.signum(delta)));
+        scroll = Math.clamp(scroll - (int) Math.signum(delta), 0, Math.max(0, options.size() - MAX_ROWS));
         return true;
     }
 

@@ -83,7 +83,7 @@ final class Callout extends TextWindowElement {
         if (placement == Placement.ABOVE || placement == Placement.BELOW) {
             List<FormattedCharSequence> lines = split(font, MAX_WIDTH);
             int boxWidth = width(font, lines), boxHeight = lines.size() * font.lineHeight;
-            int boxX = Math.max(MARGIN, Math.min(x - POINTER_OVERLAP, graphics.guiWidth() - boxWidth - MARGIN));
+            int boxX = Mth.clamp(x - POINTER_OVERLAP, MARGIN, graphics.guiWidth() - boxWidth - MARGIN);
             int boxY = above ? y - VERTICAL_GAP - boxHeight : y + VERTICAL_GAP;
             int lineEnd = y + (int) ((above ? boxY + boxHeight + 1 - y : boxY - BORDER - y) * fade);
             graphics.fill(x, y, x + 1, lineEnd, colour);

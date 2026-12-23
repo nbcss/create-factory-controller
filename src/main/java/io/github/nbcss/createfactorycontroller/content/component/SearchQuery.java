@@ -107,6 +107,7 @@ public final class SearchQuery {
 
     public boolean matches(VirtualComponentBehaviour behaviour) {
         String name = behaviour.getName().getString().toLowerCase(Locale.ROOT);
+        String customName = behaviour.customName().toLowerCase(Locale.ROOT);
         List<ItemStack> items = behaviour.searchItems();
         for (List<String> tokens : alternatives) {
             boolean itemOnly = false, componentWanted = false, componentMatched = false;
@@ -122,7 +123,7 @@ public final class SearchQuery {
             for (String token : tokens) {
                 if (token.startsWith(COMPONENT)) continue;
                 boolean exclude = token.startsWith("-");
-                if (matchesToken(exclude ? token.substring(1) : token, name, items, behaviour, itemOnly) == exclude) {
+                if (matchesToken(exclude ? token.substring(1) : token, name, customName, items, behaviour, itemOnly) == exclude) {
                     all = false;
                     break;
                 }
@@ -132,12 +133,13 @@ public final class SearchQuery {
         return false;
     }
 
-    private static boolean matchesToken(String token, String name, List<ItemStack> items,
+    private static boolean matchesToken(String token, String name, String customName, List<ItemStack> items,
                                         VirtualComponentBehaviour behaviour, boolean itemOnly) {
         char prefix = token.charAt(0);
         if (prefix == '!') return matchesSpecial(token, behaviour);
         if (!isPrefix(prefix)) {
-            if (!itemOnly && JecharactersCompat.contains(name, token)) return true;
+            if (!itemOnly && JecharactersCompat.contains(name, token)
+                    || JecharactersCompat.contains(customName, token)) return true;
             for (ItemStack stack : items)
                 if (JecharactersCompat.contains(FluidCompat.filterName(stack).getString().toLowerCase(Locale.ROOT), token))
                     return true;

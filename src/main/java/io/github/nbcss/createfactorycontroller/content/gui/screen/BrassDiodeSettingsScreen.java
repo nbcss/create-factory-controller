@@ -132,6 +132,8 @@ public class BrassDiodeSettingsScreen extends ComponentSettingsScreen<BrassDiode
         invertButton.setToolTip(Component.translatable("createfactorycontroller.gui.diode.invert_output")
                 .withStyle(ChatFormatting.WHITE));
         addConfirmButton(panelX + 167, panelY + BUTTON_Y);
+        // The panel's last 8px are the pointer, right of the title bar.
+        addRenameableTitle((PANEL_W - 8) / 2, 5, PANEL_W - 13, TITLE_COLOR, "brass");
     }
 
     private List<FormattedCharSequence> valueTooltip() {
@@ -225,13 +227,6 @@ public class BrassDiodeSettingsScreen extends ComponentSettingsScreen<BrassDiode
         GuiGameElement.of(AllPartialModels.FLEXPEATER_INDICATOR).color(VirtualBrassDiodeWidget.INDICATOR_IDLE)
                 .rotateBlock(30, 45, 0).scale(30).at(0, 0, 100)
                 .render(gfx, panelX + 212, panelY + 63);
-    }
-
-    @Override
-    protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        BrassDiodeBehaviour diode = component();
-        if (diode != null) drawTitle(gfx, diode.getName(), panelX + PANEL_W / 2, TITLE_COLOR);
-        super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
 
     @Override

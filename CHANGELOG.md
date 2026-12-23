@@ -3,6 +3,7 @@
 Changes:
 - Rework sound system, so most sounds can play in remote terminal & ponder scene instead of always in world.
 - Factory Controller block bulb is now translucent and flash if any managed gauge made a request.
+- Changed internal code structure of read/write persist component data.
 
 Optimization:
 - Introduce Fast Icon Rendering client setting to draw item icon from cached image, default disabled.
@@ -15,6 +16,7 @@ Bugfixes:
 - Fixed middle-click slot in GUIs will clear slot content.
 - Fixed forge mod jar didn't update localisation files.
 - Fixed Deployer Logistics dispatched in controller can lose item when packager is busy.
+- Fixed some component titles are slightly off-center.
 
 ## 1.3.0
 

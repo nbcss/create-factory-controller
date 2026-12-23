@@ -1,7 +1,5 @@
 package io.github.nbcss.createfactorycontroller.content.gui.widget;
 
-import com.simibubi.create.AllBlocks;
-import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.ClientConfig;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
@@ -116,7 +114,7 @@ public record VirtualRedstoneLinkWidget(VirtualRedstoneLinkBehaviour behaviour) 
     @Override
     public List<FormattedCharSequence> getTooltip(FactoryControllerMenu menu, boolean selected) {
         TooltipBuilder tooltip = TooltipBuilder.of(Minecraft.getInstance().font)
-                .line(CreateLang.itemName(AllBlocks.REDSTONE_LINK.asStack()).color(behaviour.getColor()).component());
+                .line(getDisplayName());
         tooltip.line(selected
             ? Component.translatable("createfactorycontroller.gui.drag_to_relocate").withStyle(ChatFormatting.GRAY)
             : Component.translatable("createfactorycontroller.gui.action_configure").withStyle(ChatFormatting.GRAY));

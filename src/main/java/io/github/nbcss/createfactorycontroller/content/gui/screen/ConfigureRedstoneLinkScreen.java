@@ -89,6 +89,8 @@ public class ConfigureRedstoneLinkScreen extends ComponentSettingsScreen<Virtual
 
         addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
                 "andesite", "redstone-link.html"));
+        // The panel's last 8px are the pointer, right of the title bar.
+        addRenameableTitle((PANEL_W - 8) / 2, 5, PANEL_W - HelpButton.WIDTH - 17, 0x3D3C48, "andesite");
 
         redArea = addRenderableWidget(new InteractiveAreaWidget(
                 panelX + RED_X, panelY + RED_Y, SLOT, SLOT,
@@ -161,12 +163,6 @@ public class ConfigureRedstoneLinkScreen extends ComponentSettingsScreen<Virtual
 
     private static void highlight(GuiGraphics gfx, int x, int y) {
         gfx.fill(x, y, x + 16, y + 16, 0x80FFFFFF);
-    }
-
-    @Override
-    protected void renderForeground(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        drawTitle(gfx, title, panelX + PANEL_W / 2, 0x3D3C48);
-        super.renderForeground(gfx, mouseX, mouseY, partialTicks);
     }
 
     // ── Frequency slots ────────────────────────────────────────────────────────

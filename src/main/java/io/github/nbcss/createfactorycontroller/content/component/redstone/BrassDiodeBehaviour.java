@@ -78,7 +78,7 @@ public abstract class BrassDiodeBehaviour extends AbstractVirtualComponent {
                 BrassDiodeBehaviour diode = factory.create(controller,
                         VirtualComponentPosition.fromNBT(tag.getCompound("Pos")),
                         BuiltInRegistries.ITEM.get(ResourceLocation.parse(tag.getString("Item"))));
-                diode.readNBT(tag);
+                diode.readNBT(tag, registries);
                 return diode;
             }
 
@@ -86,6 +86,7 @@ public abstract class BrassDiodeBehaviour extends AbstractVirtualComponent {
             public VirtualComponentBehaviour fromClient(RegistryFriendlyByteBuf buf) {
                 VirtualComponentPosition pos = SyncCodecs.readPos(buf);
                 BrassDiodeBehaviour diode = factory.create(null, pos, BuiltInRegistries.ITEM.get(buf.readResourceLocation()));
+                diode.setCustomName(buf.readUtf());
                 diode.redstoneInterval = buf.readVarInt();
                 diode.inverted = buf.readBoolean();
                 diode.readClientState(buf);
@@ -245,8 +246,7 @@ public abstract class BrassDiodeBehaviour extends AbstractVirtualComponent {
 
     @Override
     public void writeClient(RegistryFriendlyByteBuf buf) {
-        SyncCodecs.writePos(buf, position);
-        buf.writeResourceLocation(getItemId());
+        super.writeClient(buf);
         buf.writeVarInt(redstoneInterval);
         buf.writeBoolean(inverted);
         writeClientState(buf);
@@ -270,10 +270,7 @@ public abstract class BrassDiodeBehaviour extends AbstractVirtualComponent {
 
     @Override
     public CompoundTag toNBT(HolderLookup.Provider registries, NbtProfile profile) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("Type", typeId());
-        tag.put("Pos", position.toNBT());
-        tag.putString("Item", getItemId().toString());
+        CompoundTag tag = super.toNBT(registries, profile);
         if (redstoneInterval != defaultInterval()) tag.putInt("RedstoneInterval", redstoneInterval);
         if (inverted) tag.putBoolean("Inverted", true);
         if (profile.includesRuntime()) {
@@ -286,7 +283,9 @@ public abstract class BrassDiodeBehaviour extends AbstractVirtualComponent {
     }
 
     /** Fills this instance from {@link #toNBT}; absent keys keep the defaults. */
-    private void readNBT(CompoundTag tag) {
+    @Override
+    protected void readNBT(CompoundTag tag, HolderLookup.Provider registries) {
+        super.readNBT(tag, registries);
         if (tag.contains("RedstoneInterval"))
             redstoneInterval = Mth.clamp(tag.getInt("RedstoneInterval"), MIN_INTERVAL, MAX_INTERVAL);
         inverted = tag.getBoolean("Inverted");

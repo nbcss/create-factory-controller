@@ -200,12 +200,17 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
         if (behaviour.filter.isEmpty()) {
             tooltip.line(CreateLang.translate("factory_panel.new_factory_task").color(behaviour.getColor()).component());
         }else{
-            var title = CreateLang.text(FluidCompat.filterName(behaviour.filter).getString()).color(behaviour.getColor());
+            boolean named = !behaviour.customName().isEmpty();
+            if (named) tooltip.line(getDisplayName());
+            var title = CreateLang.text(FluidCompat.filterName(behaviour.filter).getString());
+            if (named) title.style(ChatFormatting.WHITE);
+            else title.color(behaviour.getColor());
             if (behaviour.ignoreData) {
                 String label = " (" + CreateLang.translate("gui.filter.ignore_data").string() + ")";
                 title.add(Component.literal(label));
             }
-            tooltip.line(title.component());
+            tooltip.line(named ? Component.translatable("createfactorycontroller.gui.monitoring", title.component())
+                    .withStyle(ChatFormatting.GRAY) : title.component());
         }
         if (!behaviour.filter.isEmpty()) {
             MutableComponent stockLine = Component.translatable("createfactorycontroller.gui.in_stock",

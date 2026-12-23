@@ -62,8 +62,7 @@ public record VirtualLogicalTubeWidget(LogicalTubeBehaviour behaviour) implement
     @Override
     public List<FormattedCharSequence> getTooltip(FactoryControllerMenu menu, boolean selected) {
         return TooltipBuilder.of(Minecraft.getInstance().font)
-                .line(Component.translatable("createfactorycontroller.component.logical_tube")
-                        .withColor(behaviour.getColor()))
+                .line(getDisplayName())
                 .line(Component.translatable("createfactorycontroller.gui.mode_prefix",
                         Component.translatable("createfactorycontroller.component.logical_tube.mode."
                                         + behaviour.getMode().name().toLowerCase())

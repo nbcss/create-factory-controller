@@ -142,6 +142,7 @@ public class ArithmeticTubeBehaviour extends AbstractVirtualComponent {
             VirtualComponentPosition pos = SyncCodecs.readPos(buf);
             Item item = BuiltInRegistries.ITEM.get(buf.readResourceLocation());
             ArithmeticTubeBehaviour t = new ArithmeticTubeBehaviour(null, pos, item);
+            t.setCustomName(buf.readUtf());
             t.operator = BuiltinOperator.byName(buf.readUtf());
             int n = buf.readVarInt();
             for (int i = 0; i < n; i++) {
@@ -609,8 +610,7 @@ public class ArithmeticTubeBehaviour extends AbstractVirtualComponent {
 
     @Override
     public void writeClient(RegistryFriendlyByteBuf buf) {
-        SyncCodecs.writePos(buf, position);
-        buf.writeResourceLocation(getItemId());
+        super.writeClient(buf);
         buf.writeUtf(operator.name());
         buf.writeVarInt(primaryInputs.size());
         for (NumberInput r : primaryInputs) r.writeClient(buf);
@@ -638,10 +638,7 @@ public class ArithmeticTubeBehaviour extends AbstractVirtualComponent {
 
     @Override
     public CompoundTag toNBT(HolderLookup.Provider registries, NbtProfile profile) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("Type", TYPE.id());
-        tag.put("Pos", position.toNBT());
-        tag.putString("Item", getItemId().toString());
+        CompoundTag tag = super.toNBT(registries, profile);
         tag.putString("Operator", operator.name());
         ListTag prim = new ListTag();
         for (NumberInput r : primaryInputs) prim.add(r.toNBT());
@@ -663,22 +660,28 @@ public class ArithmeticTubeBehaviour extends AbstractVirtualComponent {
         ResourceLocation itemId = ResourceLocation.parse(tag.getString("Item"));
         Item item = BuiltInRegistries.ITEM.get(itemId);
         ArithmeticTubeBehaviour b = new ArithmeticTubeBehaviour(controller, pos, item);
-        b.operator = BuiltinOperator.byName(tag.getString("Operator"));
+        b.readNBT(tag, registries);
+        return b;
+    }
+
+    @Override
+    protected void readNBT(CompoundTag tag, HolderLookup.Provider registries) {
+        super.readNBT(tag, registries);
+        operator = BuiltinOperator.byName(tag.getString("Operator"));
         ListTag prim = tag.getList("PrimaryInputs", Tag.TAG_COMPOUND);
         for (int i = 0; i < prim.size(); i++) {
             NumberInput input = NumberInput.fromNBT(prim.getCompound(i));
-            if (input != null) b.primaryInputs.add(input);   // drops stale operands (e.g. the removed loop kind)
+            if (input != null) primaryInputs.add(input);   // drops stale operands (e.g. the removed loop kind)
         }
         if (tag.contains("SecondaryInput", Tag.TAG_COMPOUND))
-            b.secondaryInput = NumberInput.fromNBT(tag.getCompound("SecondaryInput"));
-        b.redstoneMode = tag.contains("RedstoneMode")
+            secondaryInput = NumberInput.fromNBT(tag.getCompound("SecondaryInput"));
+        redstoneMode = tag.contains("RedstoneMode")
                 ? RedstoneMode.valueOf(tag.getString("RedstoneMode")) : RedstoneMode.OVERRIDE;
-        b.overrideValue = tag.getDouble("OverrideValue");
-        b.outputComparison = tag.contains("OutputComparison")
+        overrideValue = tag.getDouble("OverrideValue");
+        outputComparison = tag.contains("OutputComparison")
                 ? Comparison.valueOf(tag.getString("OutputComparison")) : Comparison.GREATER;
-        b.outputThreshold = tag.getDouble("OutputThreshold");
-        b.output = tag.getDouble("Output");
-        b.nextOutput = b.output;
-        return b;
+        outputThreshold = tag.getDouble("OutputThreshold");
+        output = tag.getDouble("Output");
+        nextOutput = output;
     }
 }

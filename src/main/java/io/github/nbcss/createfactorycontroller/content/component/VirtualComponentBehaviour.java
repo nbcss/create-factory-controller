@@ -4,6 +4,7 @@ import io.github.nbcss.createfactorycontroller.api.SchematicImporter;
 import io.github.nbcss.createfactorycontroller.content.block.ComponentHolder;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
 import io.github.nbcss.createfactorycontroller.content.component.connection.*;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -123,8 +124,22 @@ public interface VirtualComponentBehaviour {
 
     int getColor();
 
+    /** The default name; {@link #displayName()} is the one to show. */
     default Component getName() {
         return new ItemStack(getItem()).getHoverName();
+    }
+
+    /** The player-given name, or empty. */
+    default String customName() { return ""; }
+
+    default void setCustomName(String name) {}
+
+    default boolean canRename() { return false; }
+
+    /** The custom name in italics, else {@link #getName()}. */
+    default Component displayName() {
+        return customName().isEmpty() ? getName()
+                : Component.literal(customName()).withStyle(ChatFormatting.ITALIC);
     }
 
     /** Items the board search matches against (names, mod, tags, id), besides the component name. */

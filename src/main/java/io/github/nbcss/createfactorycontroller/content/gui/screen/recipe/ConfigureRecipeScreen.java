@@ -307,6 +307,7 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
 
         addRenderableWidget(new HelpButton(panelX + PANEL_W - HelpButton.WIDTH - 13, panelY + 3,
                 gaugeStyle.helpPalette(), "factory-gauge.html"));
+        addRenameableTitle(97, 5, PANEL_W - HelpButton.WIDTH - 17, 0x3D3C48, gaugeStyle.helpPalette());
 
         addRenderableWidget(new InteractiveAreaWidget(panelX + OUTPUT_X, panelY + OUTPUT_Y, 16, 16,
                 () -> {
@@ -1365,8 +1366,6 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
 
     @Override
     protected void renderForeground(GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
-        drawTitle(gfx, title, panelX + 97, 0x3D3C48);
-
         addressBox.render(gfx, mouseX, mouseY, partialTicks);
         gfx.flush();
         RenderSystem.clear(256, Minecraft.ON_OSX);

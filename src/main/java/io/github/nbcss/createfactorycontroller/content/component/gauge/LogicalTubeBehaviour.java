@@ -74,6 +74,7 @@ public class LogicalTubeBehaviour extends AbstractVirtualComponent {
             VirtualComponentPosition pos = SyncCodecs.readPos(buf);
             Item item = BuiltInRegistries.ITEM.get(buf.readResourceLocation());
             LogicalTubeBehaviour t = new LogicalTubeBehaviour(null, pos, item);
+            t.setCustomName(buf.readUtf());
             t.mode = SyncCodecs.readEnum(buf, Mode.values());
             t.readClientState(buf);
             return t;
@@ -84,8 +85,7 @@ public class LogicalTubeBehaviour extends AbstractVirtualComponent {
 
     @Override
     public void writeClient(net.minecraft.network.RegistryFriendlyByteBuf buf) {
-        SyncCodecs.writePos(buf, position);
-        buf.writeResourceLocation(getItemId());
+        super.writeClient(buf);
         SyncCodecs.writeEnum(buf, mode);
         writeClientState(buf);
     }
@@ -211,10 +211,7 @@ public class LogicalTubeBehaviour extends AbstractVirtualComponent {
 
     @Override
     public CompoundTag toNBT(HolderLookup.Provider registries, NbtProfile profile) {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("Type", TYPE.id());
-        tag.put("Pos", position.toNBT());
-        tag.putString("Item", getItemId().toString());
+        CompoundTag tag = super.toNBT(registries, profile);
         tag.putString("Mode", mode.name());
         if (profile.includesRuntime())
             tag.putBoolean("Value", value);
@@ -228,9 +225,15 @@ public class LogicalTubeBehaviour extends AbstractVirtualComponent {
         ResourceLocation itemId = ResourceLocation.parse(tag.getString("Item"));
         Item item = BuiltInRegistries.ITEM.get(itemId);
         LogicalTubeBehaviour b = new LogicalTubeBehaviour(controller, pos, item);
-        b.mode = Mode.fromName(tag.getString("Mode"));
-        b.value = tag.getBoolean("Value");
-        b.nextValue = b.value;
+        b.readNBT(tag, registries);
         return b;
+    }
+
+    @Override
+    protected void readNBT(CompoundTag tag, HolderLookup.Provider registries) {
+        super.readNBT(tag, registries);
+        mode = Mode.fromName(tag.getString("Mode"));
+        value = tag.getBoolean("Value");
+        nextValue = value;
     }
 }
