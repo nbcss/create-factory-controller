@@ -1,6 +1,10 @@
 @use "sass:map";
 @use "sass:color";
 
+@use "pkg:@fontsource-utils/scss" as fontsource;
+@use "pkg:@fontsource/noto-sans-symbols/scss" as noto-sans-symbols;
+@use "pkg:@fontsource/noto-sans-symbols-2/scss" as noto-sans-symbols-2;
+
 @import "@fortawesome/fontawesome-free/css/fontawesome.css";
 @import "@fortawesome/fontawesome-free/css/solid.css";
 
@@ -56,7 +60,7 @@ $colors-dark: (
 }
 
 html {
-  font-family: "Noto Sans Symbols", sans-serif;
+  font-family: "Noto Sans Symbols", "Noto Sans Symbols 2", sans-serif;
   font-size: 16px;
   line-height: 1.6;
   color: map.get($colors, text);
@@ -183,7 +187,7 @@ header nav {
 
     &::after {
       content: "⏷";
-      font-family: "Font Awesome 6 Free";
+      font-family: "Font Awesome 6 Free", "Noto Sans Symbols 2";
       font-weight: 900;
       margin-left: 0.4rem;
     }
@@ -587,17 +591,25 @@ main :target {
   }
 }
 
-// Noto Sans Symbols
+// Symbol fonts
 
-@for $i from 1 through 9 {
-  @font-face {
-    font-family: "Noto Sans Symbols";
-    font-style: normal;
-    font-display: swap;
-    font-weight: #{$i * 100};
-    src: url("@fontsource/noto-sans-symbols/files/noto-sans-symbols-symbols-#{$i * 100}-normal.woff2") format("woff2"),
-        url("@fontsource/noto-sans-symbols/files/noto-sans-symbols-symbols-#{$i * 100}-normal.woff") format("woff");
-    // Circled callout digits used throughout the manual.
-    unicode-range: U+24EB-24F4, U+24FF, U+2776-277F;
-  }
-}
+@include fontsource.faces(
+  $metadata: map.merge(noto-sans-symbols.$metadata, (
+    unicode: (symbols: (
+      // Circled digits
+      U+24EB-24F4, U+24FF, U+2776-277F,
+    )),
+  )),
+  $subsets: symbols,
+  $weights: all,
+);
+
+@include fontsource.faces(
+  $metadata: map.merge(noto-sans-symbols-2.$metadata, (
+    unicode: (symbols: (
+      // Miscellaneous technical
+      U+2300-23FF,
+    )),
+  )),
+  $subsets: symbols,
+);
