@@ -14,6 +14,7 @@ Bugfixes:
 - Fixed reverse connection sound was missing/incorrect.
 - Fixed middle-click slot in GUIs will clear slot content.
 - Fixed forge mod jar didn't update localisation files.
+- Fixed Deployer Logistics dispatched in controller can lose item when packager is busy.
 
 ## 1.3.0
 

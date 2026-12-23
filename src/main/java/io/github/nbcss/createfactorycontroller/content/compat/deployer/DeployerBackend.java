@@ -1,11 +1,16 @@
 package io.github.nbcss.createfactorycontroller.content.compat.deployer;
 
+import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.BigItemStack;
+import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
+import com.simibubi.create.content.logistics.packager.PackagingRequest;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType;
+import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 import com.simibubi.create.content.logistics.packagerLink.RequestPromiseQueue;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
+import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
 import io.github.nbcss.createfactorycontroller.content.logistics.LogisticsBackend;
 import io.github.nbcss.createfactorycontroller.content.logistics.OrderLinks;
 import net.liukrast.deployer.lib.logistics.packager.AbstractPackagerBlockEntity;
@@ -13,7 +18,7 @@ import net.liukrast.deployer.lib.logistics.packager.GenericPackagingRequest;
 import net.liukrast.deployer.lib.logistics.packager.StockInventoryType;
 import net.liukrast.deployer.lib.logistics.packagerLink.GenericRequestPromise;
 import net.liukrast.deployer.lib.logistics.packagerLink.LogisticsGenericManager;
-import net.liukrast.deployer.lib.logistics.stockTicker.GenericOrderContained;
+import net.liukrast.deployer.lib.mixinExtensions.PRExtension;
 import net.liukrast.deployer.lib.mixinExtensions.RPQExtension;
 import net.liukrast.deployer.lib.registry.DeployerRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -22,10 +27,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
@@ -114,37 +120,63 @@ public final class DeployerBackend<V> implements LogisticsBackend {
     /** Finds the packagers and re-stamps each one's requests as a link of the shared order, so a re-packager merges them. */
     private static <K, V, H> boolean dispatchLink(StockInventoryType<K, V, H> type, UUID network, V value,
                                                   String address, int orderId, OrderLinks links, boolean last) {
-        GenericOrderContained<V> order = type.valueHandler().createContained(List.of(value));
         Multimap<AbstractPackagerBlockEntity<K, V, H>, GenericPackagingRequest<V>> found =
-            LogisticsGenericManager.findPackagersForRequest(type, network, order, null, address, () -> orderId);
-        if (found.isEmpty()) return false;
-        for (AbstractPackagerBlockEntity<K, V, H> packager : found.keySet())
-            if (packager.isTooBusyFor(RequestType.RESTOCK)) return false;
+            findReady(type, network, List.of(value), address, orderId);
+        if (found == null) return false;
         LogisticsGenericManager.performPackageRequests(links.stamp(found, last, (o, linkIndex, finalLink) ->
             GenericPackagingRequest.create(o.item(), o.getCount(), o.address(), linkIndex, finalLink,
                 o.packageCounter().intValue(), orderId, o.context())), 0, true);
         return true;
     }
 
-    /**
-     * Sends a recipe's item order and its ingredients of every Deployer backend as ONE order: Repackaged's Package
-     * Shelf groups package fragments by order id, so separate orders could never be assembled.
-     */
-    public static boolean broadcastRecipe(UUID network, PackageOrderWithCrafts itemOrder,
-                                          Map<LogisticsBackend, List<BigItemStack>> ingredients, String address) {
-        Map<StockInventoryType<?, ?, ?>, GenericOrderContained<?>> orders = new LinkedHashMap<>();
-        for (Map.Entry<LogisticsBackend, List<BigItemStack>> e : ingredients.entrySet()) {
-            DeployerBackend<?> backend = (DeployerBackend<?>) e.getKey();
-            GenericOrderContained<?> order = backend.contained(e.getValue());
-            if (order == null) return false;
-            orders.put(backend.type, order);
-        }
-        return LogisticsGenericManager.broadcastAllPackageRequest(itemOrder, network, RequestType.RESTOCK, orders,
-            address);
+    /** The requests that serve {@code values}, maybe only in part, or null when there are none or a packager is too busy. */
+    @Nullable
+    private static <K, V, H> Multimap<AbstractPackagerBlockEntity<K, V, H>, GenericPackagingRequest<V>> findReady(
+            StockInventoryType<K, V, H> type, UUID network, List<V> values, String address, int orderId) {
+        Multimap<AbstractPackagerBlockEntity<K, V, H>, GenericPackagingRequest<V>> found =
+            LogisticsGenericManager.findPackagersForRequest(type, network, type.valueHandler().createContained(values),
+                null, address, () -> orderId);
+        if (found.isEmpty()) return null;
+        for (AbstractPackagerBlockEntity<K, V, H> packager : found.keySet())
+            if (packager.isTooBusyFor(RequestType.RESTOCK)) return null;
+        return found;
     }
 
+    /**
+     * Finds packagers for a recipe's item order and its ingredients of every Deployer backend without sending: the
+     * returned action sends them as ONE order, since Repackaged's Package Shelf groups package fragments by order id.
+     * Null when any part can't be served in full. Stands in for Deployer's {@code broadcastAllPackageRequest}, which sends
+     * at once and ignores a busy non-item packager.
+     */
     @Nullable
-    private GenericOrderContained<V> contained(List<BigItemStack> stacks) {
+    public static Runnable planRecipe(UUID network, PackageOrderWithCrafts itemOrder,
+                                      Map<LogisticsBackend, List<BigItemStack>> ingredients, String address) {
+        // An order of only Custom Arrangement gaps has no item to find
+        boolean hasItems = itemOrder.stacks().stream().anyMatch(b -> !b.stack.isEmpty() && b.count > 0);
+        Multimap<PackagerBlockEntity, PackagingRequest> items = hasItems
+            ? ItemLogisticsBackend.findAll(network, itemOrder, address) : ImmutableMultimap.of();
+        if (items == null) return null;
+        int orderId = hasItems ? items.values().iterator().next().orderId() : ThreadLocalRandom.current().nextInt();
+
+        List<BiConsumer<Integer, Boolean>> parts = new ArrayList<>();
+        for (Map.Entry<LogisticsBackend, List<BigItemStack>> e : ingredients.entrySet()) {
+            BiConsumer<Integer, Boolean> part =
+                ((DeployerBackend<?>) e.getKey()).planPart(network, e.getValue(), address, orderId);
+            if (part == null) return null;
+            parts.add(part);
+        }
+        return () -> {
+            int first = hasItems ? 1 : 0;
+            for (int i = 0; i < parts.size(); i++) parts.get(i).accept(first + i, i == parts.size() - 1);
+            // Marks the item boxes as part of a bigger order
+            for (PackagingRequest request : items.values()) ((PRExtension) (Object) request).deployer$flag();
+            LogisticsManager.performPackageRequests(items);
+        };
+    }
+
+    /** Plans this backend's part of a recipe; the action takes the part's index in the order and whether it is the last. */
+    @Nullable
+    private BiConsumer<Integer, Boolean> planPart(UUID network, List<BigItemStack> stacks, String address, int orderId) {
         StockInventoryType<?, V, ?> type = type();
         if (type == null) return null;
         List<V> values = new ArrayList<>();
@@ -152,7 +184,20 @@ public final class DeployerBackend<V> implements LogisticsBackend {
             V value = value(b.stack, b.count);
             if (value != null) values.add(value);
         }
-        return type.valueHandler().createContained(values);
+        return planPart(type, network, values, address, orderId);
+    }
+
+    @Nullable
+    private static <K, V, H> BiConsumer<Integer, Boolean> planPart(StockInventoryType<K, V, H> type, UUID network,
+                                                                   List<V> values, String address, int orderId) {
+        Multimap<AbstractPackagerBlockEntity<K, V, H>, GenericPackagingRequest<V>> found =
+            findReady(type, network, values, address, orderId);
+        if (found == null) return null;
+        long wanted = 0, planned = 0;
+        for (V value : values) wanted += type.valueHandler().getCount(value);
+        for (GenericPackagingRequest<V> request : found.values()) planned += request.getCount();
+        return planned < wanted ? null
+            : (index, last) -> LogisticsGenericManager.performPackageRequests(found, index, last);
     }
 
     private Counts counts(UUID network, long gameTime) {

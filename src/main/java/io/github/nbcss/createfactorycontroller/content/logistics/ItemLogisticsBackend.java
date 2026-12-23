@@ -91,17 +91,38 @@ public final class ItemLogisticsBackend implements LogisticsBackend {
     }
 
     /**
-     * Finds packagers for {@code order} without sending: the returned action sends it. Null when no packager can
-     * serve it or one is too busy. Lets a multi-network order check every network before any sends.
+     * Finds packagers for {@code order} without sending: the returned action sends it. Null when it can't be served in
+     * full or a packager is too busy. Lets a multi-network order check every network before any sends.
      */
     @Nullable
     public Runnable planGaugeRequest(UUID network, PackageOrderWithCrafts order, String address) {
+        Multimap<PackagerBlockEntity, PackagingRequest> found = findAll(network, order, address);
+        return found == null ? null : () -> LogisticsManager.performPackageRequests(found);
+    }
+
+    /** Like {@link #findReady}, but also null when the packagers hold less than {@code order} asks for. */
+    @Nullable
+    public static Multimap<PackagerBlockEntity, PackagingRequest> findAll(UUID network, PackageOrderWithCrafts order,
+                                                                         String address) {
+        Multimap<PackagerBlockEntity, PackagingRequest> found = findReady(network, RequestType.RESTOCK, order, address);
+        if (found == null) return null;
+        // No entry is ever over-served, so equal totals mean every entry is covered
+        long wanted = 0, planned = 0;
+        for (BigItemStack b : order.stacks()) if (!b.stack.isEmpty()) wanted += b.count;
+        for (PackagingRequest request : found.values()) planned += request.getCount();
+        return planned < wanted ? null : found;
+    }
+
+    /** The requests that serve {@code order}, maybe only in part, or null when there are none or a packager is too busy. */
+    @Nullable
+    private static Multimap<PackagerBlockEntity, PackagingRequest> findReady(UUID network, RequestType type,
+                                                                           PackageOrderWithCrafts order, String address) {
         Multimap<PackagerBlockEntity, PackagingRequest> found =
             LogisticsManager.findPackagersForRequest(network, order, null, address);
         if (found.isEmpty()) return null;
         for (PackagerBlockEntity packager : found.keySet())
-            if (packager.isTooBusyFor(RequestType.RESTOCK)) return null;
-        return () -> LogisticsManager.performPackageRequests(found);
+            if (packager.isTooBusyFor(type)) return null;
+        return found;
     }
 
     /**
@@ -114,11 +135,8 @@ public final class ItemLogisticsBackend implements LogisticsBackend {
     public boolean dispatchWithOrderId(UUID network, RequestType type, PackageOrderWithCrafts order, String address,
                                        int orderId, OrderLinks links, boolean last) {
         if (order.isEmpty()) return false;
-        Multimap<PackagerBlockEntity, PackagingRequest> found =
-            LogisticsManager.findPackagersForRequest(network, order, null, address);
-        if (found.isEmpty()) return false;
-        for (var packager : found.keySet())
-            if (packager.isTooBusyFor(type)) return false;
+        Multimap<PackagerBlockEntity, PackagingRequest> found = findReady(network, type, order, address);
+        if (found == null) return false;
 
         LogisticsManager.performPackageRequests(links.stamp(found, last, (o, linkIndex, finalLink) ->
             PackagingRequest.create(o.item(), o.getCount(), o.address(), linkIndex, finalLink,

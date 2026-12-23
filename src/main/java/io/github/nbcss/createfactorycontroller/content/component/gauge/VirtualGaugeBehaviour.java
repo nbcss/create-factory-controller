@@ -3,7 +3,6 @@ package io.github.nbcss.createfactorycontroller.content.component.gauge;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
-import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType;
 import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrder;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
@@ -1031,7 +1030,6 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         LogisticsControlCompat.beginDispatch(filter);
         try {
             List<Runnable> dispatch = new ArrayList<>();
-            List<Map.Entry<UUID, List<BigItemStack>>> fluidNetworks = new ArrayList<>();            // CFL/CreateFluid (Create logistics)
             for (Map.Entry<UUID, List<BigItemStack>> netEntry : dispatchedDemand.entrySet()) {
                 UUID net = netEntry.getKey();
                 // In CUSTOM mode use the ordered per-slot list (with gap placeholders); otherwise the merged demand.
@@ -1044,33 +1042,15 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
                     if (backend == ItemLogisticsBackend.INSTANCE) items.add(b);
                     else backed.computeIfAbsent(backend, k -> new ArrayList<>()).add(b);
                 }
-                if (!backed.isEmpty()) {
-                    PackageOrderWithCrafts itemOrder = new PackageOrderWithCrafts(new PackageOrder(items), crafts);
-                    if (!DeployerBackend.broadcastRecipe(net, itemOrder, backed, recipeAddress)) {
-                        setConnectionsSuccess(false);
-                        return;
-                    }
-                    continue;
-                }
-                // A virtual fluid tank ingredient (CFL/CreateFluid) must be dispatched via broadcastPackageRequest — see below.
-                if (netItems.stream().anyMatch(b -> FluidCompat.isFluidFilter(b.stack))) {
-                    fluidNetworks.add(new java.util.AbstractMap.SimpleEntry<>(net, netItems));
-                    continue;
-                }
-                PackageOrderWithCrafts order =
-                    new PackageOrderWithCrafts(new PackageOrder(netItems), crafts);
-                Runnable send = ItemLogisticsBackend.INSTANCE.planGaugeRequest(net, order, recipeAddress);
-                if (send == null) return;     // no packager could serve this network, or one is busy
-                dispatch.add(send);
-            }
-
-            for (Map.Entry<UUID, List<BigItemStack>> netEntry : fluidNetworks) {
-                PackageOrderWithCrafts order =
-                    new PackageOrderWithCrafts(new PackageOrder(netEntry.getValue()), crafts);
-                if (!ItemLogisticsBackend.INSTANCE.broadcast(netEntry.getKey(), RequestType.RESTOCK, order, recipeAddress)) {
+                PackageOrderWithCrafts order = new PackageOrderWithCrafts(new PackageOrder(items), crafts);
+                Runnable send = backed.isEmpty()
+                    ? ItemLogisticsBackend.INSTANCE.planGaugeRequest(net, order, recipeAddress)
+                    : DeployerBackend.planRecipe(net, order, backed, recipeAddress);
+                if (send == null) {     // no packager could serve this network, or one is busy
                     setConnectionsSuccess(false);
                     return;
                 }
+                dispatch.add(send);
             }
 
             dispatch.forEach(Runnable::run);
