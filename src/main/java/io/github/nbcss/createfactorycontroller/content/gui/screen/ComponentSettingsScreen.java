@@ -68,7 +68,7 @@ public abstract class ComponentSettingsScreen<T extends VirtualComponentBehaviou
     }
 
     private Component shownTitle(T component) {
-        if (!component.customName().isEmpty()) return Component.literal(component.customName());
+        if (!component.getCustomName().isEmpty()) return Component.literal(component.getCustomName());
         return title.getString().isEmpty() ? component.getName() : title;
     }
 
@@ -131,7 +131,7 @@ public abstract class ComponentSettingsScreen<T extends VirtualComponentBehaviou
         renameBox.setBordered(false);
         renameBox.setTextColor(slot.color);
         renameBox.setTextShadow(false);
-        renameBox.setValue(component.customName());
+        renameBox.setValue(component.getCustomName());
         renameBox.setHighlightPos(0);
         placeRenameBox(slot, renameBox);
         addWidget(renameBox);
@@ -146,7 +146,7 @@ public abstract class ComponentSettingsScreen<T extends VirtualComponentBehaviou
         removeWidget(box);
         T component = component();
         String name = box.getValue().strip();
-        if (!save || component == null || !component.canRename() || name.equals(component.customName())) return;
+        if (!save || component == null || !component.canRename() || name.equals(component.getCustomName())) return;
         component.setCustomName(name);
         menu.send(new RenameComponentPacket(menu.controllerPos, componentPos, name));
     }

@@ -17,6 +17,7 @@ Bugfixes:
 - Fixed forge mod jar didn't update localisation files.
 - Fixed Deployer Logistics dispatched in controller can lose item when packager is busy.
 - Fixed some component titles are slightly off-center.
+- Fixed address limit was still 25 characters in server side.
 
 ## 1.3.0
 

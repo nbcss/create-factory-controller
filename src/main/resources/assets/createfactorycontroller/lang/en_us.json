@@ -170,7 +170,7 @@
   "createfactorycontroller.gui.relocation_aborted": "%1$s relocation aborted",
   "createfactorycontroller.gui.threshold.stock_target": "Target Stock Amount",
   "createfactorycontroller.gui.threshold.minimum_target": "Minimum Target Stock Amount",
-  "createfactorycontroller.gui.threshold.auto_managed_by_number": "Auto managed by Number Input",
+  "createfactorycontroller.gui.auto_managed": "Control by %1$s",
   "createfactorycontroller.gui.threshold.minimum_target.hint": "Current demand: %1$s",
   "createfactorycontroller.gui.prompt.no_selected_network": "No network selected",
   "createfactorycontroller.gui.prompt.selected_network": "Selected %1$s",

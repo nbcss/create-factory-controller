@@ -10,15 +10,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * A text connection carrying a string {@link #text}.
  */
 public class TextConnection extends Connection {
-    public static final int COLOR = 0x5FCF6B;
+    public static final int COLOR = 0x399e43;
     /** Longest text an edge carries; {@link TextValue} truncates anything beyond it. */
     public static final int MAX_LENGTH = 1024;
-    private static final int INACTIVE_COLOR = 0x888898;
     private static final int FLASH_COLOR = 0xC9FFCF;
     private static final int TOOLTIP_LENGTH = 40;
 
@@ -62,9 +62,18 @@ public class TextConnection extends Connection {
         return text;
     }
 
+    /** The non-empty texts of {@code edges} joined in order, capped at {@code maxLength}. */
+    public static String join(List<Connection> edges, String separator, int maxLength) {
+        String joined = edges.stream()
+                .map(c -> c instanceof TextConnection tc ? tc.text : "")
+                .filter(text -> !text.isEmpty())
+                .collect(Collectors.joining(separator));
+        return StringUtil.truncateStringIfNecessary(joined, maxLength, false);
+    }
+
     @Override
     public int getConnectionColor(ComponentHolder holder) {
-        return text.isEmpty() ? INACTIVE_COLOR : COLOR;
+        return COLOR;
     }
 
     @Override
@@ -87,7 +96,7 @@ public class TextConnection extends Connection {
     public List<Component> getInfoTooltip(ComponentHolder holder) {
         String preview = StringUtil.truncateStringIfNecessary(text.replaceAll("\\s+", " "), TOOLTIP_LENGTH, true);
         return List.of(Component.translatable("createfactorycontroller.connection.info.text",
-                        Component.literal(preview).withStyle(ChatFormatting.WHITE))
+                        Component.literal("'" + preview + "'").withStyle(ChatFormatting.WHITE))
                 .withStyle(ChatFormatting.GRAY));
     }
 

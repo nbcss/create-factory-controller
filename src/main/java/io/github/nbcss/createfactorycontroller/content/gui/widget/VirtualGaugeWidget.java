@@ -200,7 +200,7 @@ public final class VirtualGaugeWidget implements VirtualComponentWidget {
         if (behaviour.filter.isEmpty()) {
             tooltip.line(CreateLang.translate("factory_panel.new_factory_task").color(behaviour.getColor()).component());
         }else{
-            boolean named = !behaviour.customName().isEmpty();
+            boolean named = !behaviour.getCustomName().isEmpty();
             if (named) tooltip.line(getDisplayName());
             var title = CreateLang.text(FluidCompat.filterName(behaviour.filter).getString());
             if (named) title.style(ChatFormatting.WHITE);

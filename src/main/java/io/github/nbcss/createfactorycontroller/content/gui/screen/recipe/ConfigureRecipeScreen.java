@@ -24,6 +24,7 @@ import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.api.ThresholdUnit;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeSlot;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
+import io.github.nbcss.createfactorycontroller.content.component.connection.NumberConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
@@ -211,12 +212,17 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
         // Create's address box with frogport-address autocomplete
         addressBox = new ControllerAddressEditBox(this, panelX + 36, panelY + PANEL_H - 77, 108, 10);
         addressBox.setValue(address);
-        addressBox.setResponder(value -> dirty = true);
+        addressBox.setResponder(value -> {
+            if (!addressBox.isManaged()) dirty = true;
+        });
         addWidget(addressBox);   // drawn by renderForeground: its suggestions cover everything else
         addRenderableOnly(new InteractiveAreaWidget(
                 addressBox.getX(), addressBox.getY(), addressBox.getWidth(), addressBox.getHeight(),
                 () -> addressBox.isFocused()
                         ? List.of()
+                        : addressBox.isManaged()
+                        ? addressBox.managedTooltip(CreateLang.translate("gui.factory_panel.recipe_address_given")
+                                .color(ScrollInput.HEADER_RGB).component())
                         : TooltipBuilder.of(font).lines(addressBox.getValue().isBlank()
                                 ? List.of(
                                         CreateLang.translate("gui.factory_panel.recipe_address")
@@ -484,7 +490,8 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
                     if (behaviour != null && behaviour.isNumberManaged())
                         return TooltipBuilder.of(font)
                                 .line(title)
-                                .line(Component.translatable("createfactorycontroller.gui.threshold.auto_managed_by_number")
+                                .line(Component.translatable("createfactorycontroller.gui.auto_managed",
+                                                NumberConnection.TYPE.displayName().getString())
                                         .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC))
                                 .build();
                     TooltipBuilder lines = TooltipBuilder.of(font).line(title);
@@ -574,6 +581,8 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
     protected void containerTick() {
         super.containerTick();
         addressBox.tick();
+        VirtualGaugeBehaviour gauge = component();
+        if (gauge != null) addressBox.updateManaged(gauge.isAddressManaged(), gauge.recipeAddress);
         // Poll the gauge's live in-flight promise counts every 10 ticks for the promise-limit box
         if (--promiseInfoPollCooldown <= 0) {
             promiseInfoPollCooldown = 10;

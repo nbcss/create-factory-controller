@@ -107,7 +107,7 @@ public final class SearchQuery {
 
     public boolean matches(VirtualComponentBehaviour behaviour) {
         String name = behaviour.getName().getString().toLowerCase(Locale.ROOT);
-        String customName = behaviour.customName().toLowerCase(Locale.ROOT);
+        String customName = behaviour.getCustomName().toLowerCase(Locale.ROOT);
         List<ItemStack> items = behaviour.searchItems();
         for (List<String> tokens : alternatives) {
             boolean itemOnly = false, componentWanted = false, componentMatched = false;

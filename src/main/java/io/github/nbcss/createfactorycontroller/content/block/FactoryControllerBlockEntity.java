@@ -93,8 +93,8 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     public static int maxComponents() {
         return ServerConfig.maxComponents();
     }
-    /** Max characters of a gauge's packager address (clamped server-side, authoritative). */
-    public static final int MAX_ADDRESS_LENGTH = 25;
+    /** Max characters of a gauge's or requester's packager address (clamped server-side, authoritative). */
+    public static final int MAX_ADDRESS_LENGTH = 100;
     /** Max characters of the controller's custom display name (clamped server-side, authoritative). */
     public static final int MAX_NAME_LENGTH = 25;
     public static final int BOARD_LIMIT = 64;
@@ -380,7 +380,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
 
     /** Ensures a filtered gauge has a stable server-side id, and invalidates open production tasks when it is no
      *  longer orderable. */
-    private void updateGaugeOrderable(VirtualGaugeBehaviour g) {
+    public void updateGaugeOrderable(VirtualGaugeBehaviour g) {
         if (level == null || level.isClientSide()) return;
         refreshGaugeIdentity(g, false);
         if (!isOrderable(g)) invalidateGaugeTasks(g);
@@ -967,9 +967,9 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     public void renameComponent(VirtualComponentPosition pos, String name) {
         VirtualComponentBehaviour component = components.get(pos);
         if (component == null || !component.canRename()) return;
-        String previous = component.customName();
+        String previous = component.getCustomName();
         component.setCustomName(name);
-        if (component.customName().equals(previous)) return;
+        if (component.getCustomName().equals(previous)) return;
         setChanged();
         syncComponentFull(pos);
     }
@@ -1051,8 +1051,9 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
             return;
         }
 
-        gauge.recipeAddress = address.length() > MAX_ADDRESS_LENGTH
-            ? address.substring(0, MAX_ADDRESS_LENGTH) : address;
+        if (!gauge.isAddressManaged())
+            gauge.recipeAddress = address.length() > MAX_ADDRESS_LENGTH
+                ? address.substring(0, MAX_ADDRESS_LENGTH) : address;
         gauge.recipeOutput = Math.max(1, recipeOutput);
         gauge.craftBatch = Math.max(1, craftBatch);
         gauge.customRequestTimer = customRequestTimer <= 0 ? 0 : Math.clamp(customRequestTimer, 20, 1200);
@@ -1144,7 +1145,8 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
         connectionGraph.add(conn);
         syncConnection(ConnectionKey.of(conn));
         if (sink.onConnectionSetChanged(type)) syncComponentFull(sinkPos);
-        source.publish(type);          // write the new edge's value + flag the sink (new edge enters at fold identity)
+        source.publish(type);          // write the new edge's value + flag the sink if it changed
+        markSinkDirty(sinkPos, type);  // an empty text equals the new edge's default, yet the sink must still apply it
         settleConnections();           // fold the sink once
         sounds.playToViewers(BoardSound.CONNECT);
         setChanged();

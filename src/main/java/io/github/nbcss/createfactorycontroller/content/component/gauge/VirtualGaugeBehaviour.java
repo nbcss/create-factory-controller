@@ -35,6 +35,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Logi
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.component.connection.NumberConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.RedstoneConnection;
+import io.github.nbcss.createfactorycontroller.content.component.connection.TextConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ValidationResult;
 import io.github.nbcss.createfactorycontroller.content.displaylink.DisplayDataProvider;
 import io.github.nbcss.createfactorycontroller.content.displaylink.DisplayMode;
@@ -329,12 +330,14 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     }
 
     /** A gauge outputs/accepts item-fluid ingredients (LOGISTICS) and is read/gated by redstone (REDSTONE); both
-     *  types defer their direction (BOTH), so a wired link's mode dictates the redstone arrow. */
+     *  types defer their direction (BOTH), so a wired link's mode dictates the redstone arrow. TEXT inputs set the
+     *  address. */
     @Override
     public List<ConnectionCapability> ports() {
         return List.of(new ConnectionCapability(LogisticsConnection.TYPE, ConnectionCapability.Role.BOTH, 0.5),
                        new ConnectionCapability(RedstoneConnection.TYPE, ConnectionCapability.Role.BOTH, 0.25),
-                       new ConnectionCapability(NumberConnection.TYPE, ConnectionCapability.Role.BOTH, 0.25));
+                       new ConnectionCapability(NumberConnection.TYPE, ConnectionCapability.Role.BOTH, 0.25),
+                       new ConnectionCapability(TextConnection.TYPE, ConnectionCapability.Role.SINK, 0.1));
     }
 
     /** As a LOGISTICS source the gauge feeds its stock, so it must carry a filter. (REDSTONE source: no rule.) */
@@ -532,6 +535,20 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     public void onInputChanged(Connection.Type type) {
         if (RedstoneConnection.TYPE.equals(type))    onRedstoneInputChanged();
         else if (NumberConnection.TYPE.equals(type)) onNumberInputChanged();
+        else if (TextConnection.TYPE.equals(type))   onTextInputChanged();
+    }
+
+    /** Re-join TEXT inputs into {@link #recipeAddress}; unwiring the last one keeps the current address. */
+    protected void onTextInputChanged() {
+        if (controller == null || !isAddressManaged()) return;
+        String next = TextConnection.join(graph().incomingConnections(position, TextConnection.TYPE), " ",
+                FactoryControllerBlockEntity.MAX_ADDRESS_LENGTH);
+        if (next.equals(recipeAddress)) return;
+        recipeAddress = next;
+        controller.updateGaugeOrderable(this);
+        controller.markOrderableDirty();
+        controller.setChanged();
+        controller.syncComponentFull(position);
     }
 
     /** Re-fold the request gate — powered by any wired, powered RECEIVE link. Synced on change so the client gate
@@ -557,6 +574,11 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         if (next == count) return;
         count = next;
         if (controller != null) { controller.setChanged(); controller.syncComponentState(position); }
+    }
+
+    /** Whether incoming TEXT connections currently own the address. */
+    public boolean isAddressManaged() {
+        return !graph().incomingConnections(position, TextConnection.TYPE).isEmpty();
     }
 
     /** Whether incoming NUMBER connections currently own the gauge's count. */

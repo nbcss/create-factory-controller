@@ -20,6 +20,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Conn
 import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionValue;
 import io.github.nbcss.createfactorycontroller.content.component.connection.RedstoneConnection;
+import io.github.nbcss.createfactorycontroller.content.component.connection.TextConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ValidationResult;
 import io.github.nbcss.createfactorycontroller.content.sound.BoardSound;
 import net.minecraft.ChatFormatting;
@@ -137,7 +138,7 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
 
     public void configure(List<BigItemStack> stacks, String address, boolean allowPartial) {
         this.request = sanitize(stacks);
-        this.address = address;
+        if (!isAddressManaged()) this.address = address;
         this.allowPartial = allowPartial;
         if (controller != null) {
             controller.setChanged();
@@ -212,11 +213,12 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
         controller.syncComponentState(position);
     }
 
-    // ── Connections: REDSTONE, BOTH role ────────────────────────────────────────
+    // ── Connections: REDSTONE (BOTH), TEXT (sink: address) ────────────────────────────────────────
 
     @Override
     public List<ConnectionCapability> ports() {
-        return List.of(new ConnectionCapability(RedstoneConnection.TYPE, ConnectionCapability.Role.BOTH, 1.0));
+        return List.of(new ConnectionCapability(RedstoneConnection.TYPE, ConnectionCapability.Role.BOTH, 1.0),
+                       new ConnectionCapability(TextConnection.TYPE, ConnectionCapability.Role.SINK, 0.1));
     }
 
     @Override
@@ -237,7 +239,9 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
 
     @Override
     public void onInputChanged(Connection.Type type) {
-        if (controller == null || !RedstoneConnection.TYPE.equals(type)) return;
+        if (controller == null) return;
+        if (TextConnection.TYPE.equals(type)) onTextInputChanged();
+        if (!RedstoneConnection.TYPE.equals(type)) return;
         boolean any = false;
         for (Connection c : graph().incomingConnections(position, RedstoneConnection.TYPE))
             if (c instanceof RedstoneConnection rc && rc.powered()) { any = true; break; }
@@ -247,6 +251,22 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
         controller.setChanged();
         controller.syncComponentState(position);
         setOutput(false);   // any input change resets Create's lastRequestSucceeded
+    }
+
+    /** Whether incoming TEXT connections currently own the address. */
+    public boolean isAddressManaged() {
+        return !graph().incomingConnections(position, TextConnection.TYPE).isEmpty();
+    }
+
+    /** Re-join TEXT inputs into {@link #address}; unwiring the last one keeps the current address. */
+    private void onTextInputChanged() {
+        if (!isAddressManaged()) return;
+        String next = TextConnection.join(graph().incomingConnections(position, TextConnection.TYPE), " ",
+                FactoryControllerBlockEntity.MAX_ADDRESS_LENGTH);
+        if (next.equals(address)) return;
+        address = next;
+        controller.setChanged();
+        controller.syncComponentFull(position);
     }
 
     // ── Client sync ─────────────────────────────────────────────────────────────

@@ -209,6 +209,9 @@ public class RedstoneRequesterSettingsScreen extends ComponentSettingsScreen<Red
 
     private List<FormattedCharSequence> addressTooltip() {
         if (addressBox.isFocused()) return List.of();
+        if (addressBox.isManaged())
+            return addressBox.managedTooltip(CreateLang.translate("gui.redstone_requester.requester_address_given")
+                    .color(ScrollInput.HEADER_RGB).component());
         TooltipBuilder tooltip = TooltipBuilder.of(font);
         if (addressBox.getValue().isBlank())
             return tooltip
@@ -322,6 +325,11 @@ public class RedstoneRequesterSettingsScreen extends ComponentSettingsScreen<Red
     protected void containerTick() {
         super.containerTick();
         addressBox.tick();
+        RedstoneRequesterBehaviour requester = component();
+        if (requester != null) {
+            addressBox.updateManaged(requester.isAddressManaged(), requester.getAddress());
+            if (addressBox.isManaged()) sentAddress = requester.getAddress();
+        }
         if (--stockPollCooldown <= 0 && !staged.isEmpty()) {
             stockPollCooldown = 15;
             menu.send(new RequestStockPacket(menu.controllerPos, componentPos,

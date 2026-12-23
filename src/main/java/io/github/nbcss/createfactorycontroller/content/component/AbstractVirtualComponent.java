@@ -46,7 +46,7 @@ public abstract class AbstractVirtualComponent implements VirtualComponentBehavi
     @Override public VirtualComponentPosition position() { return position; }
     @Override public void setPosition(VirtualComponentPosition pos) { this.position = pos; }
     @Override public Item getItem() { return item; }
-    @Override public String customName() { return customName; }
+    @Override public String getCustomName() { return customName; }
     @Override public boolean canRename() { return true; }
 
     @Override

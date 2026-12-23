@@ -15,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 import java.util.Collection;
 import java.util.List;
@@ -130,7 +129,7 @@ public interface VirtualComponentBehaviour {
     }
 
     /** The player-given name, or empty. */
-    default String customName() { return ""; }
+    default String getCustomName() { return ""; }
 
     default void setCustomName(String name) {}
 
@@ -138,8 +137,8 @@ public interface VirtualComponentBehaviour {
 
     /** The custom name in italics, else {@link #getName()}. */
     default Component displayName() {
-        return customName().isEmpty() ? getName()
-                : Component.literal(customName()).withStyle(ChatFormatting.ITALIC);
+        return getCustomName().isEmpty() ? getName()
+                : Component.literal(getCustomName()).withStyle(ChatFormatting.ITALIC);
     }
 
     /** Items the board search matches against (names, mod, tags, id), besides the component name. */

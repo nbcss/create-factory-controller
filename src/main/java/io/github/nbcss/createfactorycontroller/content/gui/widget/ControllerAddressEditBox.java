@@ -5,27 +5,51 @@ import com.simibubi.create.content.logistics.AddressEditBox;
 import com.simibubi.create.content.trains.station.NoShadowFontWrapper;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
+import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
+import io.github.nbcss.createfactorycontroller.content.component.connection.TextConnection;
+import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.mixin.AddressEditBoxAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 @OnlyIn(Dist.CLIENT)
 public class ControllerAddressEditBox extends AddressEditBox {
 
-    public static final int MAX_LENGTH = 100;
-
     public ControllerAddressEditBox(Screen screen, int x, int y, int width, int height) {
         super(screen, new NoShadowFontWrapper(Minecraft.getInstance().font), x, y, width, height, false);
-        setMaxLength(MAX_LENGTH);
+        setMaxLength(FactoryControllerBlockEntity.MAX_ADDRESS_LENGTH);
         setBordered(false);
         setTextColor(0x555555);
+        setTextColorUneditable(TextConnection.COLOR);
+    }
+
+    /** While TEXT inputs own the address, locks the box and follows {@code address}. */
+    public void updateManaged(boolean managed, String address) {
+        active = !managed;
+        setEditable(!managed);
+        if (!managed) return;
+        if (isFocused()) setFocused(false);
+        if (!getValue().equals(address)) setValue(address);
+    }
+
+    public boolean isManaged() { return !active; }
+
+    public List<FormattedCharSequence> managedTooltip(Component title) {
+        return TooltipBuilder.of(Minecraft.getInstance().font)
+                .line(title)
+                .line(Component.literal("'" + getValue() + "'").withStyle(ChatFormatting.GRAY))
+                .line(Component.translatable("createfactorycontroller.gui.auto_managed", TextConnection.TYPE.displayName().getString())
+                        .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC))
+                .build();
     }
 
     @Override
