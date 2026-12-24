@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-08-15 11:43+1000\n"
+"POT-Creation-Date: 2026-12-25 01:49+1100\n"
 "PO-Revision-Date: 2026-09-04 12:27+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/production-orders/zh_Hans/>\n"
@@ -29,6 +29,12 @@ msgstr "图标"
 #, no-wrap
 msgid "Name"
 msgstr "名称"
+
+#. type: Table
+#: ../src/dashboard.adoc:154 ../src/production-orders.adoc:43
+#, no-wrap
+msgid "Description"
+msgstr "描述"
 
 #. type: Block title
 #: ../src/factory-gauge.adoc:195 ../src/production-orders.adoc:5
@@ -112,127 +118,121 @@ msgid "Statuses of ordered items"
 msgstr "订单中物品的状态"
 
 #. type: Table
-#: ../src/production-orders.adoc:43
-#, no-wrap
-msgid "Description"
-msgstr "描述"
-
-#. type: Table
-#: ../src/production-orders.adoc:44
+#: ../src/production-orders.adoc:45
 #, no-wrap
 msgid "Waiting for ingredients"
 msgstr "等待原材料"
 
 #. type: Table
-#: ../src/production-orders.adoc:46
+#: ../src/production-orders.adoc:47
 #, no-wrap
 msgid "The responsible gauge does not have sufficient ingredients to produce the item, or they otherwise have not been sent."
 msgstr "负责生产的仪表没有足够原材料，或原材料尚未发出。"
 
 #. type: Table
-#: ../src/production-orders.adoc:46
+#: ../src/production-orders.adoc:48
 #, no-wrap
 msgid "image:production-order-processing.png[,14,14]"
 msgstr "image:production-order-processing.png[,14,14]"
 
 #. type: Table
-#: ../src/production-orders.adoc:47
+#: ../src/production-orders.adoc:49
 #, no-wrap
 msgid "Processing"
 msgstr "生产中"
 
 #. type: Table
-#: ../src/production-orders.adoc:49
+#: ../src/production-orders.adoc:51
 #, no-wrap
 msgid "The responsible gauge has sent the ingredients to produce this item, but it has not arrived in storage."
 msgstr "仪表已经发出原材料，但产物尚未进入仓储。"
 
 #. type: Table
-#: ../src/production-orders.adoc:49
+#: ../src/production-orders.adoc:52
 #, no-wrap
 msgid "image:production-order-sent.png[,14,14]"
 msgstr "image:production-order-sent.png[,14,14]"
 
 #. type: Table
-#: ../src/production-orders.adoc:50
+#: ../src/production-orders.adoc:53
 #, no-wrap
 msgid "Sent"
 msgstr "已发送"
 
 #. type: Table
-#: ../src/production-orders.adoc:52
+#: ../src/production-orders.adoc:55
 #, no-wrap
 msgid "The produced item has arrived in storage, and been dispatched to the destination address."
 msgstr "产物已进入仓储，并已发往目标地址。"
 
 #. type: Table
-#: ../src/production-orders.adoc:52
+#: ../src/production-orders.adoc:56
 #, no-wrap
 msgid "image:production-order-invalid.png[,14,14]"
 msgstr "image:production-order-invalid.png[,14,14]"
 
 #. type: Table
-#: ../src/production-orders.adoc:53
+#: ../src/production-orders.adoc:57
 #, no-wrap
 msgid "[#term-invalid-gauge]#Invalid gauge#"
 msgstr "[#term-invalid-gauge]#失效仪表#"
 
 #. type: Table
-#: ../src/production-orders.adoc:54
+#: ../src/production-orders.adoc:58
 #, no-wrap
 msgid "The responsible gauge has been destroyed or switched to a mode other than \"follow demand and order\"."
 msgstr "负责生产的仪表已被破坏，或已切换为其他工作模式。"
 
 #. type: Title ==
-#: ../src/production-orders.adoc:57
+#: ../src/production-orders.adoc:61
 #, no-wrap
 msgid "Delivery Notification"
 msgstr "配送通知"
 
 #. type: #notification
-#: ../src/production-orders.adoc:60
+#: ../src/production-orders.adoc:64
 msgid "When all items in a production order arrive, and are dispatched to the destination address, a notification is shown on the top-right corner of the screen, to the player that has created the production order."
 msgstr "当一个生产订单中的所有物品已到达、并已发货至目标地址时，创建此订单的玩家屏幕右上角将会显示通知。"
 
 #. type: Block title
-#: ../src/production-orders.adoc:61
+#: ../src/production-orders.adoc:65
 #, no-wrap
 msgid "\"Order shipped\" notification"
 msgstr "“订单已配送”通知"
 
 #. type: #notification
-#: ../src/production-orders.adoc:65
+#: ../src/production-orders.adoc:69
 msgid "A similar notification is shown when a responsible gauge has become <<term-invalid-gauge,invalid>>."
 msgstr "当一个负责的仪表<<term-invalid-gauge,失效>>时，也会显示类似的通知。"
 
 #. type: Block title
-#: ../src/production-orders.adoc:66
+#: ../src/production-orders.adoc:70
 #, no-wrap
 msgid "\"Gauge became invalid\" notification"
 msgstr "“仪表失效”通知"
 
 #. type: Title ==
-#: ../src/production-orders.adoc:70
+#: ../src/production-orders.adoc:74
 #, no-wrap
 msgid "Mod Compatibility"
 msgstr "模组兼容性"
 
 #. type: #mod-compat
-#: ../src/production-orders.adoc:73
+#: ../src/production-orders.adoc:77
 msgid "Other mods may provide UIs alternative to the stock keeper for ordering items, such as handheld remote stock keepers. These UIs are likely able to create production orders without explicit support. However, they will not be able to view pending production orders, and will not display <<notification,delivery notifications>>."
 msgstr "其他模组可能会提供替代仓库管理员的订购界面，例如手持的远程仓库管理员。这些界面通常无需特地支持也可创建生产订单，但它们无法查看待处理的生产订单，也不会显示<<notification,配送通知>>。"
 
 #. type: #mod-compat
-#: ../src/production-orders.adoc:75
+#: ../src/production-orders.adoc:79
 msgid "The following mods are tested to work with production orders, and have explicit support to display notifications:"
 msgstr "以下模组经测试可与生产订单配合使用，并被添加了对通知的支持："
 
 #. type: #mod-compat
-#: ../src/production-orders.adoc:77
+#: ../src/production-orders.adoc:81
 msgid "Create: Mobile Packages"
 msgstr "机械动力：无人机物流（Mobile Packages）"
 
 #. type: #mod-compat
-#: ../src/production-orders.adoc:77
+#: ../src/production-orders.adoc:81
 msgid "Create: Phantom"
 msgstr "机械动力：幻翼物流（Phantom）"

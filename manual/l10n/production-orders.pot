@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-08-15 11:43+1000\n"
+"POT-Creation-Date: 2026-12-25 01:49+1100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,6 +26,12 @@ msgstr ""
 #: ../src/components.adoc:9 ../src/production-orders.adoc:41
 #, no-wrap
 msgid "Name"
+msgstr ""
+
+#. type: Table
+#: ../src/dashboard.adoc:154 ../src/production-orders.adoc:43
+#, no-wrap
+msgid "Description"
 msgstr ""
 
 #. type: Block title
@@ -135,85 +141,79 @@ msgid "Statuses of ordered items"
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:43
-#, no-wrap
-msgid "Description"
-msgstr ""
-
-#. type: Table
-#: ../src/production-orders.adoc:44
+#: ../src/production-orders.adoc:45
 #, no-wrap
 msgid "Waiting for ingredients"
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:46
+#: ../src/production-orders.adoc:47
 #, no-wrap
 msgid "The responsible gauge does not have sufficient ingredients to produce the item, or they otherwise have not been sent."
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:46
+#: ../src/production-orders.adoc:48
 #, no-wrap
 msgid "image:production-order-processing.png[,14,14]"
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:47
+#: ../src/production-orders.adoc:49
 #, no-wrap
 msgid "Processing"
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:49
+#: ../src/production-orders.adoc:51
 #, no-wrap
 msgid "The responsible gauge has sent the ingredients to produce this item, but it has not arrived in storage."
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:49
+#: ../src/production-orders.adoc:52
 #, no-wrap
 msgid "image:production-order-sent.png[,14,14]"
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:50
+#: ../src/production-orders.adoc:53
 #, no-wrap
 msgid "Sent"
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:52
+#: ../src/production-orders.adoc:55
 #, no-wrap
 msgid "The produced item has arrived in storage, and been dispatched to the destination address."
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:52
+#: ../src/production-orders.adoc:56
 #, no-wrap
 msgid "image:production-order-invalid.png[,14,14]"
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:53
+#: ../src/production-orders.adoc:57
 #, no-wrap
 msgid "[#term-invalid-gauge]#Invalid gauge#"
 msgstr ""
 
 #. type: Table
-#: ../src/production-orders.adoc:54
+#: ../src/production-orders.adoc:58
 #, no-wrap
 msgid "The responsible gauge has been destroyed or switched to a mode other than \"follow demand and order\"."
 msgstr ""
 
 #. type: Title ==
-#: ../src/production-orders.adoc:57
+#: ../src/production-orders.adoc:61
 #, no-wrap
 msgid "Delivery Notification"
 msgstr ""
 
 #. type: #notification
-#: ../src/production-orders.adoc:60
+#: ../src/production-orders.adoc:64
 msgid ""
 "When all items in a production order arrive, and are dispatched to the "
 "destination address, a notification is shown on the top-right corner of the "
@@ -221,32 +221,32 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/production-orders.adoc:61
+#: ../src/production-orders.adoc:65
 #, no-wrap
 msgid "\"Order shipped\" notification"
 msgstr ""
 
 #. type: #notification
-#: ../src/production-orders.adoc:65
+#: ../src/production-orders.adoc:69
 msgid ""
 "A similar notification is shown when a responsible gauge has become <<term-"
 "invalid-gauge,invalid>>."
 msgstr ""
 
 #. type: Block title
-#: ../src/production-orders.adoc:66
+#: ../src/production-orders.adoc:70
 #, no-wrap
 msgid "\"Gauge became invalid\" notification"
 msgstr ""
 
 #. type: Title ==
-#: ../src/production-orders.adoc:70
+#: ../src/production-orders.adoc:74
 #, no-wrap
 msgid "Mod Compatibility"
 msgstr ""
 
 #. type: #mod-compat
-#: ../src/production-orders.adoc:73
+#: ../src/production-orders.adoc:77
 msgid ""
 "Other mods may provide UIs alternative to the stock keeper for ordering "
 "items, such as handheld remote stock keepers. These UIs are likely able to "
@@ -256,18 +256,18 @@ msgid ""
 msgstr ""
 
 #. type: #mod-compat
-#: ../src/production-orders.adoc:75
+#: ../src/production-orders.adoc:79
 msgid ""
 "The following mods are tested to work with production orders, and have "
 "explicit support to display notifications:"
 msgstr ""
 
 #. type: #mod-compat
-#: ../src/production-orders.adoc:77
+#: ../src/production-orders.adoc:81
 msgid "Create: Mobile Packages"
 msgstr ""
 
 #. type: #mod-compat
-#: ../src/production-orders.adoc:77
+#: ../src/production-orders.adoc:81
 msgid "Create: Phantom"
 msgstr ""

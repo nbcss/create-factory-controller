@@ -1,10 +1,12 @@
 = Dashboard
+:xrefstyle: short
 
 The dashboard UI appears when you interact with a xref:factory-controller.adoc[factory controller block]. It displays a virtual 2D board on which you can place xref:factory-gauge.adoc[factory gauges] and xref:components.adoc[other components].
 
 .Dashboard UI
 image::dashboard-ui.svg[ ,430,438]
 
+[#table-interaction-basic]
 .Basic interactions
 [cols="2*.^"]
 |===
@@ -47,14 +49,20 @@ The capacity may be modified by the "Controller Capacity" server setting.
 ❺ Zoom indicator::
 Shows the current zoom level.
 
-❻ Settings button::
+❻ Search bar::
+Search the components placed in this factory controller. See <<search>>.
+
+❼ Settings button::
 Opens the settings screen.
 
-❼ Blueprints button::
+❽ Blueprints button::
 Opens the blueprint library. See xref:blueprint.adoc[Blueprint].
 
-❽ Player inventory::
+❾ Player inventory::
 Shows the player inventory. Only the 9 hotbar slots are shown by default. Click the "+" button to expand the other 27 slots.
+
+❿ Component supply::
+Displays all the items that can be placed as components.
 
 [#navigation]
 == Navigation
@@ -120,6 +128,41 @@ With an empty cursor, scrolling with the mouse wheel selects one of the tuned ne
 
 While holding a component in the cursor, scrolling on the network selector changes the network this component is tuned to, allowing you to quickly tune a new component to an existing network known to the factory controller. Holding kbd:[Shift] and scrolling accomplishes the same.
 
+[#search]
+== Search
+
+.Search bar, expanded by hovering
+image::dashboard-search-bar.png[ ,240,44]
+
+Components placed in this factory can be searched. To do so, click the search bar or press kbd:[Ctrl+F], then enter the search terms. Search terms are separated by spaces. Components matched by all search terms will be highlighted by dimming everything else on the board.
+
+.Searching for components containing the item "`iron ingot`"
+image::dashboard-search-example.svg[ ,430,330]
+
+The number of matched components are displayed on ❶. Using the previous (❷) or next (❸) button moves the viewport to focus the previous or next search result, you may also use the keyboard shortcuts kbd:[Shift+Enter] and kbd:[Enter] while the input is focused on the search bar. Pressing ❹ quits searching.
+
+.Moving the viewport to focus one search result
+image::dashboard-search-focus.png[ ,430,330]
+
+Without using special syntaxes, each [#term-bare-search-term]_bare_ search term matches the name of the component, or the name of the items the component contains. Additionally, some special syntaxes are supported:
+
+.Special search syntaxes
+[%autowidth%header,cols="2*"]
+|===
+| Syntax | Description
+
+| `@__mod__` | Matches items added by a mod.
+| `#__tag__` | Matches items with a tag.
+| `&__id__` | Matches items with an ID.
+| `-__term__` | Negates a search term.
+| `_a_ \| _b_` | Matches either search term.
+| `"__two words__"` | Encapsulating a search term containing spaces.
+| `!component:__name__` | Matches component with ID or name. Also causes <<term-bare-search-term,bare>> terms to match only item names.
+| `!#__address__` | Matches component containing an address.
+| `!unsatisfied` | Matches xref:factory-gauge.adoc[factory gauges] whose xref:factory-gauge.adoc#term-storage-amount[storage amount] is below target.
+| `!promised` | Matches xref:factory-gauge.adoc[factory gauges] with promises.
+|===
+
 [#additional-interactions]
 == Additional Interactions
 
@@ -127,7 +170,8 @@ Some components, like the xref:redstone-link.adoc[redstone link], have modes of 
 
 Each factory gauge displays a label, providing relevant information (e.g. items in stock) at a glance. When the labels become distracting or obstruct other components, they can be hidden by pressing kbd:[Alt]. Then only the label of the hovered component is displayed. Press kbd:[Alt] again to show all labels.
 
-.Summary
+[#table-interaction-summary]
+.Summary of interactions additional to <<table-interaction-basic>>
 [cols="2*.^"]
 |===
 s| Move component
@@ -167,12 +211,21 @@ s| Tune item to network
 
 s| Toggle gauge labels
 | kbd:[Alt]
+
+s| Activate search
+| kbd:[Ctrl+F]
+
+s| Previous search result
+| kbd:[Shift+Enter]
+
+s| Next search result
+| kbd:[Enter]
 |===
 
-[#notices]
-== Notices
+[#indicator]
+== Indicators [[notices]]
 
-When a xref:factory-gauge.adoc[factory gauge] is tuned to a network that contains stock links in unloaded chunks, the gauge stops functioning and displays a "`?`" on its label. When this happens to any gauge in a factory controller, its dashboard displays a notice near the top-left corner. Hovering the notice displays a tooltip detailing the locations of the unloaded stock links they were last known at.
+When a xref:factory-gauge.adoc[factory gauge] is tuned to a network that contains stock links in unloaded chunks, the gauge stops functioning and displays a "`?`" on its label. When this happens to any gauge in a factory controller, its dashboard displays an indicator near the top-left corner. Hovering the indicator displays a tooltip detailing the locations of the unloaded stock links they were last known at.
 
-.Notice about unloaded stock links
+.Indicator about unloaded stock links
 image::dashboard-unloaded-links.png[ ,422,116]

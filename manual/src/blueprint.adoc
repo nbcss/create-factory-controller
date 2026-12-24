@@ -10,7 +10,7 @@ To create a blueprint, xref:dashboard.adoc#selecting[select] the desired compone
 
 [#figure-save-button]
 ."Save as Blueprint" button
-image::btn-save-blueprint.png[ ,46,48]
+image::btn-save-blueprint.png[ ,42,44]
 
 [#figure-blueprint-new]
 ."New Blueprint" screen
@@ -50,7 +50,7 @@ Saved blueprints can be seen in the blueprint library, opened by clicking the "B
 
 [#figure-open-button]
 ."Open Blueprints" button
-image::btn-open-blueprints.png[ ,46,48]
+image::btn-open-blueprints.png[ ,42,44]
 
 [#figure-blueprint-library]
 .The blueprint library, showing 4 existing blueprints
