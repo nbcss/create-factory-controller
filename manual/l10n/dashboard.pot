@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-25 01:59+1100\n"
+"POT-Creation-Date: 2026-12-25 03:15+1100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -177,13 +177,15 @@ msgstr ""
 #: ../src/dashboard.adoc:63
 msgid ""
 "❾ Player inventory:: Shows the player inventory. Only the 9 hotbar slots are "
-"shown by default. Click the \"+\" button to expand the other 27 slots."
+"shown by default. Click image:btn-inventory-expand.png[the expand "
+"button,18,18] to expand the other 27 slots."
 msgstr ""
 
 #. type: #ui-overview
 #: ../src/dashboard.adoc:66
 msgid ""
-"❿ Component supply:: Displays all the items that can be placed as components."
+"❿ Component supply:: Displays all the items that can be placed as "
+"components. See <<component-supply>>."
 msgstr ""
 
 #. type: Title ==
@@ -793,11 +795,69 @@ msgstr ""
 #. type: Title ==
 #: ../src/dashboard.adoc:226
 #, no-wrap
+msgid "Component Supply"
+msgstr ""
+
+#. type: Block title
+#: ../src/dashboard.adoc:228
+#, no-wrap
+msgid "Component supply"
+msgstr ""
+
+#. type: #component-supply
+#: ../src/dashboard.adoc:232
+msgid ""
+"The player inventory can be switched with the component supply. The "
+"component supply displays all items that can be placed as components, and "
+"their quantities in your inventory. Placing items from the component supply "
+"deducts the corresponding items from your inventory."
+msgstr ""
+
+#. type: #component-supply
+#: ../src/dashboard.adoc:234
+msgid ""
+"When collapsed, only a hotbar of 9 components can be displayed at a time. "
+"Click image:btn-inventory-expand.png[the expand button,18,18] to display all "
+"components beyond 9. While expanded, the hotbar may be customized by "
+"clicking one of its slots while holding an item from the expanded component "
+"supply."
+msgstr ""
+
+#. type: Title ===
+#: ../src/dashboard.adoc:236
+#, no-wrap
+msgid "Supplying from Adjacent Containers"
+msgstr ""
+
+#. type: #component-supply-use-container
+#: ../src/dashboard.adoc:239
+msgid ""
+"Clicking the image:btn-use-container.png[,18,18] \"`Use adjacent "
+"containers`\" button allows the component supply of this factory controller "
+"to use items from adjacent containers. Container blocks placed in the 4 "
+"horizontally orthogonally adjacent blocks will be used."
+msgstr ""
+
+#. type: #component-supply-use-container
+#: ../src/dashboard.adoc:241
+msgid ""
+"When \"`Use adjacent containers`\" is enabled, placing components from the "
+"component supply prioritizes deducting items from the containers over the "
+"player inventory. Likewise, while the component supply is displayed, "
+"removing components from the board prioritizes returning items to the "
+"containers over the player inventory. Transferring items with the adjacent "
+"containers is allowed even when using a xref:remote-terminal.adoc[remote "
+"controller terminal]."
+msgstr ""
+
+#. type: Title ==
+#: ../src/dashboard.adoc:243
+#, no-wrap
 msgid "Indicators [[notices]]"
 msgstr ""
 
 #. type: #indicator
-#: ../src/dashboard.adoc:229
+#: ../src/dashboard.adoc:246
 msgid ""
 "When a xref:factory-gauge.adoc[factory gauge] is tuned to a network that "
 "contains stock links in unloaded chunks, the gauge stops functioning and "
@@ -808,7 +868,7 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:230
+#: ../src/dashboard.adoc:247
 #, no-wrap
 msgid "Indicator about unloaded stock links"
 msgstr ""

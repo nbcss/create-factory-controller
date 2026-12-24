@@ -59,10 +59,10 @@ Opens the settings screen.
 Opens the blueprint library. See xref:blueprint.adoc[Blueprint].
 
 ❾ Player inventory::
-Shows the player inventory. Only the 9 hotbar slots are shown by default. Click the "+" button to expand the other 27 slots.
+Shows the player inventory. Only the 9 hotbar slots are shown by default. Click image:btn-inventory-expand.png[the expand button,18,18] to expand the other 27 slots.
 
 ❿ Component supply::
-Displays all the items that can be placed as components.
+Displays all the items that can be placed as components. See <<component-supply>>.
 
 [#navigation]
 == Navigation
@@ -221,6 +221,23 @@ s| Previous search result
 s| Next search result
 | kbd:[Enter]
 |===
+
+[#component-supply]
+== Component Supply
+
+.Component supply
+image::dashboard-component-supply.png[ ,386,100]
+
+The player inventory can be switched with the component supply. The component supply displays all items that can be placed as components, and their quantities in your inventory. Placing items from the component supply deducts the corresponding items from your inventory.
+
+When collapsed, only a hotbar of 9 components can be displayed at a time. Click image:btn-inventory-expand.png[the expand button,18,18] to display all components beyond 9. While expanded, the hotbar may be customized by clicking one of its slots while holding an item from the expanded component supply.
+
+[#component-supply-use-container]
+=== Supplying from Adjacent Containers
+
+Clicking the image:btn-use-container.png[,18,18] "`Use adjacent containers`" button allows the component supply of this factory controller to use items from adjacent containers. Container blocks placed in the 4 horizontally orthogonally adjacent blocks will be used.
+
+When "`Use adjacent containers`" is enabled, placing components from the component supply prioritizes deducting items from the containers over the player inventory. Likewise, while the component supply is displayed, removing components from the board prioritizes returning items to the containers over the player inventory. Transferring items with the adjacent containers is allowed even when using a xref:remote-terminal.adoc[remote controller terminal].
 
 [#indicator]
 == Indicators [[notices]]

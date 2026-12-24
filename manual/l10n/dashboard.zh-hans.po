@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-25 01:59+1100\n"
+"POT-Creation-Date: 2026-12-25 03:15+1100\n"
 "PO-Revision-Date: 2026-12-16 11:47+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/dashboard/zh_Hans/>\n"
@@ -173,12 +173,12 @@ msgstr "❼ 蓝图按钮:: 打开蓝图库，参见xref:blueprint.adoc[蓝图]�
 #: ../src/dashboard.adoc:63
 #, fuzzy
 #| msgid "❽ Player inventory:: Shows the player inventory. Only the 9 hotbar slots are shown by default. Click the \"+\" button to expand the other 27 slots."
-msgid "❾ Player inventory:: Shows the player inventory. Only the 9 hotbar slots are shown by default. Click the \"+\" button to expand the other 27 slots."
+msgid "❾ Player inventory:: Shows the player inventory. Only the 9 hotbar slots are shown by default. Click image:btn-inventory-expand.png[the expand button,18,18] to expand the other 27 slots."
 msgstr "❽ 玩家物品栏:: 显示玩家持有的物品。默认只显示快捷栏的 9 个槽位，单击“+”可展开其余 27 个槽位。"
 
 #. type: #ui-overview
 #: ../src/dashboard.adoc:66
-msgid "❿ Component supply:: Displays all the items that can be placed as components."
+msgid "❿ Component supply:: Displays all the items that can be placed as components. See <<component-supply>>."
 msgstr ""
 
 #. type: Title ==
@@ -721,19 +721,59 @@ msgstr "kbd:[Alt]"
 
 #. type: Title ==
 #: ../src/dashboard.adoc:226
+#, fuzzy, no-wrap
+#| msgid "Components"
+msgid "Component Supply"
+msgstr "可放置组件"
+
+#. type: Block title
+#: ../src/dashboard.adoc:228
+#, fuzzy, no-wrap
+#| msgid "Components"
+msgid "Component supply"
+msgstr "可放置组件"
+
+#. type: #component-supply
+#: ../src/dashboard.adoc:232
+msgid "The player inventory can be switched with the component supply. The component supply displays all items that can be placed as components, and their quantities in your inventory. Placing items from the component supply deducts the corresponding items from your inventory."
+msgstr ""
+
+#. type: #component-supply
+#: ../src/dashboard.adoc:234
+msgid "When collapsed, only a hotbar of 9 components can be displayed at a time. Click image:btn-inventory-expand.png[the expand button,18,18] to display all components beyond 9. While expanded, the hotbar may be customized by clicking one of its slots while holding an item from the expanded component supply."
+msgstr ""
+
+#. type: Title ===
+#: ../src/dashboard.adoc:236
+#, no-wrap
+msgid "Supplying from Adjacent Containers"
+msgstr ""
+
+#. type: #component-supply-use-container
+#: ../src/dashboard.adoc:239
+msgid "Clicking the image:btn-use-container.png[,18,18] \"`Use adjacent containers`\" button allows the component supply of this factory controller to use items from adjacent containers. Container blocks placed in the 4 horizontally orthogonally adjacent blocks will be used."
+msgstr ""
+
+#. type: #component-supply-use-container
+#: ../src/dashboard.adoc:241
+msgid "When \"`Use adjacent containers`\" is enabled, placing components from the component supply prioritizes deducting items from the containers over the player inventory. Likewise, while the component supply is displayed, removing components from the board prioritizes returning items to the containers over the player inventory. Transferring items with the adjacent containers is allowed even when using a xref:remote-terminal.adoc[remote controller terminal]."
+msgstr ""
+
+#. type: Title ==
+#: ../src/dashboard.adoc:243
 #, no-wrap
 msgid "Indicators [[notices]]"
 msgstr ""
 
 #. type: #indicator
-#: ../src/dashboard.adoc:229
+#: ../src/dashboard.adoc:246
 #, fuzzy
 #| msgid "When a xref:factory-gauge.adoc[factory gauge] is tuned to a network that contains stock links in unloaded chunks, the gauge stops functioning and displays a \"`?`\" on its label. When this happens to any gauge in a factory controller, its dashboard displays a notice near the top-left corner. Hovering the notice displays a tooltip detailing the locations of the unloaded stock links they were last known at."
 msgid "When a xref:factory-gauge.adoc[factory gauge] is tuned to a network that contains stock links in unloaded chunks, the gauge stops functioning and displays a \"`?`\" on its label. When this happens to any gauge in a factory controller, its dashboard displays an indicator near the top-left corner. Hovering the indicator displays a tooltip detailing the locations of the unloaded stock links they were last known at."
 msgstr "如果一个xref:factory-gauge.adoc[工厂仪表]所处的网络中包含未被加载的区块中的仓储链接站，此仪表将停止工作，并在其标签上显示“?”。当工厂控制台中的任何仪表发生这种情况时，其界面的左上角将会显示一条告示。鼠标悬停于告示上时会显示提示框，详细说明这些未被加载的仓储链接站最后所处的位置。"
 
 #. type: Block title
-#: ../src/dashboard.adoc:230
+#: ../src/dashboard.adoc:247
 #, fuzzy, no-wrap
 #| msgid "Notice about unloaded stock links"
 msgid "Indicator about unloaded stock links"
