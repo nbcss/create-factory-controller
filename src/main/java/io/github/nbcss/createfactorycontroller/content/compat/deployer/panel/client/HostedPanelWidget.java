@@ -13,6 +13,7 @@ import io.github.nbcss.createfactorycontroller.content.component.VirtualComponen
 import io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen;
 import io.github.nbcss.createfactorycontroller.content.gui.widget.VirtualComponentWidget;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
+import io.github.nbcss.createfactorycontroller.content.packet.HostedPanelSetItemPacket;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.render.CachedBuffers;
 import net.liukrast.deployer.lib.helper.ClientRegisterHelpers;
@@ -89,6 +90,10 @@ public record HostedPanelWidget(HostedPanelBehaviour behaviour) implements Virtu
             ms.translate(CELL * (1 - ICON_SCALE) / 2, CELL * (1 - ICON_SCALE) / 2, DEPTH / 2);
             ms.scale(ICON_SCALE, ICON_SCALE, 1);
             options.getIconForSelected().getIcon().render(gfx, 0, 0);
+        } else if (behaviour.acceptsItem() && !panel.getFilter().isEmpty()) {
+            ms.translate(CELL / 4f, CELL / 4f, DEPTH / 2);
+            ms.scale(0.5f, 0.5f, 0.5f);
+            params.addBatchRenderedItem(panel.getFilter(), 0, 0);
         }
         ms.popPose();
     }
@@ -142,6 +147,7 @@ public record HostedPanelWidget(HostedPanelBehaviour behaviour) implements Virtu
             tooltip.line(hint("drag_to_relocate", ChatFormatting.GRAY));
         } else {
             tooltip.line(hint("action_configure", ChatFormatting.GRAY));
+            if (behaviour.acceptsItem()) tooltip.line(hint("set_item.filter_tip", ChatFormatting.GRAY));
             if (HostedPanelClient.valueBoard(behaviour) != null)
                 tooltip.line(hint("action_right_click_set_value", ChatFormatting.GRAY));
         }
@@ -154,7 +160,12 @@ public record HostedPanelWidget(HostedPanelBehaviour behaviour) implements Virtu
 
     @Override
     public boolean onClick(FactoryControllerScreen screen, ItemStack carried, double mouseX, double mouseY, int button) {
-        if (!carried.isEmpty()) return false;
+        if (!carried.isEmpty()) {
+            if (!behaviour.acceptsItem()) return false;
+            FactoryControllerMenu menu = screen.getMenu();
+            menu.send(new HostedPanelSetItemPacket(menu.controllerPos, position()));
+            return true;
+        }
         screen.clearSelection();
         if (button != 1 || !HostedPanelClient.openValueSettings(screen, behaviour))
             HostedPanelClient.openScreen(screen, behaviour);

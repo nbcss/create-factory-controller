@@ -49,12 +49,12 @@ public final class HostedPanels {
         if (ports.isEmpty()) return;
         int color = Stream.concat(panel.getOutputConnections().stream(), panel.getInputConnections().stream())
                 .map(PanelSignals::typeOf).map(Connection.Type::color).findFirst().orElse(DEFAULT_COLOR);
-        ComponentRegistry.tryRegisterType(new HostedPanelType(id.toString(), panelType, List.of(item), color, ports));
+        ComponentRegistry.tryRegisterType(new HostedPanelType(id.toString(), panelType, List.of(item), color, ports,
+                panel.getItem() instanceof LogisticallyLinkedPanelBlockItem));
     }
 
     private static boolean isHostable(AbstractPanelBehaviour panel) {
         return !(panel instanceof PanelRelay) && !(panel instanceof OrderingPanelBehaviour)
-                && !(panel.getItem() instanceof LogisticallyLinkedPanelBlockItem)
                 && Stream.concat(panel.getInputConnections().stream(), panel.getOutputConnections().stream())
                 .noneMatch(PanelSignals::isStock);
     }

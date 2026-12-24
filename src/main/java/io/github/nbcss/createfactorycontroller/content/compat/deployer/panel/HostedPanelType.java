@@ -15,12 +15,8 @@ import java.util.List;
 import java.util.UUID;
 
 public record HostedPanelType(String id, PanelType<?> panelType, List<ResourceLocation> items, int color,
-                              List<ConnectionCapability> ports) implements VirtualComponentBehaviour.Type {
-
-    @Override
-    public boolean isRequireNetwork() {
-        return false;
-    }
+                              List<ConnectionCapability> ports,
+                              boolean isRequireNetwork) implements VirtualComponentBehaviour.Type {
 
     @Override
     public String order() {
@@ -30,7 +26,9 @@ public record HostedPanelType(String id, PanelType<?> panelType, List<ResourceLo
     @Override
     public VirtualComponentBehaviour create(FactoryControllerBlockEntity controller, VirtualComponentPosition pos,
                                             Item item, UUID networkId) {
-        return new HostedPanelBehaviour(this, controller, pos, item);
+        HostedPanelBehaviour hosted = new HostedPanelBehaviour(this, controller, pos, item);
+        if (isRequireNetwork) hosted.panel().network = networkId;
+        return hosted;
     }
 
     @Override

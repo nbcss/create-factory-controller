@@ -12,10 +12,14 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Conn
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionCapability;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionValue;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ValidationResult;
+import io.github.nbcss.createfactorycontroller.content.helper.ControllerAccessor;
 import net.liukrast.deployer.lib.logistics.board.AbstractPanelBehaviour;
+import net.liukrast.deployer.lib.logistics.board.RenderFilterSlot;
 import net.liukrast.deployer.lib.logistics.board.ScrollOptionPanelBehaviour;
 import net.liukrast.deployer.lib.logistics.board.connection.PanelConnection;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -25,14 +29,20 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -145,6 +155,40 @@ public class HostedPanelBehaviour extends AbstractVirtualComponent {
     private void rebuildTargets() {
         panel.targetedBy.clear();
         inputs.values().forEach(input -> panel.targetedBy.put(input.from, input));
+    }
+
+    @Override
+    @Nullable
+    public UUID networkId() {
+        return type.isRequireNetwork() ? panel.network : null;
+    }
+
+    public boolean acceptsItem() {
+        return panel instanceof RenderFilterSlot;
+    }
+
+    public static void setItem(ServerPlayer player, BlockPos controllerPos, VirtualComponentPosition cell) {
+        FactoryControllerBlockEntity controller = ControllerAccessor.getBlockEntity(player, controllerPos);
+        ItemStack carried = player.containerMenu.getCarried();
+        if (controller == null || carried.isEmpty()) return;
+        if (controller.componentAt(cell) instanceof HostedPanelBehaviour hosted && hosted.acceptsItem())
+            hosted.interact(player, carried.copy());
+    }
+
+    private void interact(ServerPlayer player, ItemStack stack) {
+        ItemStack held = player.getMainHandItem();
+        boolean sneaking = player.isShiftKeyDown();
+        BlockPos pos = panel.getPos();
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        player.setShiftKeyDown(true);
+        try {
+            panel.onShortInteract(player, InteractionHand.MAIN_HAND, Direction.UP,
+                    new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false), false);
+        } finally {
+            player.setItemInHand(InteractionHand.MAIN_HAND, held);
+            player.setShiftKeyDown(sneaking);
+        }
+        onConfigured();
     }
 
     @Override
@@ -280,6 +324,11 @@ public class HostedPanelBehaviour extends AbstractVirtualComponent {
         CompoundTag panelTag = new CompoundTag();
         if (config) panel.writeSafe(panelTag, registries);
         else panel.write(panelTag, registries, client);
+        if (networkId() != null) {
+            tag.putUUID("Network", networkId());
+            for (String key : panelTag.getAllKeys())
+                if (panelTag.get(key) instanceof CompoundTag slot) slot.remove("Freq");
+        }
         tag.put("Panel", panelTag);
         ListTag list = new ListTag();
         inputs.forEach((key, input) -> {
@@ -294,6 +343,7 @@ public class HostedPanelBehaviour extends AbstractVirtualComponent {
 
     private void readPanel(CompoundTag tag, HolderLookup.Provider registries, boolean client) {
         panel.read(tag.getCompound("Panel"), registries, client);
+        if (type.isRequireNetwork() && tag.hasUUID("Network")) panel.network = tag.getUUID("Network");
         panel.active = true;
         panel.targeting.clear();
         inputs.clear();
