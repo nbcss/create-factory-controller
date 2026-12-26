@@ -1710,17 +1710,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
                 Vector2d world = screenToCanvas(new Vector2d(mouseX, mouseY), new Vector2d(center));
                 if (hasShiftDown()) {
-                    // Check once so a blocked terminal gives one prompt and keeps the selection.
-                    if (isRemovalDenied()) return true;
-                    if (selected.contains(clicked)){
-                        for (VirtualComponentPosition p : new ArrayList<>(selected)) {
-                            VirtualComponentWidget w = componentWidgetAt(p);
-                            if (w != null) w.remove(this);
-                        }
-                        clearSelection();
-                    } else {
-                        widget.remove(this);
-                    }
+                    removeComponents(clicked);
                     return true;
                 }
                 if (button == 0 && selected.contains(clicked)) {
@@ -1890,6 +1880,21 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     private static boolean mouseMatches(KeyMapping mapping, int button) {
         return keyMatches(mapping, InputConstants.Type.MOUSE.getOrCreate(button));
+    }
+
+    /** Removes the whole selection when {@code target} is null or part of it, else only {@code target}. */
+    private void removeComponents(@Nullable VirtualComponentPosition target) {
+        if (isRemovalDenied()) return;
+        if (target == null || selected.contains(target)) {
+            for (VirtualComponentPosition p : new ArrayList<>(selected)) {
+                VirtualComponentWidget w = componentWidgetAt(p);
+                if (w != null) w.remove(this);
+            }
+            clearSelection();
+        } else {
+            VirtualComponentWidget w = componentWidgetAt(target);
+            if (w != null) w.remove(this);
+        }
     }
 
     /** No connection, relocate, batch-move or drag-selection gesture is in progress. */
@@ -2179,6 +2184,12 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         if (handleComponentKey(InputConstants.getKey(keyCode, scanCode))) return true;
 
         VirtualComponentBehaviour hover = componentAt(hoveredPosition);
+
+        if (keyCode == GLFW.GLFW_KEY_DELETE && (hover != null || !selected.isEmpty()) && pendingPlacement == null
+                && isBoardIdle() && !componentSupplyCursor.isHolding()) {
+            removeComponents(hover != null ? hoveredPosition : null);
+            return true;
+        }
 
         if (CreateFactoryControllerClient.START_CONNECTION.matches(keyCode, scanCode) && hover != null
                 && !connectionMode.isActive() && pendingRelocateTarget == null && selected.isEmpty()) {
