@@ -33,7 +33,7 @@ Inverse of AND.
 Clicking on the placed logical tube opens its settings screen.
 
 .Logical tube settings
-image::logical-tube-settings.png[ ,386,205]
+image::logical-tube-settings.svg[ ,386,206]
 
 ❶ Inputs::
 Displays the components connected as inputs to this tube. Click a component to switch it to an output, kbd:[Shift]-click to disconnect.
