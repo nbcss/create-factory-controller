@@ -565,8 +565,8 @@ public class BlueprintLibraryScreen extends ControllerOverlayScreen {
                 gfx.renderItem(stack, slotX + 1, y + 1);
                 gfx.pose().pushPose();
                 gfx.pose().translate(0, 0, 200);
-                SpriteNumbersRender.drawCountRightAligned(gfx, Integer.toString(material.count()),
-                        slotX + 17, y + 10,
+                SpriteNumbersRender.drawCount(gfx, BlueprintMaterialDisplay.countText(material),
+                        slotX + 1, y + 1,
                         isMaterialSufficient(material) ? MATERIAL_HELD_COLOR : MATERIAL_MISSING_COLOR);
                 gfx.pose().popPose();
             }

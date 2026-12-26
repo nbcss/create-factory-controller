@@ -489,8 +489,8 @@ public abstract class BlueprintFormScreen extends ControllerOverlayScreen {
             gfx.renderItem(BlueprintMaterialDisplay.icon(material), sx + 1, sy + 1);
             gfx.pose().pushPose();
             gfx.pose().translate(0, 0, 200);
-            SpriteNumbersRender.drawCountRightAligned(gfx, Integer.toString(material.count()),
-                    sx + 17, sy + 10, materialCountColor(material));
+            SpriteNumbersRender.drawCount(gfx, BlueprintMaterialDisplay.countText(material),
+                    sx + 1, sy + 1, materialCountColor(material));
             gfx.pose().popPose();
         }
     }

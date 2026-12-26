@@ -25,6 +25,12 @@ public final class BlueprintMaterialDisplay {
                 : BuiltInRegistries.ITEM.get(material.item()));
     }
 
+    /** Full count for {@code SpriteNumbersRender.drawCount}. */
+    public static String countText(BlueprintStorage.Material material) {
+        int count = material.count();
+        return count < 100 ? " " + count : Integer.toString(count);
+    }
+
     public static void renderTooltip(GuiGraphics graphics, Font font, BlueprintStorage.Material material,
                               int mouseX, int mouseY) {
         graphics.renderTooltip(font, tooltip(font, material), mouseX, mouseY);
@@ -34,7 +40,8 @@ public final class BlueprintMaterialDisplay {
         return TooltipBuilder.of(font)
                 .lines(material.isUnknown()
                         ? List.of(Component.translatable("createfactorycontroller.gui.blueprint.unknown_item")
-                                .withStyle(ChatFormatting.RED))
+                                        .withStyle(ChatFormatting.RED),
+                                Component.literal(material.item().toString()).withStyle(ChatFormatting.DARK_GRAY))
                         : Screen.getTooltipFromItem(Minecraft.getInstance(), icon(material)))
                 .build();
     }

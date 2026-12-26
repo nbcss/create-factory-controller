@@ -4,6 +4,7 @@ Changes:
 - Rework sound system, so most sounds can play in remote terminal & ponder scene instead of always in world.
 - Factory Controller block bulb is now translucent and flash if any managed gauge made a request.
 - Changed internal code structure of read/write persist component data.
+- Show item id in blueprint unknown material item tooltip.
 
 Optimization:
 - Introduce Fast Icon Rendering client setting to draw item icon from cached image, default disabled.
