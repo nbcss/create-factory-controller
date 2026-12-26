@@ -3,17 +3,20 @@
 # This file is distributed under the same license as the Create: Factory Controller Manual package.
 # Automatically generated, 2026.
 #
+# FiveYellowMice <me@fiveyellowmice.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 02:21+1100\n"
-"PO-Revision-Date: 2026-12-23 01:56+1100\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-26 16:51+0000\n"
+"Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
+"Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/redstone-requester/zh_Hans/>\n"
 "Language: zh-hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title ==
 #: ../src/arithmetic-tube.adoc:160 ../src/redstone-requester.adoc:50
@@ -23,23 +26,20 @@ msgstr "红石输出"
 
 #. type: Title =
 #: ../src/redstone-requester.adoc:1
-#, fuzzy, no-wrap
-#| msgid "Redstone Input"
+#, no-wrap
 msgid "Redstone Requester"
-msgstr "红石输入"
+msgstr "红石请求器"
 
 #. type: Plain text
 #: ../src/redstone-requester.adoc:5
-#, fuzzy
-#| msgid "Factory gauges are used for automating logistic requests and production. For their conventional usage and the foundational concepts of higher logistics, see the in-game ponder. When placed in a factory controller, they operate in recipe mode."
 msgid "Redstone requesters are used to send a configurable set of items in response to a redstone signal. For their conventional usage and the foundational concepts of higher logistics, see the in-game ponder. When placed in a factory controller, they receive redstone signals from other components via xref:connections.adoc#redstone-connection[redstone connections]."
-msgstr "工厂仪表可用于自动发送物流请求和进行自动生产，其常规用途与高级物流的基础概念可参阅游戏内的“思索”。工厂仪表放入工厂控制台后只能以配方模式工作。"
+msgstr "红石请求器可用于响应红石信号发送一系列可配置的物品，其常规用途与高级物流的基础概念可参阅游戏内的“思索”。红石请求器在工厂控制台中通过xref:connections.adoc#redstone-connection[红石连接]收取红石信号。"
 
 #. type: Block title
 #: ../src/redstone-requester.adoc:6
 #, no-wrap
 msgid "A redstone requester connected with a xref:simple-redstone-components.adoc#stone-button[stone button]"
-msgstr ""
+msgstr "一台与xref:simple-redstone-components.adoc#stone-button[石头按钮]所连接的红石请求器"
 
 #. type: Title ==
 #: ../src/redstone-requester.adoc:10 ../src/remote-terminal.adoc:22
@@ -49,93 +49,77 @@ msgstr "使用方法"
 
 #. type: #usage
 #: ../src/redstone-requester.adoc:13
-#, fuzzy
-#| msgid "Factory gauges need to be tuned to a logistics network before being placed in a factory controller. To do so, either interact with a stock link in the game world with the gauge in hand, or use the xref:dashboard.adoc#network-selector[network selector] in the dashboard UI to tune to a network that is already tuned to by another gauge in the factory controller."
 msgid "Redstone requesters need to be tuned to a logistics network before being placed in a factory controller. To do so, either interact with a stock link in the game world with the item in hand, or use the xref:dashboard.adoc#network-selector[network selector] in the dashboard UI."
-msgstr "工厂仪表必须先设定物流网络，才能放入工厂控制台。可以手持仪表与世界中的仓储链接站交互，也可以使用控制台界面中的xref:dashboard.adoc#network-selector[网络选择器]，将其设定为控制台内其他仪表已经使用的网络。"
+msgstr "红石请求器必须先设定物流网络，才能放入工厂控制台。可以手持物品与世界中的仓储链接站交互，也可以使用控制台界面中的xref:dashboard.adoc#network-selector[网络选择器]。"
 
 #. type: #usage
 #: ../src/redstone-requester.adoc:15
-#, fuzzy
-#| msgid "Clicking on the placed logical tube opens its settings screen."
 msgid "Once placed, clicking on the redstone requester opens its settings screen."
-msgstr "点击已放置的逻辑管可打开设置界面。"
+msgstr "放置后，点击红石请求器以打开其设置节面。"
 
 #. type: Block title
 #: ../src/redstone-requester.adoc:17
-#, fuzzy, no-wrap
-#| msgid "Redstone link settings"
+#, no-wrap
 msgid "Redstone requester settings"
-msgstr "无线红石信号终端设置界面"
+msgstr "红石请求器设置"
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:22
 msgid "❶ Item slots:: Defines the set of items to send in a request. Click a slot with an item in hand, or drag an item from JEI to add an item. Scroll the adjust the amount of an item."
-msgstr ""
+msgstr "❶ 物品槽位：定义在请求中将被发送的物品集合。手持物品点击一个槽位、或从 JEI 中拖动以添加物品。滚动以调整物品数量。"
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:25
-#, fuzzy
-#| msgid "❽ Destination address:: The address to which the ingredients will be packaged and sent."
 msgid "❷ Destination address:: The address to which the items will be packaged and sent."
-msgstr "❽ 目标地址:: 原材料打包后需要发送到的地址。"
+msgstr "❷ 目标地址:: 物品打包后将被发送到的地址。"
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:28
-#, fuzzy
-#| msgid "❸ Relocate button:: Click to move the location of this redstone link on the virtual board."
 msgid "❸ Relocate button:: Click to move the location of this redstone requester on the virtual board."
-msgstr "❸ 移动组件按钮:: 在虚拟面板上移动此终端。"
+msgstr "❸ 移动组件按钮:: 在虚拟面板上移动此红石请求器。"
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:31
-#, fuzzy
-#| msgid "❺ Add connection button:: Click to connect to other components via redstone."
 msgid "❹ Add connection button:: Click to connect to other components."
-msgstr "❺ 新建连接按钮:: 点击通过红石连接到其他组件。"
+msgstr "❹ 新建连接按钮:: 点击连接到其他组件。"
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:34
 msgid "❺❻ Partial order switch:: Decide whether to allow partial orders. See <<partial-order>>."
-msgstr ""
+msgstr "❺❻ 部分物品输出开关:: 决定是否允许部分物品先行输出。参见<<partial-order>>。"
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:37
-#, fuzzy
-#| msgid "⓱ Confirm button:: Click to confirm the configurations, and close this screen."
 msgid "❼ Confirm button:: Click to confirm the configurations, and close this screen."
-msgstr "⓱ 确认按钮:: 保存配置并关闭界面。"
+msgstr "❼ 确认按钮:: 保存配置并关闭界面。"
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:39
 msgid "When the redstone requester is xref:connections.adoc#term-powered-by-redstone[powered by redstone], it attempts to [#term-request]_request_ the set of items defined in ❶ to be sent from the logistic network storage this requester is tuned to, to the destination address (❷)."
-msgstr ""
+msgstr "当红石请求器xref:connections.adoc#term-powered-by-redstone[被红石充能]时，它会从该请求器所绑定的物流网络存储中，尝试[#term-request]_请求_将 ❶ 中定义的物品集发送到目标地址（❷）。"
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:41
 msgid "Redstone requesters in factory controllers do not support crafting recipes configured through stock keepers."
-msgstr ""
+msgstr "工厂控制台中的红石请求器不支持通过仓库管理员配置的合成配方。"
 
 #. type: Title ==
 #: ../src/redstone-requester.adoc:43
-#, fuzzy, no-wrap
-#| msgid "Production Orders"
+#, no-wrap
 msgid "Partial Orders"
-msgstr "生产订单"
+msgstr "部分订单"
 
 #. type: #partial-order
 #: ../src/redstone-requester.adoc:46
 msgid "By default, \"`Must send all items`\" (❻) is selected. This requires the logistic network storage to contain all items defined in ❶, otherwise the request fails and nothing is sent."
-msgstr ""
+msgstr "默认情况下，“必须一次性发送所有物品”（❻）处于选中状态。这要求物流网络存储中包含 ❶ 中所定义的所有物品，否则请求将失败，不会发送任何物品。"
 
 #. type: #partial-order
 #: ../src/redstone-requester.adoc:48
 msgid "Clicking \"`Allow partial orders`\" (❺) allows the request to skip unavailable items. Only the available items are sent."
-msgstr ""
+msgstr "点击“允许一部分物品先行输出”（❺）按钮，则可跳过不存在的物品。只有存在的物品会被发送。"
 
 #. type: #redstone-output
 #: ../src/redstone-requester.adoc:52
-#, fuzzy
-#| msgid "Receives from other redstone links on the same channel. If any of them is powered, it powers its outgoing redstone connections."
 msgid "When any item is sent as a result of a <<term-request,request>>, the redstone requester powers its xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connections[redstone connections]."
-msgstr "接收同频道其他终端的状态。只要其中任意一个处于充能状态，就会使自身的输出红石连接充能。"
+msgstr "当任何物品被<<term-request,请求>>而发送时，红石请求器将充能其xref:connections.adoc#term-outgoing-connection[出向]的xref:connections.adoc#redstone-connections[红石连接]。"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 01:56+1100\n"
-"PO-Revision-Date: 2026-12-04 09:05+0000\n"
+"PO-Revision-Date: 2026-12-26 16:51+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/blueprint/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -26,10 +26,8 @@ msgstr "蓝图"
 
 #. type: Plain text
 #: ../src/blueprint.adoc:5
-#, fuzzy
-#| msgid "In a factory controller, you may select any number of xref:components.adoc[components], and save them into a blueprint. The configuration and relative position of each component, as well as the connections between them, are saved into the blueprint. It can then be reused at another location on the virtual board, or in another factory controller."
 msgid "In a factory controller, you may select any number of xref:components.adoc[components], and save them into a blueprint. The configuration and relative position of each component, as well as the xref:connections.adoc[connections] between them, are saved into the blueprint. It can then be reused at another location on the virtual board, or in another factory controller."
-msgstr "在工厂控制台中，你可以选择任意数量的xref:components.adoc[组件]，然后将它们保存到蓝图中。每个组件的配置和相对位置，以及它们之间的连接，都会保存到蓝图中。之后，该蓝图可以在虚拟面板上的其他位置或另一个工厂控制器中重复使用。"
+msgstr "在工厂控制台中，你可以选择任意数量的xref:components.adoc[组件]，然后将它们保存到蓝图中。每个组件的配置和相对位置，以及它们之间的xref:connections.adoc[连接]，都会保存到蓝图中。之后，该蓝图可以在虚拟面板上的其他位置或另一个工厂控制器中重复使用。"
 
 #. type: Title ==
 #: ../src/blueprint.adoc:7
@@ -79,7 +77,7 @@ msgstr "❸ 组件:: 显示蓝图中包含的组件类型和数量。"
 #. type: #figure-blueprint-new
 #: ../src/blueprint.adoc:32
 msgid "❹ Networks:: Shows the networks the selected components are tuned to, and the indices they are saved as. See <<network-mapping>>. Drag an icon to reorder."
-msgstr "❹ 网络:: 显示所选组件连接到的网络，及其被保存为的序号，参阅<<网络映射>>。拖动图标以重新排序。"
+msgstr "❹ 网络:: 显示所选组件连接到的网络，及其被保存为的序号，参阅<<network-mapping>>。拖动图标以重新排序。"
 
 #. type: #figure-blueprint-new
 #: ../src/blueprint.adoc:35

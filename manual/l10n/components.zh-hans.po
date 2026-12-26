@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 01:56+1100\n"
-"PO-Revision-Date: 2026-10-20 06:35+0000\n"
+"PO-Revision-Date: 2026-12-26 16:09+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/components/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.7.1\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title =
 #: ../src/components.adoc:1
@@ -114,36 +114,33 @@ msgstr "流体包裹（Create: FluidLogistics）"
 
 #. type: Table
 #: ../src/components.adoc:28
-#, fuzzy, no-wrap
-#| msgid "image:icon-factory-gauge.png[width=32,height=32]"
+#, no-wrap
 msgid "image:icon-gas-gauge.png[width=32,height=32]"
-msgstr "image:icon-factory-gauge.png[width=32,height=32]"
+msgstr "image:icon-gas-gauge.png[width=32,height=32]"
 
 #. type: Table
 #: ../src/components.adoc:29
-#, fuzzy, no-wrap
-#| msgid "xref:factory-gauge.adoc[Factory Gauge]"
+#, no-wrap
 msgid "xref:factory-gauge.adoc#gas[Gas Factory Gauge]"
-msgstr "xref:factory-gauge.adoc[工厂仪表]"
+msgstr "xref:factory-gauge.adoc#gas[气体工厂仪表]"
 
 #. type: Table
 #: ../src/components.adoc:30
 #, no-wrap
 msgid "Create: Crafted Beginning"
-msgstr ""
+msgstr "机械动力：机巧新生"
 
 #. type: Table
 #: ../src/components.adoc:33
-#, fuzzy, no-wrap
-#| msgid "image:icon-redstone-link.png[width=32,height=32]"
+#, no-wrap
 msgid "image:icon-redstone-requester.png[width=32,height=32]"
-msgstr "image:icon-redstone-link.png[width=32,height=32]"
+msgstr "image:icon-redstone-requester.png[width=32,height=32]"
 
 #. type: #manual-toc
 #: ../src/components.adoc:34 ../src/index.adoc:27
-#, fuzzy, no-wrap
+#, no-wrap
 msgid "xref:redstone-requester.adoc[Redstone Requester]"
-msgstr "xref:redstone-link.adoc[无线红石信号终端]"
+msgstr "xref:redstone-requester.adoc[红石请求器]"
 
 #. type: Table
 #: ../src/components.adoc:37 ../src/components.adoc:47
@@ -198,71 +195,66 @@ msgstr "此模组"
 
 #. type: Table
 #: ../src/components.adoc:53
-#, fuzzy, no-wrap
-#| msgid "image:icon-electron-tube.png[width=32,height=32]"
+#, no-wrap
 msgid "image:icon-lever.png[width=32,height=32]"
-msgstr "image:icon-electron-tube.png[width=32,height=32]"
+msgstr "image:icon-lever.png[width=32,height=32]"
 
 #. type: Table
 #: ../src/components.adoc:54
 #, no-wrap
 msgid "xref:simple-redstone-components.adoc#lever[Lever]"
-msgstr ""
+msgstr "xref:simple-redstone-components.adoc#lever[拉杆]"
 
 #. type: Table
 #: ../src/components.adoc:55 ../src/components.adoc:60
 #, no-wrap
 msgid "Minecraft"
-msgstr ""
+msgstr "Minecraft"
 
 #. type: Table
 #: ../src/components.adoc:58
-#, fuzzy, no-wrap
-#| msgid "image:icon-redstone-link.png[width=32,height=32]"
+#, no-wrap
 msgid "image:icon-stone-button.png[width=32,height=32]"
-msgstr "image:icon-redstone-link.png[width=32,height=32]"
+msgstr "image:icon-stone-button.png[width=32,height=32]"
 
 #. type: Table
 #: ../src/components.adoc:59
 #, no-wrap
 msgid "xref:simple-redstone-components.adoc#stone-button[Stone Button]"
-msgstr ""
+msgstr "xref:simple-redstone-components.adoc#stone-button[石头按钮]"
 
 #. type: Table
 #: ../src/components.adoc:63
-#, fuzzy, no-wrap
-#| msgid "image:icon-electron-tube.png[width=32,height=32]"
+#, no-wrap
 msgid "image:icon-pulse-repeater.png[width=32,height=32]"
-msgstr "image:icon-electron-tube.png[width=32,height=32]"
+msgstr "image:icon-pulse-repeater.png[width=32,height=32]"
 
 #. type: Table
 #: ../src/components.adoc:64
 #, no-wrap
 msgid "xref:simple-redstone-components.adoc#pulse-repeater[Pulse Repeater]"
-msgstr ""
+msgstr "xref:simple-redstone-components.adoc#pulse-repeater[脉冲中继器]"
 
 #. type: Table
 #: ../src/components.adoc:68
-#, fuzzy, no-wrap
-#| msgid "image:icon-electron-tube.png[width=32,height=32]"
+#, no-wrap
 msgid "image:icon-pulse-extender.png[width=32,height=32]"
-msgstr "image:icon-electron-tube.png[width=32,height=32]"
+msgstr "image:icon-pulse-extender.png[width=32,height=32]"
 
 #. type: Table
 #: ../src/components.adoc:69
 #, no-wrap
 msgid "xref:simple-redstone-components.adoc#pulse-extender[Pulse Extender]"
-msgstr ""
+msgstr "xref:simple-redstone-components.adoc#pulse-extender[脉冲延长器]"
 
 #. type: Table
 #: ../src/components.adoc:73
-#, fuzzy, no-wrap
-#| msgid "image:icon-electron-tube.png[width=32,height=32]"
+#, no-wrap
 msgid "image:icon-pulse-timer.png[width=32,height=32]"
-msgstr "image:icon-electron-tube.png[width=32,height=32]"
+msgstr "image:icon-pulse-timer.png[width=32,height=32]"
 
 #. type: Table
 #: ../src/components.adoc:74
 #, no-wrap
 msgid "xref:simple-redstone-components.adoc#pulse-timer[Pulse Timer]"
-msgstr ""
+msgstr "xref:simple-redstone-components.adoc#pulse-timer[脉冲计时器]"

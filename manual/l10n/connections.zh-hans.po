@@ -3,218 +3,211 @@
 # This file is distributed under the same license as the Create: Factory Controller Manual package.
 # Automatically generated, 2026.
 #
+# FiveYellowMice <me@fiveyellowmice.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 01:56+1100\n"
-"PO-Revision-Date: 2026-12-23 01:56+1100\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-26 05:37+0000\n"
+"Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
+"Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/connections/zh_Hans/>\n"
 "Language: zh-hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title =
 #: ../src/connections.adoc:1
-#, fuzzy, no-wrap
-#| msgid "Number Connections"
+#, no-wrap
 msgid "Connections"
-msgstr "数字连接"
+msgstr "连接"
 
 #. type: Plain text
 #: ../src/connections.adoc:4
 msgid "xref:components.adoc[Components] in a factory controller primarily cooperate by connecting with one another. Connections are distinguished by type, which represents different relationships between components."
-msgstr ""
+msgstr "在工厂控制台中的xref:components.adoc[组件]主要通过相互连接进行协作。连接以区分，代表组件之间的不同关系。"
 
 #. type: Plain text
 #: ../src/connections.adoc:6
 msgid "Connections are directional. A connection originates from a [#term-source-component]_source component_ (❶), and terminates at a [#term-sink-component]_sink component_ (❷). A component may also connect to itself, acting as both the source and sink."
-msgstr ""
+msgstr "连接是有方向的。一条连接始于[#term-source-component]__源组件__（❶），止于[#term-sink-component]__汇组件__（❷）。组件也可以连接到自身，同时充当源和汇。"
 
 #. type: Block title
 #: ../src/connections.adoc:7
 #, no-wrap
 msgid "2 components connected by a redstone connection"
-msgstr ""
+msgstr "两个组件被红石连接所连接"
 
 #. type: Block title
 #: ../src/connections.adoc:10
 #, no-wrap
 msgid "A component connected to itself"
-msgstr ""
+msgstr "一个与自身连接的组件"
 
 #. type: Plain text
 #: ../src/connections.adoc:14
 msgid "A connection is referred to as an [#term-outgoing-connection]_outgoing connection_ from its <<term-source-component,source component>>, and an [#term-incoming-connection]_incoming connection_ to its <<term-sink-component,sink component>>."
-msgstr ""
+msgstr "一条连接对其<<term-source-component,源组件>>而言被称为[#term-outgoing-connection]__出向连接__，对其<<term-sink-component,汇组件>>而言被称为[#term-incoming-connection]__入向连接_。"
 
 #. type: Plain text
 #: ../src/connections.adoc:16
 msgid "Each component may support different types of outgoing and incoming connections. For details, refer to the documentation of that component."
-msgstr ""
+msgstr "每个组件支持不同类型的出向和入向连接。参阅该组件的文档以获得详情。"
 
 #. type: Title ==
 #: ../src/connections.adoc:18
 #, no-wrap
 msgid "Logistics Connection"
-msgstr ""
+msgstr "物流连接"
 
 #. type: #logistics-connection
 #: ../src/connections.adoc:21
 msgid "Logistics connections are used by xref:factory-gauge.adoc[factory gauges]. Each connection represents an item or other resource located in a logistic network storage, that the <<term-source-component,source component>> is providing to the <<term-sink-component,sink component>>."
-msgstr ""
+msgstr "物流连接由xref:factory-gauge.adoc[工厂仪表]使用。每个连接代表位于物流网络存储中的一种物品或其他资源， 由其<<term-source-component,源组件>>提供给<<term-sink-component,汇组件>>。"
 
 #. type: Block title
 #: ../src/connections.adoc:22
 #, no-wrap
 msgid "Appearances of logistics connections"
-msgstr ""
+msgstr "物流连接的外观"
 
 #. type: Table
 #: ../src/connections.adoc:25 ../src/connections.adoc:61
 #: ../src/connections.adoc:85
 #, no-wrap
 msgid "Appearance"
-msgstr ""
+msgstr "外观"
 
 #. type: Table
 #: ../src/connections.adoc:27
 #, no-wrap
 msgid "State of Sink"
-msgstr ""
+msgstr "汇组件状态"
 
 #. type: Table
 #: ../src/connections.adoc:28
-#, fuzzy, no-wrap
-#| msgid "image:production-order-invalid.png[,14,14]"
+#, no-wrap
 msgid "image:connection/logistics-inactive.png[,80,16]"
-msgstr "image:production-order-invalid.png[,14,14]"
+msgstr "image:connection/logistics-inactive.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:30
 #, no-wrap
 msgid "Inactive (not configured for xref:factory-gauge.adoc#basic-production[production], or xref:factory-gauge.adoc#redstone[disabled by redstone])"
-msgstr ""
+msgstr "未激活（未被配置为xref:factory-gauge.adoc#basic-production[生产]或xref:factory-gauge.adoc#redstone[被红石禁用]）"
 
 #. type: Table
 #: ../src/connections.adoc:31
 #, no-wrap
 msgid "image:connection/logistics-waiting.png[,80,16]"
-msgstr ""
+msgstr "image:connection/logistics-waiting.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:33
 #, no-wrap
 msgid "Waiting for the logistic network to load"
-msgstr ""
+msgstr "等待物流网络加载"
 
 #. type: Table
 #: ../src/connections.adoc:34
-#, fuzzy, no-wrap
-#| msgid "image:production-order-processing.png[,14,14]"
+#, no-wrap
 msgid "image:connection/logistics-pending.png[,80,16]"
-msgstr "image:production-order-processing.png[,14,14]"
+msgstr "image:connection/logistics-pending.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:36
-#, fuzzy, no-wrap
-#| msgid "❾ Storage amount:: The <<term-storage-amount,storage amount>> of this factory gauge."
+#, no-wrap
 msgid "xref:factory-gauge.adoc#term-storage-amount[Storage amount] is below the target"
-msgstr "❾ 库存数量:: 此工厂仪表的<<term-storage-amount,库存数量>>。"
+msgstr "xref:factory-gauge.adoc#term-storage-amount[库存]低于目标"
 
 #. type: Table
 #: ../src/connections.adoc:37
 #, no-wrap
 msgid "image:connection/logistics-promised.png[,80,16]"
-msgstr ""
+msgstr "image:connection/logistics-promised.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:39
 #, no-wrap
 msgid "xref:factory-gauge.adoc#term-storage-amount[Storage amount] will reach the target when the xref:factory-gauge.adoc#promise[promised items] arrive"
-msgstr ""
+msgstr "xref:factory-gauge.adoc#term-storage-amount[库存]将在所有xref:factory-gauge.adoc#promise[被承诺的物品]到达后满足目标"
 
 #. type: Table
 #: ../src/connections.adoc:40
 #, no-wrap
 msgid "image:connection/logistics-satisfied.png[,80,16]"
-msgstr ""
+msgstr "image:connection/logistics-satisfied.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:42
-#, fuzzy, no-wrap
-#| msgid "❾ Storage amount:: The <<term-storage-amount,storage amount>> of this factory gauge."
+#, no-wrap
 msgid "xref:factory-gauge.adoc#term-storage-amount[Storage amount] has reached the target"
-msgstr "❾ 库存数量:: 此工厂仪表的<<term-storage-amount,库存数量>>。"
+msgstr "xref:factory-gauge.adoc#term-storage-amount[库存]已到达目标"
 
 #. type: Table
 #: ../src/connections.adoc:43
 #, no-wrap
 msgid "image:connection/logistics-success.png[,80,16] (flash)"
-msgstr ""
+msgstr "image:connection/logistics-success.png[,80,16] （闪烁）"
 
 #. type: Table
 #: ../src/connections.adoc:45
-#, fuzzy, no-wrap
-#| msgid "xref:factory-gauge.adoc#fluid[Fluid Gauge]"
+#, no-wrap
 msgid "xref:factory-gauge.adoc#term-request[Request] succeeded"
-msgstr "xref:factory-gauge.adoc#fluid[流体仪表]"
+msgstr "xref:factory-gauge.adoc#term-request[请求]成功"
 
 #. type: Table
 #: ../src/connections.adoc:46
 #, no-wrap
 msgid "image:connection/logistics-failure.png[,80,16] (flash)"
-msgstr ""
+msgstr "image:connection/logistics-failure.png[,80,16] （闪烁）"
 
 #. type: Table
 #: ../src/connections.adoc:47
-#, fuzzy, no-wrap
-#| msgid "xref:factory-gauge.adoc#fluid[Fluid Gauge]"
+#, no-wrap
 msgid "xref:factory-gauge.adoc#term-request[Request] failed"
-msgstr "xref:factory-gauge.adoc#fluid[流体仪表]"
+msgstr "xref:factory-gauge.adoc#term-request[请求]失败"
 
 #. type: Title ==
 #: ../src/connections.adoc:50
-#, fuzzy, no-wrap
-#| msgid "Remove connection"
+#, no-wrap
 msgid "Redstone Connection"
-msgstr "移除连接"
+msgstr "红石连接"
 
 #. type: #redstone-connection
 #: ../src/connections.adoc:53
 msgid "Redstone connections carry redstone signals from <<term-source-component,sources>> such as xref:simple-redstone-components.adoc#lever[levers], and are used to control <<term-sink-component,sinks>> such as xref:factory-gauge.adoc#redstone[factory gauges] and xref:redstone-requester.adoc[redstone requesters]. They may also be used to work with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links]."
-msgstr ""
+msgstr "红石连接从如xref:simple-redstone-components.adoc#lever[拉杆]一类的<<term-source-component,源组件>>传输红石信号，用于控制如xref:factory-gauge.adoc#redstone[工厂仪表]和xref:redstone-requester.adoc[红石请求器]一类的<<term-sink-component,汇组件>>。它们也可与xref:electron-tube.adoc[逻辑管]和xref:redstone-link.adoc[无线红石信号终端]配合使用。"
 
 #. type: #redstone-connection
 #: ../src/connections.adoc:55
 msgid "Unlike redstone wires in the world, redstone connections in a factory controller can only be \"`powered`\" or \"`unpowered`\". They do not carry the signal strength. Use <<number-connection,number connections>> for that purpose. See also xref:redstone-link.adoc#signal-strength[Redstone Link § Signal Strength]."
-msgstr ""
+msgstr "与世界中的红石线不同，工厂控制台中的红石连接只能处于“已充能”或“未充能”状态，不传递信号强度。请使用<<number-connection,数字连接>>传递信号强度。另参阅xref:redstone-link.adoc#signal-strength[无线红石信号终端 § 信号强度]。"
 
 #. type: #redstone-connection
 #: ../src/connections.adoc:57
 msgid "A redstone connection can also be \"`inactive`\", this is equivalent to being unpowered and indicates that the source is inactive."
-msgstr ""
+msgstr "红石连接也可处于“未激活”状态，这与未充能相同，并表示其源组件未被激活。"
 
 #. type: Block title
 #: ../src/connections.adoc:58
-#, fuzzy, no-wrap
-#| msgid "Settings with an incoming redstone connection"
+#, no-wrap
 msgid "Appearances of redstone connections"
-msgstr "具有红石输入连接的设置"
+msgstr "红石连接的外观"
 
 #. type: Table
 #: ../src/connections.adoc:63
 #, no-wrap
 msgid "State"
-msgstr ""
+msgstr "状态"
 
 #. type: Table
 #: ../src/connections.adoc:64
-#, fuzzy, no-wrap
-#| msgid "image:redstone-link-send-unpowered.png[,64,64]"
+#, no-wrap
 msgid "image:connection/redstone-unpowered.png[,80,16]"
-msgstr "image:redstone-link-send-unpowered.png[,64,64]"
+msgstr "image:connection/redstone-unpowered.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:66 ../src/redstone-link.adoc:13
@@ -224,10 +217,9 @@ msgstr "未充能"
 
 #. type: Table
 #: ../src/connections.adoc:67
-#, fuzzy, no-wrap
-#| msgid "image:redstone-link-send-powered.png[,64,64]"
+#, no-wrap
 msgid "image:connection/redstone-powered.png[,80,16]"
-msgstr "image:redstone-link-send-powered.png[,64,64]"
+msgstr "image:connection/redstone-powered.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:69 ../src/redstone-link.adoc:17
@@ -237,76 +229,69 @@ msgstr "已充能"
 
 #. type: Table
 #: ../src/connections.adoc:70
-#, fuzzy, no-wrap
-#| msgid "image:production-order-invalid.png[,14,14]"
+#, no-wrap
 msgid "image:connection/redstone-inactive.png[,80,16]"
-msgstr "image:production-order-invalid.png[,14,14]"
+msgstr "image:connection/redstone-inactive.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:71
 #, no-wrap
 msgid "Inactive"
-msgstr ""
+msgstr "未激活"
 
 #. type: Plain text
 #: ../src/connections.adoc:74
 msgid "A component is considered [#term-powered-by-redstone]_powered by redstone_ when it has at least one powered <<term-incoming-connection,incoming>> redstone connection."
-msgstr ""
+msgstr "当一个组件有至少一个<<term-incoming-connection,入向>>红石连接被充能时，该组件可被称作[#term-powered-by-redstone]__被红石充能__。"
 
 #. type: Title ==
 #: ../src/connections.adoc:76
-#, fuzzy, no-wrap
-#| msgid "Number Connections"
+#, no-wrap
 msgid "Number Connection"
 msgstr "数字连接"
 
 #. type: #number-connection
 #: ../src/connections.adoc:79
-#, fuzzy
-#| msgid "Arithmetic tubes primarily connect with other components via number connections. They may be used to obtain information from or control components such as xref:factory-gauge.adoc#number-connection[factory gauges] and xref:redstone-link.adoc#signal-strength[redstone links]."
 msgid "Number connections carry numbers from <<term-source-component,sources>> to <<term-sink-component,sinks>>. They may be used to obtain information from or control components such as xref:factory-gauge.adoc#number-connection[factory gauges] and xref:redstone-link.adoc#signal-strength[redstone links]. They may also be used to work with xref:arithmetic-tube.adoc[arithmetic tubes]."
-msgstr "算术管通常主要数字连接来连接至与其他组件。它们可用于从xref:factory-gauge.adoc#number-connection[工厂仪表]和xref:redstone-link.adoc#signal-strength[无线红石信号终端]之类的组件获取信息或控制它们。"
+msgstr "数字连接将数字从<<term-source-component,源组件>>传输至<<term-sink-component,汇组件>>。它们可用于从如xref:factory-gauge.adoc#number-connection[工厂仪表]和xref:redstone-link.adoc#signal-strength[无线红石信号终端]一类的组件获取信息或控制它们。它们也可以与xref:arithmetic-tube.adoc[算术管]配合使用。"
 
 #. type: #number-connection
 #: ../src/connections.adoc:81
 msgid "The numbers are represented in the game as 64-bit floating-point values. They can represent fractional values with limited precision, -∞ and ∞, as well as NaN (an invalid value)."
-msgstr ""
+msgstr "游戏中的数字以 64 位浮点数表示。它们可以表示精度有限的小数、-∞ 和 ∞，以及 NaN（无效值）。"
 
 #. type: Block title
 #: ../src/connections.adoc:82
-#, fuzzy, no-wrap
-#| msgid "Number Connections"
+#, no-wrap
 msgid "Appearances of number connections"
-msgstr "数字连接"
+msgstr "数字连接的外观"
 
 #. type: Table
 #: ../src/connections.adoc:87
 #, no-wrap
 msgid "Value"
-msgstr ""
+msgstr "值"
 
 #. type: Table
 #: ../src/connections.adoc:88
-#, fuzzy, no-wrap
-#| msgid "image:production-order-invalid.png[,14,14]"
+#, no-wrap
 msgid "image:connection/number-valid.png[,80,16]"
-msgstr "image:production-order-invalid.png[,14,14]"
+msgstr "image:connection/number-valid.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:90
 #, no-wrap
 msgid "Any valid value"
-msgstr ""
+msgstr "任何有效值"
 
 #. type: Table
 #: ../src/connections.adoc:91
-#, fuzzy, no-wrap
-#| msgid "image:production-order-invalid.png[,14,14]"
+#, no-wrap
 msgid "image:connection/number-nan.png[,80,16]"
-msgstr "image:production-order-invalid.png[,14,14]"
+msgstr "image:connection/number-nan.png[,80,16]"
 
 #. type: Table
 #: ../src/connections.adoc:92
 #, no-wrap
 msgid "NaN"
-msgstr ""
+msgstr "NaN"

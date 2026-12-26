@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-25 03:15+1100\n"
-"PO-Revision-Date: 2026-10-20 06:35+0000\n"
+"PO-Revision-Date: 2026-12-26 15:06+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/remote-terminal/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.7.1\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title ==
 #: ../src/arithmetic-tube.adoc:13 ../src/factory-controller.adoc:11
@@ -98,7 +98,5 @@ msgstr "绑定的工厂控制台可以从任何距离、任何维度被访问，
 
 #. type: #obtaining
 #: ../src/remote-terminal.adoc:33
-#, fuzzy
-#| msgid "When using the remote dashboard in non-creative mode, items may not be transferred. You may move the components and change their settings, but you may not place or remove components. This restriction can be lifted with the server setting \"Allow component placement in terminal\"."
 msgid "When using the remote dashboard in non-creative mode, items may not be transferred with the player inventory. You may move the components and change their settings, but placing and removing components is only allowed using the xref:dashboard.adoc#component-supply-use-container[component supply and adjacent containers]. This restriction can be lifted with the server setting \"`Allow component placement in terminal`\"."
-msgstr "在非创造模式下使用远程控制台界面时，物品无法被传输。你可以移动组件或更改其配置，但无法放置或移除组件。此限制可通过服务器设置“允许在终端中拆放组件”来解除。"
+msgstr "在非创造模式下使用远程控制台界面时，物品无法与玩家背包间传输。你可以移动组件或更改其配置，但只能通过xref:dashboard.adoc#component-supply-use-container[组件库与相邻容器]放置或移除组件。此限制可通过服务器设置“允许在终端中拆放组件”来解除。"

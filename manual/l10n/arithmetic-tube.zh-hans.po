@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 02:21+1100\n"
-"PO-Revision-Date: 2026-10-17 15:05+0000\n"
+"PO-Revision-Date: 2026-12-26 16:51+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/arithmetic-tube/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.7.1\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title =
 #: ../src/arithmetic-tube.adoc:1
@@ -24,10 +24,8 @@ msgstr "算术管"
 
 #. type: Plain text
 #: ../src/arithmetic-tube.adoc:5
-#, fuzzy
-#| msgid "Arithmetic tube is an item added by this mod. It can be placed in factory controllers to to perform arithmetic operations, such as addition, multiplication, division, rounding and trigonometry."
 msgid "Arithmetic tube is an item added by this mod. It can be placed in factory controllers and connected to other components via xref:connections.adoc#number-connection[number connections], to perform arithmetic operations, such as addition, multiplication, division, rounding and trigonometry."
-msgstr "算术管是此模组所添加的物品。它可以被放置于工厂控制器中用于数字运算，例如加法、乘法、除法、四舍五入和三角运算。"
+msgstr "算术管是此模组所添加的物品。它可以被放置于工厂控制器中与其他组件通过xref:connections.adoc#number-connection[数字连接]相连，执行数字运算，例如加法、乘法、除法、四舍五入和三角运算。"
 
 #. type: Block title
 #: ../src/arithmetic-tube.adoc:6
@@ -279,22 +277,18 @@ msgstr ""
 
 #. type: Plain text
 #: ../src/arithmetic-tube.adoc:76
-#, fuzzy
-#| msgid "Each input corresponds to an incoming number connection, or a <<constant-input,constant>>. The result is propogated to the output after 1 tick."
 msgid "Each input corresponds to an incoming xref:connections.adoc#number-connection[number connection], or a <<constant-input,constant>>. The result is calculated after 1 tick, and output to the outgoing number connections."
-msgstr "每个输入对应一个传入的数字连接，或者一个<<constant-input,常量>>。结果在 1 游戏刻后输出。"
+msgstr "每个输入对应一个入向的xref:connections.adoc#number-connection[数字连接]，或者一个<<constant-input,常量>>。结果在 1 游戏刻后计算，并输出至其出向的数字连接。"
 
 #. type: Plain text
 #: ../src/arithmetic-tube.adoc:78
-#, fuzzy
-#| msgid "Numbers are 64-bit floating point values. They can represent fractional values, but their precision is limited. Slight rounding may occur during calculation. Integers outside the range ±2^53^ may not be exact. Dividing a non-zero number by 0 results in ∞ or -∞."
 msgid "Numbers are 64-bit floating-point values. They can represent fractional values, but their precision is limited. Slight rounding may occur during calculation. Integers outside the range ±2^53^ may not be exact. Dividing a non-zero number by 0 results in ∞ or -∞."
 msgstr "数字为 64 位浮点数。它们可以表示小数，但精度有限，计算过程中可能会出现轻微的舍入误差。超出 ±2^53^ 范围的整数可能不精确；非零数除以 0 的结果为 ∞ 或 -∞ 。"
 
 #. type: Plain text
 #: ../src/arithmetic-tube.adoc:80
 msgid "When the calculation cannot be completed, such as when the required number of inputs is not present, a special value NaN is output to represent the problem. xref:connections.adoc#number-connection[Number connections] with NaN values appear differently."
-msgstr ""
+msgstr "当计算无法完成、如输入数量不足时，算术管会输出特殊值 NaN 来表示此问题。xref:connections.adoc#number-connection[数字连接]以不同的方式显示 NaN 值。"
 
 #. type: Title ==
 #: ../src/arithmetic-tube.adoc:82
@@ -411,10 +405,8 @@ msgstr "红石"
 
 #. type: #redstone
 #: ../src/arithmetic-tube.adoc:142
-#, fuzzy
-#| msgid "An arithmetic tube can also be connected to other components via redstone connections, such as with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links]."
 msgid "An arithmetic tube can also be connected to other components via xref:connections.adoc#redstone-connection[redstone connections], such as with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links]."
-msgstr "算术管也可以通过红石连接连接至其他组件，例如xref:electron-tube.adoc[逻辑管]和xref:redstone-link.adoc[无线红石信号终端]。"
+msgstr "算术管也可以通过xref:connections.adoc#redstone-connection[红石连接]连接至其他组件，例如xref:electron-tube.adoc[逻辑管]和xref:redstone-link.adoc[无线红石信号终端]。"
 
 #. type: Title ===
 #: ../src/arithmetic-tube.adoc:144
@@ -424,10 +416,8 @@ msgstr "红石输入"
 
 #. type: #redstone-input
 #: ../src/arithmetic-tube.adoc:147
-#, fuzzy
-#| msgid "When connected by redstone as a sink, the behaviour of the arithmetic tube when powered by redstone can be configured."
 msgid "When connected as a xref:connections.adoc#term-sink-component[sink], the behaviour of the arithmetic tube when xref:connections.adoc#term-powered-by-redstone[powered by redstone] can be configured."
-msgstr "做为红石连接的目标时，此算术管被红石充能时的行为可以被修改。"
+msgstr "做为红石连接的xref:connections.adoc#term-sink-component[汇]时，此算术管xref:connections.adoc#term-powered-by-redstone[被红石充能]时的行为可以被修改。"
 
 #. type: Block title
 #: ../src/arithmetic-tube.adoc:148
@@ -470,10 +460,8 @@ msgstr "红石输出"
 
 #. type: #redstone-output
 #: ../src/arithmetic-tube.adoc:163
-#, fuzzy
-#| msgid "When connected by redstone as a source, the arithmetic tube can be configured to compare the numerical result with a constant, and output a redstone signal when the comparison is satisfied."
 msgid "When connected by redstone as a xref:connections.adoc#term-source-component[source], the arithmetic tube can be configured to compare the numerical result with a constant, and power xref:connections.adoc#term-outgoing-connection[outgoing] redstone connections when the comparison is satisfied."
-msgstr "做为红石连接的源头时，算术管可以被配置将算术结果与一个常数进行比较，并在比较条件满足时输出红石信号。"
+msgstr "做为红石连接的xref:connections.adoc#term-source-component[源]时，算术管可以被配置将算术结果与一个常数进行比较，并在比较条件满足时充能其xref:connections.adoc#term-outgoing-connection[出向]的红石连接。"
 
 #. type: Block title
 #: ../src/arithmetic-tube.adoc:164

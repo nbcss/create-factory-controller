@@ -3,148 +3,145 @@
 # This file is distributed under the same license as the Create: Factory Controller Manual package.
 # Automatically generated, 2026.
 #
+# FiveYellowMice <me@fiveyellowmice.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 02:21+1100\n"
-"PO-Revision-Date: 2026-12-23 01:56+1100\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-26 16:51+0000\n"
+"Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
+"Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/simple-redstone-components/zh_Hans/>\n"
 "Language: zh-hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title =
 #: ../src/simple-redstone-components.adoc:1
-#, fuzzy, no-wrap
-#| msgid "Remove component"
+#, no-wrap
 msgid "Simple Redstone Components"
-msgstr "移除组件"
+msgstr "简单红石组件"
 
 #. type: Plain text
 #: ../src/simple-redstone-components.adoc:5
-#, fuzzy
-#| msgid "Redstone links placed in factory controllers"
 msgid "Several redstone components can be placed in factory controllers to perform simple tasks."
-msgstr "在工厂控制台中放置的无线红石信号终端"
+msgstr "有多种红石组件可以在工厂控制台中执行简单的任务。"
 
 #. type: Title ==
 #: ../src/simple-redstone-components.adoc:7
 #, no-wrap
 msgid "Lever"
-msgstr ""
+msgstr "拉杆"
 
 #. type: Block title
 #: ../src/simple-redstone-components.adoc:9
 #, no-wrap
 msgid "Levers in their off and on states"
-msgstr ""
+msgstr "在关闭和开启状态中的拉杆"
 
 #. type: #lever
 #: ../src/simple-redstone-components.adoc:13
 msgid "Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] while turned on. Left-click to toggle. Right-click to open its settings screen."
-msgstr ""
+msgstr "在开启时充能xref:connections.adoc#term-outgoing-connection[出向]的xref:connections.adoc#redstone-connection[红石连接]。左键点击以开关。右键点击以打开设置界面。"
 
 #. type: Title ==
 #: ../src/simple-redstone-components.adoc:15
 #, no-wrap
 msgid "Stone Button"
-msgstr ""
+msgstr "石头按钮"
 
 #. type: Block title
 #: ../src/simple-redstone-components.adoc:17
-#, fuzzy, no-wrap
-#| msgid "Redstone Output"
+#, no-wrap
 msgid "A stone button"
-msgstr "红石输出"
+msgstr "石头按钮"
 
 #. type: #stone-button
 #: ../src/simple-redstone-components.adoc:21
 msgid "Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] while pressed. Hold with the left mouse button to press. Right-click to open its settings screen."
-msgstr ""
+msgstr "在被按下时充能xref:connections.adoc#term-outgoing-connection[出向]的xref:connections.adoc#redstone-connection[红石连接]。左键按住以按下。右键点击以打开设置界面。"
 
 #. type: Title ==
 #: ../src/simple-redstone-components.adoc:23
 #, no-wrap
 msgid "Pulse Repeater"
-msgstr ""
+msgstr "脉冲中继器"
 
 #. type: Block title
 #: ../src/simple-redstone-components.adoc:25
 #, no-wrap
 msgid "A pulse repeater"
-msgstr ""
+msgstr "脉冲中继器"
 
 #. type: #pulse-repeater
 #: ../src/simple-redstone-components.adoc:29
 msgid "Reacts to xref:connections.adoc#term-incoming-connection[incoming] xref:connections.adoc#redstone-connection[redstone connections]. When xref:connections.adoc#term-powered-by-redstone[powered], delays by a configurable interval, then powers xref:connections.adoc#term-outgoing-connection[outgoing] redstone connections for 2 ticks. Input is ignored during the delay and output."
-msgstr ""
+msgstr "根据xref:connections.adoc#term-incoming-connection[入向]的xref:connections.adoc#redstone-connection[红石连接]作出反应。当xref:connections.adoc#term-powered-by-redstone[被充能]时，延迟一段可配置的时间间隔，然后充能其xref:connections.adoc#term-outgoing-connection[出向]的红石连接 2 个游戏刻。在延迟和输出期间的输入将被忽略。"
 
 #. type: #pulse-repeater
 #: ../src/simple-redstone-components.adoc:31
-#, fuzzy
-#| msgid "Clicking on the placed logical tube opens its settings screen."
 msgid "Click to open its settings screen."
-msgstr "点击已放置的逻辑管可打开设置界面。"
+msgstr "点击以打开其设置界面。"
 
 #. type: Block title
 #: ../src/simple-redstone-components.adoc:33
 #, no-wrap
 msgid "Pulse repeater settings"
-msgstr ""
+msgstr "脉冲中继器设置"
 
 #. type: #figure-pulse-repeater-settings
 #: ../src/simple-redstone-components.adoc:38
 msgid "❶ Redstone interval:: The configured interval. Scroll to change."
-msgstr ""
+msgstr "❶ 红石间隔:: 可配置的时间间隔。滚动以更改。"
 
 #. type: #figure-pulse-repeater-settings
 #: ../src/simple-redstone-components.adoc:41
 msgid "❷ Time unit:: Time unit of the interval. Scroll to selected between: ticks/seconds/minutes."
-msgstr ""
+msgstr "❷ 时间单位：间隔的时间单位。滚动选择：刻度/秒/分钟。"
 
 #. type: #figure-pulse-repeater-settings
 #: ../src/simple-redstone-components.adoc:44
 msgid "❸ Invert output:: Whether to invert the output. Click to toggle."
-msgstr ""
+msgstr "❸ 反转输出:: 是否反转输出。点击切换。"
 
 #. type: Title ==
 #: ../src/simple-redstone-components.adoc:46
 #, no-wrap
 msgid "Pulse Extender"
-msgstr ""
+msgstr "脉冲延长器"
 
 #. type: Block title
 #: ../src/simple-redstone-components.adoc:48
 #, no-wrap
 msgid "A pulse extender"
-msgstr ""
+msgstr "脉冲延长器"
 
 #. type: #pulse-extender
 #: ../src/simple-redstone-components.adoc:52
 msgid "Reacts to xref:connections.adoc#term-incoming-connection[incoming] xref:connections.adoc#redstone-connection[redstone connections]. When xref:connections.adoc#term-powered-by-redstone[powered], starts powering xref:connections.adoc#term-outgoing-connection[outgoing] redstone connections after 2 ticks. When no longer powered, continues powering for 1 tick plus the configured interval."
-msgstr ""
+msgstr "根据xref:connections.adoc#term-incoming-connection[入向]的xref:connections.adoc#redstone-connection[红石连接]作出反应。当xref:connections.adoc#term-powered-by-redstone[被充能]时，在 2 个游戏刻后充能其xref:connections.adoc#term-outgoing-connection[出向]的红石连接。停止被充能时，继续充能 1 个游戏刻以及被配置的时间间隔。"
 
 #. type: #pulse-timer
 #: ../src/simple-redstone-components.adoc:54
 #: ../src/simple-redstone-components.adoc:63
 msgid "Click to open its settings screen, which is identical to <<figure-pulse-repeater-settings>>."
-msgstr ""
+msgstr "点击以打开其设置界面，该界面与<<figure-pulse-repeater-settings>> 相同。"
 
 #. type: Title ==
 #: ../src/simple-redstone-components.adoc:56
 #, no-wrap
 msgid "Pulse Timer"
-msgstr ""
+msgstr "脉冲计时器"
 
 #. type: Block title
 #: ../src/simple-redstone-components.adoc:58
 #, no-wrap
 msgid "A pulse timer"
-msgstr ""
+msgstr "脉冲计时器"
 
 #. type: #pulse-timer
 #: ../src/simple-redstone-components.adoc:62
 msgid "Powers xref:connections.adoc#term-outgoing-connection[outgoing] xref:connections.adoc#redstone-connection[redstone connections] for a pulse every configurable interval. Each pulse lasts 2 ticks, or when the interval is 2 ticks, lasts 1 tick. When xref:connections.adoc#term-powered-by-redstone[powered], this behaviour is disabled. When no longer powered, the cycle is reset."
-msgstr ""
+msgstr "每次经过可配置的时间间隔时，充能xref:connections.adoc#term-outgoing-connection[出向]的xref:connections.adoc#redstone-connection[红石连接]。每次脉冲持续 2 游戏刻，或当被配置的时间间隔为 2 游戏刻时，持续 1 游戏刻。当xref:connections.adoc#term-powered-by-redstone[被充能]时，此行为被禁用。停止被充能时，循环将被重置。"
