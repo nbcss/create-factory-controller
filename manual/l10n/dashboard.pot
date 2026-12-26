@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
-"POT-Creation-Date: 2026-12-25 03:15+1100\n"
+"POT-Creation-Date: 2026-12-26 14:53+1100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -104,36 +104,31 @@ msgid "Remove component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:28 ../src/dashboard.adoc:203
+#: ../src/dashboard.adoc:28 ../src/dashboard.adoc:208
 #, no-wrap
 msgid "kbd:[Shift] + Click"
 msgstr ""
 
-#. type: TIP
-#: ../src/dashboard.adoc:32
-msgid "Most of the controls can be changed in _Options--Controls--Key Binds_."
-msgstr ""
-
 #. type: Title ==
-#: ../src/dashboard.adoc:34
+#: ../src/dashboard.adoc:31
 #, no-wrap
 msgid "UI Overview"
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:38
+#: ../src/dashboard.adoc:35
 msgid ""
 "❶ Title bar:: Shows the name of this factory controller. Name can be edited "
 "by clicking on it."
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:41
+#: ../src/dashboard.adoc:38
 msgid "❷ Help button:: Opens this help page."
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:44
+#: ../src/dashboard.adoc:41
 msgid ""
 "❸ Network selector:: All networks tuned to by components placed in this "
 "controller are listed here. Scroll to select a network to highlight its "
@@ -142,7 +137,7 @@ msgid ""
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:48
+#: ../src/dashboard.adoc:45
 #, no-wrap
 msgid ""
 "❹ Capacity indicator:: [[capacity]] Shows the maximum number of components that may be placed in this factory controller, as well as how much of this capacity has been taken up.\n"
@@ -150,31 +145,31 @@ msgid ""
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:51
+#: ../src/dashboard.adoc:48
 msgid "❺ Zoom indicator:: Shows the current zoom level."
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:54
+#: ../src/dashboard.adoc:51
 msgid ""
 "❻ Search bar:: Search the components placed in this factory controller. See "
 "<<search>>."
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:57
+#: ../src/dashboard.adoc:54
 msgid "❼ Settings button:: Opens the settings screen."
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:60
+#: ../src/dashboard.adoc:57
 msgid ""
 "❽ Blueprints button:: Opens the blueprint library. See "
 "xref:blueprint.adoc[Blueprint]."
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:63
+#: ../src/dashboard.adoc:60
 msgid ""
 "❾ Player inventory:: Shows the player inventory. Only the 9 hotbar slots are "
 "shown by default. Click image:btn-inventory-expand.png[the expand "
@@ -182,20 +177,20 @@ msgid ""
 msgstr ""
 
 #. type: #ui-overview
-#: ../src/dashboard.adoc:66
+#: ../src/dashboard.adoc:63
 msgid ""
 "❿ Component supply:: Displays all the items that can be placed as "
 "components. See <<component-supply>>."
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:68
+#: ../src/dashboard.adoc:65
 #, no-wrap
 msgid "Navigation"
 msgstr ""
 
 #. type: #navigation
-#: ../src/dashboard.adoc:71
+#: ../src/dashboard.adoc:68
 msgid ""
 "Drag with the left mouse button to pan the view around the virtual board. "
 "The kbd:[W], kbd:[A], kbd:[S], kbd:[D] keys can also be used to move the "
@@ -203,48 +198,48 @@ msgid ""
 msgstr ""
 
 #. type: #navigation
-#: ../src/dashboard.adoc:73
+#: ../src/dashboard.adoc:70
 msgid "Scroll with the mouse wheel to zoom in/out."
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:75
+#: ../src/dashboard.adoc:72
 #, no-wrap
 msgid "Working with Components"
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:77
+#: ../src/dashboard.adoc:74
 #, no-wrap
 msgid "Holding a tuned factory gauge over an empty location"
 msgstr ""
 
 #. type: #components
-#: ../src/dashboard.adoc:81
+#: ../src/dashboard.adoc:78
 msgid ""
-"To place a component, grab a corresponding item from the inventory and click "
-"on an empty spot on the board. The xref:components.adoc[Components] page "
-"lists all items that may be placed. Notably, factory gauges need to be "
-"<<network-selector,tuned to a network>> before being placed. Placed items "
-"will be stored inside the factory controller, even when the factory "
-"controller block is mined."
+"To place a component, grab a corresponding item from the inventory or "
+"<<component-supply,component supply>>, and click on an empty spot on the "
+"board. The xref:components.adoc[Components] page lists all items that may be "
+"placed. Notably, factory gauges need to be <<network-selector,tuned to a "
+"network>> before being placed. Placed items will be stored inside the "
+"factory controller, even when the factory controller block is mined."
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:82
+#: ../src/dashboard.adoc:79
 #, no-wrap
 msgid "A just-placed factory gauge"
 msgstr ""
 
 #. type: #components
-#: ../src/dashboard.adoc:86
+#: ../src/dashboard.adoc:83
 msgid ""
 "Holding kbd:[Shift] and clicking on a component removes it from the "
 "controller and returns the item to your inventory."
 msgstr ""
 
 #. type: #components
-#: ../src/dashboard.adoc:88
+#: ../src/dashboard.adoc:85
 msgid ""
 "Either left- or right-clicking a component opens its configuration screen. "
 "To move a component, open its screen and click the image:btn-"
@@ -253,29 +248,38 @@ msgid ""
 "component, then click a new location."
 msgstr ""
 
+#. type: #components
+#: ../src/dashboard.adoc:87
+msgid ""
+"In addition to grabbing an item from the inventory or component supply, you "
+"may pick an item by middle-clicking a placed component. You may also return "
+"the held component by right-clicking."
+msgstr ""
+
 #. type: Title ===
-#: ../src/dashboard.adoc:90
+#: ../src/dashboard.adoc:89
 #, no-wrap
 msgid "Selecting Multiple Components"
 msgstr ""
 
 #. type: #selecting
-#: ../src/dashboard.adoc:93
+#: ../src/dashboard.adoc:92
 msgid ""
-"Multiple components may be selected. Hold kbd:[Ctrl] and drag with the left "
-"mouse button to select all components within a rectangular area. Selected "
-"components are indicated with a green outline. To add and remove individual "
-"components from the selection, hold kbd:[Ctrl] and left-click them."
+"Multiple components may be selected. Hold kbd:[Left Ctrl] and drag with the "
+"left mouse button to select all components within a rectangular area. "
+"Selected components are indicated with a green outline. To add and remove "
+"individual components from the selection, hold kbd:[Left Ctrl] and left-"
+"click them."
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:94
+#: ../src/dashboard.adoc:93
 #, no-wrap
 msgid "Rectangle-selecting multiple components"
 msgstr ""
 
 #. type: #selecting
-#: ../src/dashboard.adoc:98
+#: ../src/dashboard.adoc:97
 msgid ""
 "When components are selected, drag on any of them to move all selected "
 "components. Likewise, kbd:[Shift]-clicking on any of them removes all "
@@ -284,13 +288,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:100
+#: ../src/dashboard.adoc:99
 #, no-wrap
 msgid "Creating and Modifying Connections"
 msgstr ""
 
 #. type: #connections
-#: ../src/dashboard.adoc:103
+#: ../src/dashboard.adoc:102
 msgid ""
 "To create a xref:connections.adoc[connection] between a "
 "xref:connections.adoc#term-source-component[source] and a "
@@ -301,7 +305,7 @@ msgid ""
 msgstr ""
 
 #. type: #connections
-#: ../src/dashboard.adoc:105
+#: ../src/dashboard.adoc:104
 msgid ""
 "Some pairs of components may be connected by multiple types of connections, "
 "which can be selected by holding kbd:[Shift] and scrolling. Some components "
@@ -311,7 +315,7 @@ msgid ""
 msgstr ""
 
 #. type: #connections
-#: ../src/dashboard.adoc:107
+#: ../src/dashboard.adoc:106
 msgid ""
 "Connections can be removed by hovering over them and kbd:[Shift]-clicking. "
 "When multiple connections overlap, hold kbd:[Shift] and scroll while "
@@ -319,13 +323,13 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:108
+#: ../src/dashboard.adoc:107
 #, no-wrap
 msgid "Selecting overlapping connections"
 msgstr ""
 
 #. type: #connections
-#: ../src/dashboard.adoc:112
+#: ../src/dashboard.adoc:111
 msgid ""
 "Connections automatically choose paths between their 2 ends. To customize "
 "this path, select from 4 path modes by hovering over a connection and "
@@ -335,25 +339,25 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:113
+#: ../src/dashboard.adoc:112
 #, no-wrap
 msgid "Path modes"
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:117
+#: ../src/dashboard.adoc:116
 #, no-wrap
 msgid "Network Selector"
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:119
+#: ../src/dashboard.adoc:118
 #, no-wrap
 msgid "Network selector with no network"
 msgstr ""
 
 #. type: #network-selector
-#: ../src/dashboard.adoc:123
+#: ../src/dashboard.adoc:122
 msgid ""
 "Some components, such as xref:factory-gauge.adoc[factory gauges] and "
 "xref:redstone-requester.adoc[redstone requesters], need to be tuned to a "
@@ -364,13 +368,13 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:124
+#: ../src/dashboard.adoc:123
 #, no-wrap
 msgid "Network selector with a network selected"
 msgstr ""
 
 #. type: #network-selector
-#: ../src/dashboard.adoc:128
+#: ../src/dashboard.adoc:127
 msgid ""
 "With an empty cursor, scrolling with the mouse wheel selects one of the "
 "tuned networks, highlighting all components tuned to that network with a "
@@ -379,7 +383,7 @@ msgid ""
 msgstr ""
 
 #. type: #network-selector
-#: ../src/dashboard.adoc:130
+#: ../src/dashboard.adoc:129
 msgid ""
 "While holding a component in the cursor, scrolling on the network selector "
 "changes the network this component is tuned to, allowing you to quickly tune "
@@ -388,19 +392,19 @@ msgid ""
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:132
+#: ../src/dashboard.adoc:131
 #, no-wrap
 msgid "Search"
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:134
+#: ../src/dashboard.adoc:133
 #, no-wrap
 msgid "Search bar, expanded by hovering"
 msgstr ""
 
 #. type: #search
-#: ../src/dashboard.adoc:138
+#: ../src/dashboard.adoc:137
 msgid ""
 "Components placed in this factory can be searched. To do so, click the "
 "search bar or press kbd:[Ctrl+F], then enter the search terms. Search terms "
@@ -409,13 +413,13 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:139
+#: ../src/dashboard.adoc:138
 #, no-wrap
 msgid "Searching for components containing the item \"`iron ingot`\""
 msgstr ""
 
 #. type: #search
-#: ../src/dashboard.adoc:143
+#: ../src/dashboard.adoc:142
 msgid ""
 "The number of matched components are displayed on ❶. Using the previous (❷) "
 "or next (❸) button moves the viewport to focus the previous or next search "
@@ -425,13 +429,13 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:144
+#: ../src/dashboard.adoc:143
 #, no-wrap
 msgid "Moving the viewport to focus one search result"
 msgstr ""
 
 #. type: #search
-#: ../src/dashboard.adoc:148
+#: ../src/dashboard.adoc:147
 msgid ""
 "Without using special syntaxes, each [#term-bare-search-term]_bare_ search "
 "term matches the name of the component, or the name of the items the "
@@ -439,157 +443,157 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:149
+#: ../src/dashboard.adoc:148
 #, no-wrap
 msgid "Special search syntaxes"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:152
+#: ../src/dashboard.adoc:151
 #, no-wrap
 msgid "Syntax"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:154 ../src/production-orders.adoc:43
+#: ../src/dashboard.adoc:153 ../src/production-orders.adoc:43
 #, no-wrap
 msgid "Description"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:154
+#: ../src/dashboard.adoc:153
 #, no-wrap
 msgid "`@__mod__`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:155
+#: ../src/dashboard.adoc:154
 #, no-wrap
 msgid "Matches items added by a mod."
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:155
+#: ../src/dashboard.adoc:154
 #, no-wrap
 msgid "`#__tag__`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:156
+#: ../src/dashboard.adoc:155
 #, no-wrap
 msgid "Matches items with a tag."
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:156
+#: ../src/dashboard.adoc:155
 #, no-wrap
 msgid "`&__id__`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:157
+#: ../src/dashboard.adoc:156
 #, no-wrap
 msgid "Matches items with an ID."
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:157
+#: ../src/dashboard.adoc:156
 #, no-wrap
 msgid "`-__term__`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:158
+#: ../src/dashboard.adoc:157
 #, no-wrap
 msgid "Negates a search term."
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:158
+#: ../src/dashboard.adoc:157
 #, no-wrap
 msgid "`_a_ \\"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:158
+#: ../src/dashboard.adoc:157
 #, no-wrap
 msgid "_b_`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:159
+#: ../src/dashboard.adoc:158
 #, no-wrap
 msgid "Matches either search term."
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:159
+#: ../src/dashboard.adoc:158
 #, no-wrap
 msgid "`\"__two words__\"`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:160
+#: ../src/dashboard.adoc:159
 #, no-wrap
 msgid "Encapsulating a search term containing spaces."
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:160
+#: ../src/dashboard.adoc:159
 #, no-wrap
 msgid "`!component:__name__`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:161
+#: ../src/dashboard.adoc:160
 #, no-wrap
 msgid "Matches component with ID or name. Also causes <<term-bare-search-term,bare>> terms to match only item names."
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:161
+#: ../src/dashboard.adoc:160
 #, no-wrap
 msgid "`!#__address__`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:162
+#: ../src/dashboard.adoc:161
 #, no-wrap
 msgid "Matches component containing an address."
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:162
+#: ../src/dashboard.adoc:161
 #, no-wrap
 msgid "`!unsatisfied`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:163
+#: ../src/dashboard.adoc:162
 #, no-wrap
 msgid "Matches xref:factory-gauge.adoc[factory gauges] whose xref:factory-gauge.adoc#term-storage-amount[storage amount] is below target."
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:163
+#: ../src/dashboard.adoc:162
 #, no-wrap
 msgid "`!promised`"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:164
+#: ../src/dashboard.adoc:163
 #, no-wrap
 msgid "Matches xref:factory-gauge.adoc[factory gauges] with promises."
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:167
+#: ../src/dashboard.adoc:166
 #, no-wrap
 msgid "Additional Interactions"
 msgstr ""
 
 #. type: #additional-interactions
-#: ../src/dashboard.adoc:170
+#: ../src/dashboard.adoc:169
 msgid ""
 "Some components, like the xref:redstone-link.adoc[redstone link], have modes "
 "of operation that can be switched either by pressing the kbd:[F] key while "
@@ -597,215 +601,244 @@ msgid ""
 msgstr ""
 
 #. type: #additional-interactions
-#: ../src/dashboard.adoc:172
+#: ../src/dashboard.adoc:171
 msgid ""
 "Each factory gauge displays a label, providing relevant information (e.g. "
 "items in stock) at a glance. When the labels become distracting or obstruct "
-"other components, they can be hidden by pressing kbd:[Alt]. Then only the "
-"label of the hovered component is displayed. Press kbd:[Alt] again to show "
-"all labels."
+"other components, they can be hidden by pressing kbd:[Left Alt]. Then only "
+"the label of the hovered component is displayed. Press kbd:[Left Alt] again "
+"to show all labels."
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:174
+#: ../src/dashboard.adoc:173
 #, no-wrap
 msgid "Summary of interactions additional to <<table-interaction-basic>>"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:178
+#: ../src/dashboard.adoc:177
 #, no-wrap
 msgid "Move component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:180
+#: ../src/dashboard.adoc:179
 #, no-wrap
 msgid "kbd:[Q] on component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:181
+#: ../src/dashboard.adoc:180
 #, no-wrap
-msgid "Rectangle select"
+msgid "Pick component"
+msgstr ""
+
+#. type: Table
+#: ../src/dashboard.adoc:182
+#, no-wrap
+msgid "Middle click"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:183
 #, no-wrap
-msgid "kbd:[Ctrl] + Drag with left mouse button"
+msgid "Return held component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:184
+#: ../src/dashboard.adoc:185
 #, no-wrap
-msgid "Add to selection"
+msgid "Right click"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:186
 #, no-wrap
-msgid "kbd:[Ctrl] + Click component"
+msgid "Rectangle select"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:188
 #, no-wrap
-msgid "Remove from selection"
+msgid "kbd:[Left Ctrl] + Drag with left mouse button"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:189
 #, no-wrap
-msgid "Move selected components"
+msgid "Add to selection"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:191
 #, no-wrap
-msgid "Drag on a selected component"
+msgid "kbd:[Left Ctrl] + Click component"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:192
+#: ../src/dashboard.adoc:193
 #, no-wrap
-msgid "Remove selected components"
+msgid "Remove from selection"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:194
 #, no-wrap
-msgid "kbd:[Shift] + Click on a selected component"
+msgid "Move selected components"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:195
+#: ../src/dashboard.adoc:196
 #, no-wrap
-msgid "Create connection"
+msgid "Drag on a selected component"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:197
 #, no-wrap
-msgid "kbd:[C] on component"
+msgid "Remove selected components"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:198
+#: ../src/dashboard.adoc:199
 #, no-wrap
-msgid "Select overlapping connection"
+msgid "kbd:[Shift] + Click on a selected component"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:200
 #, no-wrap
+msgid "Create connection"
+msgstr ""
+
+#. type: Table
+#: ../src/dashboard.adoc:202
+#, no-wrap
+msgid "kbd:[C] on component"
+msgstr ""
+
+#. type: Table
+#: ../src/dashboard.adoc:203
+#, no-wrap
+msgid "Select overlapping connection"
+msgstr ""
+
+#. type: Table
+#: ../src/dashboard.adoc:205
+#, no-wrap
 msgid "kbd:[Shift] + Scroll"
-msgstr ""
-
-#. type: Table
-#: ../src/dashboard.adoc:201
-#, no-wrap
-msgid "Remove connection"
-msgstr ""
-
-#. type: Table
-#: ../src/dashboard.adoc:204
-#, no-wrap
-msgid "Change connection shape"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:206
 #, no-wrap
-msgid "kbd:[R] on component or connection"
-msgstr ""
-
-#. type: Table
-#: ../src/dashboard.adoc:207
-#, no-wrap
-msgid "Change component mode"
+msgid "Remove connection"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:209
 #, no-wrap
-msgid "kbd:[F] on component"
+msgid "Change connection shape"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:210
+#: ../src/dashboard.adoc:211
 #, no-wrap
-msgid "Tune item to network"
+msgid "kbd:[R] on component or connection"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:212
 #, no-wrap
-msgid "Hold item + kbd:[Shift] + Scroll"
+msgid "Change component mode"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:213
+#: ../src/dashboard.adoc:214
 #, no-wrap
-msgid "Toggle gauge labels"
+msgid "kbd:[F] on component"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:215
 #, no-wrap
-msgid "kbd:[Alt]"
+msgid "Tune item to network"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:216
+#: ../src/dashboard.adoc:217
 #, no-wrap
-msgid "Activate search"
+msgid "Hold item + kbd:[Shift] + Scroll"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:218
 #, no-wrap
-msgid "kbd:[Ctrl+F]"
+msgid "Toggle gauge labels"
 msgstr ""
 
 #. type: Table
-#: ../src/dashboard.adoc:219
+#: ../src/dashboard.adoc:220
 #, no-wrap
-msgid "Previous search result"
+msgid "kbd:[Left Alt]"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:221
 #, no-wrap
-msgid "kbd:[Shift+Enter]"
-msgstr ""
-
-#. type: Table
-#: ../src/dashboard.adoc:222
-#, no-wrap
-msgid "Next search result"
+msgid "Activate search"
 msgstr ""
 
 #. type: Table
 #: ../src/dashboard.adoc:223
 #, no-wrap
+msgid "kbd:[Ctrl+F]"
+msgstr ""
+
+#. type: Table
+#: ../src/dashboard.adoc:224
+#, no-wrap
+msgid "Previous search result"
+msgstr ""
+
+#. type: Table
+#: ../src/dashboard.adoc:226
+#, no-wrap
+msgid "kbd:[Shift+Enter]"
+msgstr ""
+
+#. type: Table
+#: ../src/dashboard.adoc:227
+#, no-wrap
+msgid "Next search result"
+msgstr ""
+
+#. type: Table
+#: ../src/dashboard.adoc:228
+#, no-wrap
 msgid "kbd:[Enter]"
 msgstr ""
 
+#. type: TIP
+#: ../src/dashboard.adoc:232
+msgid "Some of the controls can be changed in _Options--​Controls--​Key Binds_."
+msgstr ""
+
 #. type: Title ==
-#: ../src/dashboard.adoc:226
+#: ../src/dashboard.adoc:234
 #, no-wrap
 msgid "Component Supply"
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:228
+#: ../src/dashboard.adoc:236
 #, no-wrap
 msgid "Component supply"
 msgstr ""
 
 #. type: #component-supply
-#: ../src/dashboard.adoc:232
+#: ../src/dashboard.adoc:240
 msgid ""
 "The player inventory can be switched with the component supply. The "
 "component supply displays all items that can be placed as components, and "
@@ -814,7 +847,7 @@ msgid ""
 msgstr ""
 
 #. type: #component-supply
-#: ../src/dashboard.adoc:234
+#: ../src/dashboard.adoc:242
 msgid ""
 "When collapsed, only a hotbar of 9 components can be displayed at a time. "
 "Click image:btn-inventory-expand.png[the expand button,18,18] to display all "
@@ -824,13 +857,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ===
-#: ../src/dashboard.adoc:236
+#: ../src/dashboard.adoc:244
 #, no-wrap
 msgid "Supplying from Adjacent Containers"
 msgstr ""
 
 #. type: #component-supply-use-container
-#: ../src/dashboard.adoc:239
+#: ../src/dashboard.adoc:247
 msgid ""
 "Clicking the image:btn-use-container.png[,18,18] \"`Use adjacent "
 "containers`\" button allows the component supply of this factory controller "
@@ -839,7 +872,7 @@ msgid ""
 msgstr ""
 
 #. type: #component-supply-use-container
-#: ../src/dashboard.adoc:241
+#: ../src/dashboard.adoc:249
 msgid ""
 "When \"`Use adjacent containers`\" is enabled, placing components from the "
 "component supply prioritizes deducting items from the containers over the "
@@ -851,13 +884,13 @@ msgid ""
 msgstr ""
 
 #. type: Title ==
-#: ../src/dashboard.adoc:243
+#: ../src/dashboard.adoc:251
 #, no-wrap
 msgid "Indicators [[notices]]"
 msgstr ""
 
 #. type: #indicator
-#: ../src/dashboard.adoc:246
+#: ../src/dashboard.adoc:254
 msgid ""
 "When a xref:factory-gauge.adoc[factory gauge] is tuned to a network that "
 "contains stock links in unloaded chunks, the gauge stops functioning and "
@@ -868,7 +901,7 @@ msgid ""
 msgstr ""
 
 #. type: Block title
-#: ../src/dashboard.adoc:247
+#: ../src/dashboard.adoc:255
 #, no-wrap
 msgid "Indicator about unloaded stock links"
 msgstr ""

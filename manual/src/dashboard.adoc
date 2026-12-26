@@ -27,9 +27,6 @@ s| Remove component
 | kbd:[Shift] + Click
 |===
 
-[TIP]
-Most of the controls can be changed in _Options--Controls--Key Binds_.
-
 [#ui-overview]
 == UI Overview
 
@@ -77,7 +74,7 @@ Scroll with the mouse wheel to zoom in/out.
 .Holding a tuned factory gauge over an empty location
 image::dashboard-place-component.png[ ,76,77]
 
-To place a component, grab a corresponding item from the inventory and click on an empty spot on the board. The xref:components.adoc[Components] page lists all items that may be placed. Notably, factory gauges need to be <<network-selector,tuned to a network>> before being placed. Placed items will be stored inside the factory controller, even when the factory controller block is mined.
+To place a component, grab a corresponding item from the inventory or <<component-supply,component supply>>, and click on an empty spot on the board. The xref:components.adoc[Components] page lists all items that may be placed. Notably, factory gauges need to be <<network-selector,tuned to a network>> before being placed. Placed items will be stored inside the factory controller, even when the factory controller block is mined.
 
 .A just-placed factory gauge
 image::gauge-empty.png[ ,70,67]
@@ -86,10 +83,12 @@ Holding kbd:[Shift] and clicking on a component removes it from the controller a
 
 Either left- or right-clicking a component opens its configuration screen. To move a component, open its screen and click the image:btn-relocate.png[,18,18] "relocate" button, then click on a new location for the component. Alternatively, press the kbd:[Q] key while hovering the component, then click a new location.
 
+In addition to grabbing an item from the inventory or component supply, you may pick an item by middle-clicking a placed component. You may also return the held component by right-clicking.
+
 [#selecting]
 === Selecting Multiple Components
 
-Multiple components may be selected. Hold kbd:[Ctrl] and drag with the left mouse button to select all components within a rectangular area. Selected components are indicated with a green outline. To add and remove individual components from the selection, hold kbd:[Ctrl] and left-click them.
+Multiple components may be selected. Hold kbd:[Left Ctrl] and drag with the left mouse button to select all components within a rectangular area. Selected components are indicated with a green outline. To add and remove individual components from the selection, hold kbd:[Left Ctrl] and left-click them.
 
 .Rectangle-selecting multiple components
 image::dashboard-rect-select.png[ ,340,188]
@@ -168,7 +167,7 @@ Without using special syntaxes, each [#term-bare-search-term]_bare_ search term 
 
 Some components, like the xref:redstone-link.adoc[redstone link], have modes of operation that can be switched either by pressing the kbd:[F] key while hovering over them in the dashboard, or through their configuration UI.
 
-Each factory gauge displays a label, providing relevant information (e.g. items in stock) at a glance. When the labels become distracting or obstruct other components, they can be hidden by pressing kbd:[Alt]. Then only the label of the hovered component is displayed. Press kbd:[Alt] again to show all labels.
+Each factory gauge displays a label, providing relevant information (e.g. items in stock) at a glance. When the labels become distracting or obstruct other components, they can be hidden by pressing kbd:[Left Alt]. Then only the label of the hovered component is displayed. Press kbd:[Left Alt] again to show all labels.
 
 [#table-interaction-summary]
 .Summary of interactions additional to <<table-interaction-basic>>
@@ -177,11 +176,17 @@ Each factory gauge displays a label, providing relevant information (e.g. items 
 s| Move component
 | kbd:[Q] on component
 
+s| Pick component
+| Middle click
+
+s| Return held component
+| Right click
+
 s| Rectangle select
-| kbd:[Ctrl] + Drag with left mouse button
+| kbd:[Left Ctrl] + Drag with left mouse button
 
 s| Add to selection
-.2+| kbd:[Ctrl] + Click component
+.2+| kbd:[Left Ctrl] + Click component
 
 s| Remove from selection
 
@@ -210,7 +215,7 @@ s| Tune item to network
 | Hold item + kbd:[Shift] + Scroll
 
 s| Toggle gauge labels
-| kbd:[Alt]
+| kbd:[Left Alt]
 
 s| Activate search
 | kbd:[Ctrl+F]
@@ -221,6 +226,9 @@ s| Previous search result
 s| Next search result
 | kbd:[Enter]
 |===
+
+[TIP]
+Some of the controls can be changed in _Options--​Controls--​Key Binds_.
 
 [#component-supply]
 == Component Supply
