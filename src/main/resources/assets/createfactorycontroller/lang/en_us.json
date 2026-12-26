@@ -258,6 +258,7 @@
   "createfactorycontroller.gui.blueprint.place": "Place",
   "createfactorycontroller.gui.blueprint.edit": "Edit",
   "createfactorycontroller.gui.blueprint.empty_library": "No saved blueprints",
+  "createfactorycontroller.gui.blueprint.empty_library_hint": "%1$s + drag to select, then click %2$s",
   "createfactorycontroller.gui.blueprint.dimension": "Dimension: %1$s",
   "createfactorycontroller.gui.blueprint.description": "Description:",
   "createfactorycontroller.gui.blueprint.saved": "Saved: %1$s",

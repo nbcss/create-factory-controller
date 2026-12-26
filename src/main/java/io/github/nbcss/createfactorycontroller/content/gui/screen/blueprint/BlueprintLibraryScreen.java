@@ -6,6 +6,7 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.gui.AllIcons;
 import org.anti_ad.mc.ipn.api.IPNIgnore;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
+import io.github.nbcss.createfactorycontroller.CreateFactoryControllerClient;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
 import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintPlacement;
 import io.github.nbcss.createfactorycontroller.content.blueprint.BlueprintStorage;
@@ -144,7 +145,7 @@ public class BlueprintLibraryScreen extends ControllerOverlayScreen {
     }
 
     private int contentHeight() {
-        if (blueprints.isEmpty()) return ENTRY_MARGIN * 2 + font.lineHeight;
+        if (blueprints.isEmpty()) return ENTRY_MARGIN * 2 + font.lineHeight * (2 + emptyHint().size());
         return ENTRY_MARGIN * 2 + blueprints.size() * ENTRY_H
                 + Math.max(0, blueprints.size() - 1) * ENTRY_GAP;
     }
@@ -326,12 +327,24 @@ public class BlueprintLibraryScreen extends ControllerOverlayScreen {
         }
     }
 
+    /** Built per call: the key name follows live rebinds. */
+    private List<FormattedCharSequence> emptyHint() {
+        return font.split(Component.translatable("createfactorycontroller.gui.blueprint.empty_library_hint",
+                        CreateFactoryControllerClient.SELECTION_MODE.getTranslatedKeyMessage(),
+                        Component.translatable("createfactorycontroller.gui.blueprint.save_blueprint"))
+                .withStyle(ChatFormatting.GRAY), ENTRY_W);
+    }
+
     private void renderContent(GuiGraphics gfx, int mouseX, int mouseY, float partialTick, float currentScroll) {
         int top = viewportY + ENTRY_MARGIN - (int) currentScroll;
         if (blueprints.isEmpty()) {
             Component emptyMessage = Component.translatable("createfactorycontroller.gui.blueprint.empty_library");
             gfx.drawString(font, emptyMessage, panelX + (PANEL_W - font.width(emptyMessage)) / 2,
-                    top, 0xFFFFFF, false);
+                    top, 0xFFFFFF, true);
+            List<FormattedCharSequence> hint = emptyHint();
+            for (int i = 0; i < hint.size(); i++)
+                gfx.drawString(font, hint.get(i), panelX + (PANEL_W - font.width(hint.get(i))) / 2,
+                        top + font.lineHeight * (2 + i), 0xFFFFFF, true);
             return;
         }
         entryWidgets.forEach(widget -> widget.render(gfx, mouseX, mouseY, partialTick));
