@@ -42,6 +42,7 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.deployer.panel.client.HostedPanelClient;
 import net.liukrast.deployer.lib.helper.ClientRegisterHelpers;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
@@ -125,8 +126,10 @@ public class CreateFactoryControllerClient {
         ClientSettings.load();
         event.enqueueWork(() -> {
             // Deployer is optional: only register the keeper TAB when it's present
-            if (DeployerCompat.isLoaded())
+            if (DeployerCompat.isLoaded()) {
                 ClientRegisterHelpers.registerStockKeeperTab(ProductionOrdersTab::new);
+                HostedPanelClient.register();
+            }
             CFCItems.onClientSetup();
             PonderIndex.addPlugin(new CfcPonderPlugin());
             RegisterGaugeScreenStylesEvent styles = new RegisterGaugeScreenStylesEvent();

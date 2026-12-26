@@ -194,7 +194,7 @@ public final class ConnectionResolver {
         ConnectionCapability sinkPort = portOf(sink, type);
         if (sourcePort == null || sinkPort == null || !sourcePort.role().canSource() || !sinkPort.role().canSink())
             return ValidationResult.fail(() -> cannotConnect(source, sink));
-        ValidationResult vr = source.validateAsSource(type, sink);
+        ValidationResult vr = source.validateAsSource(type.sourceType(), sink);
         if (vr.isSuccess()) vr = sink.validateAsSink(type, source);
         if (vr.isSuccess() && rejectExisting && alreadyConnected(source, sink, type))
             vr = ValidationResult.fail(() -> Component.translatable("createfactorycontroller.connection.already_connected")
@@ -213,6 +213,17 @@ public final class ConnectionResolver {
     /** {@code c}'s port (role + order scores) for {@code type}, or null if it has no such port. */
     @Nullable
     private static ConnectionCapability portOf(VirtualComponentBehaviour c, Connection.Type type) {
+        ConnectionCapability direct = declaredPort(c, type);
+        if (type.sourceType().equals(type)) return direct;
+        ConnectionCapability derived = declaredPort(c, type.sourceType());
+        if (derived == null || !derived.role().canSource()) return direct;
+        return direct == null
+                ? new ConnectionCapability(type, ConnectionCapability.Role.SOURCE, derived.sourceOrder())
+                : new ConnectionCapability(type, ConnectionCapability.Role.BOTH, derived.sourceOrder(), direct.sinkOrder());
+    }
+
+    @Nullable
+    private static ConnectionCapability declaredPort(VirtualComponentBehaviour c, Connection.Type type) {
         for (ConnectionCapability p : c.ports())
             if (type.equals(p.type())) return p;
         return null;

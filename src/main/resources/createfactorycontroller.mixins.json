@@ -13,7 +13,9 @@
     "RequestPromiseQueueMixin",
     "SendPackageMixin",
     "StockTickerBlockEntityMixin",
-    "TunablePortableTickerSendOrderMixin"
+    "TunablePortableTickerSendOrderMixin",
+    "panel.AbstractPanelBehaviourMixin",
+    "panel.BlockEntityConfigurationPacketMixin"
   ],
   "client": [
     "AddressEditBoxAccessor",
@@ -22,7 +24,10 @@
     "EmiScreenManagerMixin",
     "FontAccessor",
     "GuiGraphicsInvoker",
-    "StockKeeperRequestScreenMixin"
+    "StockKeeperRequestScreenMixin",
+    "panel.BasicPanelScreenMixin",
+    "panel.FactoryPanelBehaviourMixin",
+    "panel.MinecraftMixin"
   ],
   "refmap": "createfactorycontroller.refmap.json"
 }
