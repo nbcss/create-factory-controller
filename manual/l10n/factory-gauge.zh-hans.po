@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 01:56+1100\n"
-"PO-Revision-Date: 2026-12-16 11:47+0000\n"
+"PO-Revision-Date: 2026-12-26 14:59+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/factory-gauge/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -56,10 +56,8 @@ msgstr "放置仪表与设置监测对象"
 
 #. type: #place-set-item
 #: ../src/factory-gauge.adoc:13
-#, fuzzy
-#| msgid "Factory gauges need to be tuned to a logistics network before being placed in a factory controller. To do so, either interact with a stock link in the game world with the gauge in hand, or use the xref:dashboard.adoc#network-selector[network selector] in the dashboard UI to tune to a network that is already tuned to by another gauge in the factory controller."
 msgid "Factory gauges need to be tuned to a logistics network before being placed in a factory controller. To do so, either interact with a stock link in the game world with the item in hand, or use the xref:dashboard.adoc#network-selector[network selector] in the dashboard UI."
-msgstr "工厂仪表必须先设定物流网络，才能放入工厂控制台。可以手持仪表与世界中的仓储链接站交互，也可以使用控制台界面中的xref:dashboard.adoc#network-selector[网络选择器]，将其设定为控制台内其他仪表已经使用的网络。"
+msgstr "工厂仪表必须先设定物流网络，才能放入工厂控制台。可以手持物品与世界中的仓储链接站交互，也可以使用控制台界面中的xref:dashboard.adoc#network-selector[网络选择器]。"
 
 #. type: #place-set-item
 #: ../src/factory-gauge.adoc:15
@@ -188,10 +186,8 @@ msgstr "基础生产"
 
 #. type: #basic-production
 #: ../src/factory-gauge.adoc:85
-#, fuzzy
-#| msgid "Beyond monitoring storage, the most basic usage of a factory gauge is to represent a recipe to produce an item, for example, smelting 1 raw iron into 1 iron ingot. The type of the output is the same as its <<term-monitored-item,monitored item>>. To define an ingredient, connect this gauge with another factory gauge monitoring some item, referred to as an [#term-ingredient-gauge]_ingredient gauge_ of this [#term-consumer-gauge]_consumer gauge_."
 msgid "Beyond monitoring storage, the most basic usage of a factory gauge is to represent a recipe to produce an item, for example, smelting 1 raw iron into 1 iron ingot. The type of the output is the same as its <<term-monitored-item,monitored item>>. To define an ingredient, use a xref:connections.adoc#logistics-connection[logistics connection] to connect this gauge as the xref:connections.adoc#term-sink-component[sink], and another factory gauge monitoring some item as the xref:connections.adoc#term-source-component[source]. The other gauge is referred to as an [#term-ingredient-gauge]_ingredient gauge_ of this [#term-consumer-gauge]_consumer gauge_."
-msgstr "除了监测库存外，工厂仪表最基础的用途是表示一条物品生产配方。例如使用 1 个粗铁生产 1 个铁锭。产物类型与<<term-monitored-item,被监测物品>>等同。为指定原材料，需要将该仪表连接到其他正在监测物品的工厂仪表，后者被称为此[#term-consumer-gauge]__消费端仪表__的[#term-ingredient-gauge]__材料仪表__。"
+msgstr "除了监测库存外，工厂仪表最基础的用途是表示一条物品生产配方。例如使用 1 个粗铁生产 1 个铁锭。产物类型与<<term-monitored-item,被监测物品>>等同。为指定原材料，需要使用xref:connections.adoc#logistics-connection[物流连接]将该仪表作为xref:connections.adoc#term-sink-component[汇]，与其他正在监测物品的工厂仪表作为xref:connections.adoc#term-source-component[源]进行连接，后者被称为此[#term-consumer-gauge]__消费端仪表__的[#term-ingredient-gauge]__材料仪表__。"
 
 #. type: #basic-production
 #: ../src/factory-gauge.adoc:87
@@ -685,10 +681,8 @@ msgstr "控制信号"
 
 #. type: #redstone
 #: ../src/factory-gauge.adoc:289
-#, fuzzy
-#| msgid "A factory gauge can be connected to some other components via redstone connections, such as with xref:electron-tube.adoc[logical tubes] and xref:redstone-link.adoc[redstone links]. When connected as the source, it outputs a redstone signal when the <<term-storage-amount,storage amount>> is equal to or greater than the target amount. When connected as the sink, the factory gauge is disabled when it is powered by redstone."
 msgid "A factory gauge can be connected to other components via xref:connections.adoc#redstone-connection[redstone connections]. When connected as the xref:connections.adoc#term-source-component[source], it powers the outgoing redstone connections when the <<term-storage-amount,storage amount>> is equal to or greater than the target amount. When connected as the xref:connections.adoc#term-sink-component[sink], the factory gauge is disabled when it is xref:connections.adoc#term-powered-by-redstone[powered by redstone]."
-msgstr "工厂仪表可通过红石连接与xref:electron-tube.adoc[逻辑管]、xref:redstone-link.adoc[无线红石信号终端]等组件连接。作为红石连接的源头端时，当<<term-storage-amount,库存数量>>大于或等于目标数量，工厂仪表会输出红石信号。作为红石连接的目标端时，工厂仪表收到红石信号后会暂停工作。"
+msgstr "工厂仪表可通过xref:connections.adoc#redstone-connection[红石连接]与其他组件连接。作为红石连接的xref:connections.adoc#term-source-component[源]时，若<<term-storage-amount,库存数量>>大于或等于目标数量，工厂仪表会充能其出向的红石连接。作为红石连接的xref:connections.adoc#term-sink-component[汇]时，工厂仪表将在xref:connections.adoc#term-powered-by-redstone[被红石充能]时暂停工作。"
 
 #. type: Block title
 #: ../src/factory-gauge.adoc:290
@@ -698,8 +692,6 @@ msgstr "因输入红石信号而暂停、同时又输出红石信号的仪表"
 
 #. type: #redstone
 #: ../src/factory-gauge.adoc:294
-#, fuzzy
-#| msgid "Additionally, when a factory controller block is redstone-powered, all factory gauges inside are disabled."
 msgid "Additionally, when a factory controller block is powered by redstone, all factory gauges inside are disabled."
 msgstr "此外，工厂控制台方块本身被红石充能时，内部的所有工厂仪表都会暂停工作。"
 
@@ -711,10 +703,8 @@ msgstr "数字连接"
 
 #. type: #number-connection
 #: ../src/factory-gauge.adoc:299
-#, fuzzy
-#| msgid "A factory gauge can also be connected to other components via number connections, such as with xref:arithmetic-tube.adoc[arithmetic tubes]. When connected as the source, it outputs the <<term-storage-amount,storage amount>>. When connected as the sink, the input number is rounded down, and sets the target stock amount. Numbers from multiple input connections are added before rounding."
 msgid "A factory gauge can also be connected to other components via xref:connections.adoc#number-connection[number connections]. When connected as the xref:connections.adoc#term-source-component[source], it outputs the <<term-storage-amount,storage amount>>. When connected as the xref:connections.adoc#term-sink-component[sink], the input number is rounded down, and sets the target stock amount. Numbers from multiple xref:connections.adoc#term-incoming-connection[incoming connections] are added before rounding."
-msgstr "工厂仪表也可以通过数字连接与其他组件连接，例如xref:arithmetic-tube.adoc[算术管]。作为连接的源头端时，输出<<term-storage-amount,库存数量>>。作为目标端时，输入值将在向下取整后设置目标库存量。多个输入数值在取整前会相加。"
+msgstr "工厂仪表也可以通过xref:connections.adoc#number-connection[数字连接]与其他组件连接。作为连接的xref:connections.adoc#term-source-component[源]时，输出<<term-storage-amount,库存数量>>。作为xref:connections.adoc#term-sink-component[汇]时，输入值将在向下取整后设置目标库存量。来自多个xref:connections.adoc#term-incoming-connection[入向连接]的数值在取整前会相加。"
 
 #. type: Block title
 #: ../src/factory-gauge.adoc:300
@@ -726,7 +716,7 @@ msgstr "将木棍的目标库存数量设定为铁锭的库存数量"
 #: ../src/factory-gauge.adoc:304
 #, no-wrap
 msgid "Other Resources"
-msgstr ""
+msgstr "其他资源"
 
 #. type: Title ===
 #: ../src/factory-gauge.adoc:307
@@ -832,24 +822,19 @@ msgstr "流体不包含 NBT 数据，因此在监测流体时，“忽略 NBT”
 
 #. type: Plain text
 #: ../src/factory-gauge.adoc:340
-#, fuzzy
-#| msgid "When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold kbd:[Shift] while scrolling to adjust by 10 mB, or hold kbd:[Ctrl] while scrolling to adjust by 1 mB. The output is limited to 64 B per batch."
 msgid "When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold kbd:[Shift] to adjust by 10 mB, or hold kbd:[Ctrl] to adjust by 1 mB. The output of a <<term-recipe,recipe>> is limited to 64 B."
-msgstr "将流体作为原材料或产物时，在对应槽位上滚动默认以 1 B 为单位调整，按住 kbd:[Shift] 滚动以 10 mB 为单位调整，按住 kbd:[Ctrl] 滚动以 1 mB 为单位调整。每批产物流体最多为 64 B。"
+msgstr "将流体作为原材料或产物时，在对应槽位上滚动默认以 1 B 为单位调整，按住 kbd:[Shift] 以 10 mB 为单位调整，按住 kbd:[Ctrl] 以 1 mB 为单位调整。一个<<term-recipe,配方>>中的输出流体最多为 64 B。"
 
 #. type: Title ===
 #: ../src/factory-gauge.adoc:342
-#, fuzzy, no-wrap
-#| msgid "Fluid Transport"
+#, no-wrap
 msgid "Gas Transport"
-msgstr "流体运输"
+msgstr "气体运输"
 
 #. type: #gas
 #: ../src/factory-gauge.adoc:345
-#, fuzzy
-#| msgid "When using a fluid as an ingredient or output, scrolling on the ingredient or output UI adjusts the amount by 1 B. Hold kbd:[Shift] while scrolling to adjust by 10 mB, or hold kbd:[Ctrl] while scrolling to adjust by 1 mB. The output is limited to 64 B per batch."
 msgid "When you have Create: Crafted Beginning installed, its gas factory gauge can be placed in factory controllers. Scrolling on a gas ingredient or output UI adjusts the amount by 1 kGU. Hold kbd:[Shift] to adjusts 10 GU, or hold kbd:[Ctrl] to adjust by 1 GU. The output of a <<term-recipe,recipe>> is limited to 1 MGU."
-msgstr "将流体作为原材料或产物时，在对应槽位上滚动默认以 1 B 为单位调整，按住 kbd:[Shift] 滚动以 10 mB 为单位调整，按住 kbd:[Ctrl] 滚动以 1 mB 为单位调整。每批产物流体最多为 64 B。"
+msgstr "当《机械动力：机巧新生》被安装时，其提供的气体工厂仪表将可被放置于工厂控制台中。在包含气体的材料和输出槽位上滚动默认以 1 kGU 为单位调整，按住 kbd:[Shift] 以 10 kGU 为单位调整，按住 kbd:[Ctrl] 以 1 GU 为单位调整。一个<<term-recipe,配方>>中的产物气体最多为 1 MGU。"
 
 #. type: Title ==
 #: ../src/factory-gauge.adoc:347
@@ -869,7 +854,5 @@ msgstr "带有不同 NBT 数据的物品无法互相堆叠。因此，当一个<
 
 #. type: #ignore-data
 #: ../src/factory-gauge.adoc:353
-#, fuzzy
-#| msgid "If either <<crafting,mechanical crafting>> or <<arrange-ingredient,custom arrangement>> is enabled, the behaviour is different. Each item stack defined in the recipe must consist of items with identical NBT data. For a unique set of NBT data possessed by N items in storage, items with this set of NBT data are only sent if N is sufficient to fill one ingredient stack."
 msgid "If either <<crafting,mechanical crafting>> or <<ingredient-arrange,custom arrangement>> is enabled, the behaviour is different. Each item stack defined in the recipe must consist of items with identical NBT data. For a unique set of NBT data possessed by N items in storage, items with this set of NBT data are only sent if N is sufficient to fill one ingredient stack."
-msgstr "如果启用了<<crafting,动力合成>>或<<arrange-ingredient,自定义布局>>，行为则会有所不同。配方中定义的每组物品都必须由具有相同 NBT 数据的物品组成。对于库存中的每种被 N 个物品所持有的 NBT 数据，只有当 N 足以填满配方中的一组材料时，这些物品才会被发送。"
+msgstr "如果启用了<<crafting,动力合成>>或<<ingredient-arrange,自定义布局>>，行为则会有所不同。配方中定义的每组物品都必须由具有相同 NBT 数据的物品组成。对于库存中的每种被 N 个物品所持有的 NBT 数据，只有当 N 足以填满配方中的一组材料时，这些物品才会被发送。"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 01:56+1100\n"
-"PO-Revision-Date: 2026-12-13 16:42+0000\n"
+"PO-Revision-Date: 2026-12-26 07:05+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/home/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -26,9 +26,9 @@ msgstr "xref:factory-gauge.adoc[工厂仪表]"
 
 #. type: #manual-toc
 #: ../src/components.adoc:34 ../src/index.adoc:27
-#, fuzzy, no-wrap
+#, no-wrap
 msgid "xref:redstone-requester.adoc[Redstone Requester]"
-msgstr "xref:redstone-link.adoc[无线红石信号终端]"
+msgstr "xref:redstone-requester.adoc[红石请求器]"
 
 #. type: #manual-toc
 #: ../src/components.adoc:39 ../src/index.adoc:28
@@ -97,17 +97,13 @@ msgstr "xref:components.adoc[可放置组件]"
 
 #. type: #manual-toc
 #: ../src/index.adoc:31
-#, fuzzy
-#| msgid "xref:components.adoc[Components]"
 msgid "xref:simple-redstone-components.adoc[Simple Redstone Components]"
-msgstr "xref:components.adoc[可放置组件]"
+msgstr "xref:simple-redstone-components.adoc[简单红石组件]"
 
 #. type: #manual-toc
 #: ../src/index.adoc:32
-#, fuzzy
-#| msgid "xref:components.adoc[Components]"
 msgid "xref:connections.adoc[Connections]"
-msgstr "xref:components.adoc[可放置组件]"
+msgstr "xref:connections.adoc[连接]"
 
 #. type: #manual-toc
 #: ../src/index.adoc:33

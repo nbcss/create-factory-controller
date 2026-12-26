@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-26 14:53+1100\n"
-"PO-Revision-Date: 2026-12-16 11:47+0000\n"
+"PO-Revision-Date: 2026-12-26 15:08+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/dashboard/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -145,36 +145,28 @@ msgstr "❺ 缩放指示:: 显示当前缩放比例。"
 
 #. type: #ui-overview
 #: ../src/dashboard.adoc:51
-#, fuzzy
-#| msgid "Redstone links placed in factory controllers"
 msgid "❻ Search bar:: Search the components placed in this factory controller. See <<search>>."
-msgstr "在工厂控制台中放置的无线红石信号终端"
+msgstr "❻ 搜索栏:: 搜索放置于此工厂控制台中的组件。参见<<search>>。"
 
 #. type: #ui-overview
 #: ../src/dashboard.adoc:54
-#, fuzzy
-#| msgid "❻ Settings button:: Opens the settings screen."
 msgid "❼ Settings button:: Opens the settings screen."
-msgstr "❻ 设置按钮:: 打开设置界面。"
+msgstr "❼ 设置按钮:: 打开设置界面。"
 
 #. type: #ui-overview
 #: ../src/dashboard.adoc:57
-#, fuzzy
-#| msgid "❼ Blueprints button:: Opens the blueprint library. See xref:blueprint.adoc[Blueprint]."
 msgid "❽ Blueprints button:: Opens the blueprint library. See xref:blueprint.adoc[Blueprint]."
-msgstr "❼ 蓝图按钮:: 打开蓝图库，参见xref:blueprint.adoc[蓝图]。"
+msgstr "❽ 蓝图按钮:: 打开蓝图库，参见xref:blueprint.adoc[蓝图]。"
 
 #. type: #ui-overview
 #: ../src/dashboard.adoc:60
-#, fuzzy
-#| msgid "❽ Player inventory:: Shows the player inventory. Only the 9 hotbar slots are shown by default. Click the \"+\" button to expand the other 27 slots."
 msgid "❾ Player inventory:: Shows the player inventory. Only the 9 hotbar slots are shown by default. Click image:btn-inventory-expand.png[the expand button,18,18] to expand the other 27 slots."
-msgstr "❽ 玩家物品栏:: 显示玩家持有的物品。默认只显示快捷栏的 9 个槽位，单击“+”可展开其余 27 个槽位。"
+msgstr "❾ 玩家物品栏:: 显示玩家持有的物品。默认只显示快捷栏的 9 个槽位，点击 image:btn-inventory-expand.png[展开按钮,18,18] 以展开其余 27 个槽位。"
 
 #. type: #ui-overview
 #: ../src/dashboard.adoc:63
 msgid "❿ Component supply:: Displays all the items that can be placed as components. See <<component-supply>>."
-msgstr ""
+msgstr "❿ 组件库:: 显示所有能被以组件放置的物品。参见<<component-supply>>。"
 
 #. type: Title ==
 #: ../src/dashboard.adoc:65
@@ -206,10 +198,8 @@ msgstr "手持已设定网络的工厂仪表指向空白位置"
 
 #. type: #components
 #: ../src/dashboard.adoc:78
-#, fuzzy
-#| msgid "To place a component, grab a corresponding item from the inventory and click on an empty spot on the board. The xref:components.adoc[Components] page lists all items that may be placed. Notably, factory gauges need to be <<network-selector,tuned to a network>> before being placed. Placed items will be stored inside the factory controller, even when the factory controller block is mined."
 msgid "To place a component, grab a corresponding item from the inventory or <<component-supply,component supply>>, and click on an empty spot on the board. The xref:components.adoc[Components] page lists all items that may be placed. Notably, factory gauges need to be <<network-selector,tuned to a network>> before being placed. Placed items will be stored inside the factory controller, even when the factory controller block is mined."
-msgstr "从物品栏拿起对应物品，再单击面板上的空白位置即可放置组件。xref:components.adoc[“可放置组件”]一章列出了所有可用物品。需要注意的是，工厂仪表必须先<<network-selector,设定物流网络>>，才能放入工厂控制台。"
+msgstr "要放置组件，先从物品栏或<<component-supply,组件库>>拿起对应物品，再点击面板上的空白位置。xref:components.adoc[“可放置组件”]页面列出了所有可用物品。需要注意的是，工厂仪表必须先<<network-selector,设定物流网络>>，才能放入工厂控制台。放置于工厂控制台中的组件会被存储于其中，即使方块被破坏。"
 
 #. type: Block title
 #: ../src/dashboard.adoc:79

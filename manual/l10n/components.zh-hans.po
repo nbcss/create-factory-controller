@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 01:56+1100\n"
-"PO-Revision-Date: 2026-10-20 06:35+0000\n"
+"PO-Revision-Date: 2026-12-26 05:39+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/components/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.7.1\n"
+"X-Generator: Weblate 2026.10.1\n"
 
 #. type: Title =
 #: ../src/components.adoc:1
@@ -141,9 +141,9 @@ msgstr "image:icon-redstone-link.png[width=32,height=32]"
 
 #. type: #manual-toc
 #: ../src/components.adoc:34 ../src/index.adoc:27
-#, fuzzy, no-wrap
+#, no-wrap
 msgid "xref:redstone-requester.adoc[Redstone Requester]"
-msgstr "xref:redstone-link.adoc[无线红石信号终端]"
+msgstr "xref:redstone-requester.adoc[红石请求器]"
 
 #. type: Table
 #: ../src/components.adoc:37 ../src/components.adoc:47
