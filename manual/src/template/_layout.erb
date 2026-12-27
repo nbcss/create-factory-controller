@@ -9,6 +9,9 @@
         · <%= display_branch.sub(/^(?=\d)/, 'v') %>
       <% end %>
     </title>
+    <% if document %>
+      <link rel="license" href="https://opensource.org/license/MIT">
+    <% end %>
     <% if noindex or not document %>
       <meta name="robots" content="noindex, nofollow">
     <% end %>
@@ -161,11 +164,28 @@
         <% if translators && translators.any? %>
           <div><%= h t 'site-credit-translators-leadin' %> <%= h translators.join(', ') %></div>
         <% end %>
+        <% if document %>
+          <div><a class="license-link" href="https://opensource.org/license/MIT"><%= h t 'site-footer-mit-license' %></a></div>
+        <% end %>
         <% if tracking_matomo_url %>
           <div><a rel="privacy-policy" href="privacy-policy.html"><%= h t 'privacy-policy.link-title' %></a></div>
         <% end %>
       </div>
     </footer>
+
+    <% if document %>
+      <script async>
+      document.querySelector('.license-link').addEventListener('click', function(event) {
+        event.preventDefault();
+        alert([
+          <%= JSON.dump "Copyright #{Time.now.utc.year} #{[authors, translators].compact.flatten(1).then{|l| l.any? ? l.join(', ') + ' and other contributors' : 'Contributors' }}" %>,
+          "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:",
+          "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+          "THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+        ].join("\n\n"));
+      });
+      </script>
+    <% end %>
 
     <% if pagefind %>
       <pagefind-modal></pagefind-modal>
