@@ -158,6 +158,8 @@ public abstract class Connection {
                     .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(color)));
         }
 
+        public Type sourceType() { return this; }
+
         public abstract Connection create(VirtualComponentBehaviour source, VirtualComponentBehaviour sink);
         public abstract Connection fromNBT(CompoundTag tag);
 

@@ -10,6 +10,7 @@ import io.github.nbcss.createfactorycontroller.content.helper.ConfigDataFixer;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerMenu;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerTerminalMenu;
 import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.deployer.panel.HostedPanels;
 import io.github.nbcss.createfactorycontroller.content.compat.computercraft.CcTweakedCompat;
 import io.github.nbcss.createfactorycontroller.content.compat.computercraft.CcTweakedIntegration;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
@@ -165,6 +166,7 @@ public class CreateFactoryController {
             RegisterControllerResourcesEvent resources = new RegisterControllerResourcesEvent();
             BuiltInResources.register(resources);
             ModLoader.postEvent(resources);
+            if (DeployerCompat.isLoaded()) HostedPanels.register();
         });
     }
 

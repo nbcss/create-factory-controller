@@ -14,6 +14,7 @@ public final class NetworkHandler {
         registrar.playToServer(MoveComponentPacket.TYPE, MoveComponentPacket.STREAM_CODEC, MoveComponentPacket::handle);
         registrar.playToServer(BatchMoveComponentPacket.TYPE, BatchMoveComponentPacket.STREAM_CODEC, BatchMoveComponentPacket::handle);
         registrar.playToServer(GaugeSetItemPacket.TYPE, GaugeSetItemPacket.STREAM_CODEC, GaugeSetItemPacket::handle);
+        registrar.playToServer(HostedPanelSetItemPacket.TYPE, HostedPanelSetItemPacket.STREAM_CODEC, HostedPanelSetItemPacket::handle);
         registrar.playToServer(ConfigureRecipePacket.TYPE, ConfigureRecipePacket.STREAM_CODEC, ConfigureRecipePacket::handle);
         registrar.playToServer(SetGaugeRequestIntervalPacket.TYPE, SetGaugeRequestIntervalPacket.STREAM_CODEC, SetGaugeRequestIntervalPacket::handle);
         registrar.playToServer(AddConnectionPacket.TYPE, AddConnectionPacket.STREAM_CODEC, AddConnectionPacket::handle);

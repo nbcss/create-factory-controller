@@ -280,6 +280,11 @@ dependencies {
         localRuntime("net.liukrast:deployer-1.21.1:${deployer_version}") { transitive = false }
     }
 
+    compileOnly("net.liukrast:extra_gauges-1.21.1:${extra_gauges_version}") { transitive = false }
+    if (withDeployer) {
+        localRuntime("net.liukrast:extra_gauges-1.21.1:${extra_gauges_version}") { transitive = false }
+    }
+
     // Create Factory Abstractions (soft dependency — Create: Mobile Packages' generic order/stock layer). Compile-only
     // so GenericLogisticsManagerMixin builds; runtime-gated by CfcMixinPlugin on mod id "create_factory_abstractions".
     // No localRuntime: it comes JiJ'd inside Create: Mobile Packages when that mod is on the dev runtime.
