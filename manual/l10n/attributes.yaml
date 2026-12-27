@@ -11,6 +11,7 @@ site-nav-help-translate: Help translate this project
 
 site-credit-authors-leadin: "Written by:"
 site-credit-translators-leadin: "Translated by:"
+site-footer-mit-license: Published under MIT License
 
 no-translation:
   title: Translation Unavailable
