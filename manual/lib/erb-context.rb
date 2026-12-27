@@ -1,4 +1,5 @@
 require 'erb'
+require 'uri'
 require 'json'
 require_relative 'util'
 
