@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Create: Factory Controller Manual 1\n"
 "POT-Creation-Date: 2026-12-23 02:21+1100\n"
-"PO-Revision-Date: 2026-12-26 16:51+0000\n"
+"PO-Revision-Date: 2026-12-27 02:31+0000\n"
 "Last-Translator: FiveYellowMice <me@fiveyellowmice.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.fiveyellowmice.com/projects/create-factory-controller/doc-manual/redstone-requester/zh_Hans/>\n"
 "Language: zh-hans\n"
@@ -96,7 +96,7 @@ msgstr "❼ 确认按钮:: 保存配置并关闭界面。"
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:39
 msgid "When the redstone requester is xref:connections.adoc#term-powered-by-redstone[powered by redstone], it attempts to [#term-request]_request_ the set of items defined in ❶ to be sent from the logistic network storage this requester is tuned to, to the destination address (❷)."
-msgstr "当红石请求器xref:connections.adoc#term-powered-by-redstone[被红石充能]时，它会从该请求器所绑定的物流网络存储中，尝试[#term-request]_请求_将 ❶ 中定义的物品集发送到目标地址（❷）。"
+msgstr "当红石请求器xref:connections.adoc#term-powered-by-redstone[被红石充能]时，它会从该请求器所绑定的物流网络存储中，尝试[#term-request]__请求__将 ❶ 中定义的物品集发送到目标地址（❷）。"
 
 #. type: #figure-redstone-requester-settings
 #: ../src/redstone-requester.adoc:41
