@@ -141,7 +141,7 @@ public record SyncPanelDeltaPacket(BlockPos pos,
             boolean broken = false;
 
             for (ConnectionKey key : packet.removedConnections()) {
-                if (key.type() == null) { broken = true; continue; }   // unknown type name (version mismatch) — resync
+                if (key.type() == null) continue;
                 menu.removeConnectionAt(key.from(), key.to(), key.type());
                 // Re-fold the sink even if the wire was already dropped (e.g. by a component removal) — onInputChanged
                 // recomputes from the remaining edges and is a no-op if the sink is gone.
@@ -171,7 +171,7 @@ public record SyncPanelDeltaPacket(BlockPos pos,
             for (byte[] body : packet.connectionUpserts()) {
                 try {
                     Connection conn = Connection.fromClient(SyncCodecs.wrap(body, registries));
-                    if (conn == null) { broken = true; continue; }
+                    if (conn == null) continue;   // a full snapshot would skip the same unknown subtype
                     menu.putConnection(conn);
                     refolds.add(new Refold(conn.to, conn.type));
                 } catch (Exception e) {

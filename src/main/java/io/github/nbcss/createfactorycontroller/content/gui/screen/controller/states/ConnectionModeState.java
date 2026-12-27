@@ -96,14 +96,10 @@ public final class ConnectionModeState {
         boolean loop = hoveredPosition.equals(initiator);
         VirtualComponentBehaviour target = loop ? source : components.componentAt(hoveredPosition);
         if (target == null) return false;
-        TypeChoice choice = typeChoice(source, target, loop);
-        List<Connection.Type> possible = choice.possible();
-        Connection.Type defaultType = choice.defaultType();
-        boolean hasChoice = possible.size() >= 2 || (possible.size() == 1 && !possible.contains(defaultType));
-        if (!hasChoice) return false;
-
-        Connection.Type current = desiredType != null ? desiredType : defaultType;
-        int index = possible.indexOf(current);
+        List<Connection.Type> possible = loop ? ConnectionResolver.loopTypes(source)
+                : ConnectionResolver.possibleTypes(target, source, source);
+        if (possible.size() < 2) return false;
+        int index = desiredType == null ? 0 : possible.indexOf(desiredType);
         index = index < 0
                 ? (direction >= 0 ? 0 : possible.size() - 1)
                 : Math.floorMod(index + direction, possible.size());
@@ -123,39 +119,37 @@ public final class ConnectionModeState {
         VirtualComponentBehaviour target = loop ? source : components.componentAt(hoveredPosition);
         if (target == null) return List.of();
 
-        TypeChoice choice = typeChoice(source, target, loop);
-        if (choice.possible().isEmpty()) {
+        List<ConnectionResolver.Candidate> choices = loop ? ConnectionResolver.loopCandidates(source)
+                : ConnectionResolver.candidates(target, source, source);
+        if (choices.isEmpty()) {
             if (loop) return List.of();
             return List.of(Component.translatable("createfactorycontroller.connection.unable_to_connect",
                             target.displayName().copy().withColor(target.getColor()))
                     .withStyle(ChatFormatting.RED));
         }
 
-        Connection.Type current = desiredType != null ? desiredType : choice.defaultType();
-        assert current != null;
-        ConnectionResolver.Result result = loop
-                ? ConnectionResolver.resolveLoopAs(source, current)
-                : ConnectionResolver.resolveAs(target, source, source, current);
-        Component status = Component.translatable(result.ok()
+        Connection.Type current = desiredType != null ? desiredType : choices.getFirst().type();
+        boolean valid = false;
+        for (ConnectionResolver.Candidate choice : choices) {
+            if (choice.type().equals(current)) {
+                valid = choice.validate().isSuccess();
+                break;
+            }
+        }
+        Component status = Component.translatable(valid
                         ? "createfactorycontroller.connection.click_to_connect"
                         : "createfactorycontroller.connection.unable_to_have_more",
                         current.displayName())
-                .withStyle(result.ok() ? ChatFormatting.WHITE : ChatFormatting.RED);
-        if (choice.possible().size() < 2) return List.of(status);
+                .withStyle(valid ? ChatFormatting.WHITE : ChatFormatting.RED);
+        if (choices.size() < 2) return List.of(status);
 
         MutableComponent squares = Component.empty();
-        for (Connection.Type type : choice.possible())
+        for (ConnectionResolver.Candidate choice : choices) {
+            Connection.Type type = choice.type();
             squares.append(Component.literal(type.equals(current) ? "■" : "□").withColor(type.color()));
+        }
         return List.of(status, Component.translatable("createfactorycontroller.connection.cycle_type_hint",
                 squares).withStyle(ChatFormatting.GRAY));
-    }
-
-    private static TypeChoice typeChoice(VirtualComponentBehaviour source, VirtualComponentBehaviour target,
-                                         boolean loop) {
-        return loop
-                ? new TypeChoice(ConnectionResolver.loopTypes(source), ConnectionResolver.resolveLoop(source).type())
-                : new TypeChoice(ConnectionResolver.possibleTypes(target, source, source),
-                                 ConnectionResolver.resolve(target, source, source).type());
     }
 
     /** Cycles the current preview path, using four bends for a regular wire or four quadrants for a loop. */
@@ -195,13 +189,14 @@ public final class ConnectionModeState {
 
         // Clicking the initiator itself makes a loop.
         if (clickedPosition.equals(sourcePosition)) {
-            if (ConnectionResolver.loopTypes(source).isEmpty()) {
+            List<ConnectionResolver.Candidate> loops = ConnectionResolver.loopCandidates(source);
+            if (loops.isEmpty()) {
                 clear();
                 return new Completion(CompletionStatus.ABORTED, null, -1);
             }
             ConnectionResolver.Result result = desiredType != null
                     ? ConnectionResolver.resolveLoopAs(source, desiredType)
-                    : ConnectionResolver.resolveLoop(source);
+                    : loops.getFirst().result();
             int bendMode = previewBendMode;
             clear();
             return new Completion(CompletionStatus.RESOLVED, result, bendMode);
@@ -237,6 +232,4 @@ public final class ConnectionModeState {
     public record Completion(CompletionStatus status,
                              @Nullable ConnectionResolver.Result result,
                              int bendMode) {}
-
-    private record TypeChoice(List<Connection.Type> possible, @Nullable Connection.Type defaultType) {}
 }

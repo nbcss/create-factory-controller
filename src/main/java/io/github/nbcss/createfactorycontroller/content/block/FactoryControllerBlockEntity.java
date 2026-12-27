@@ -638,7 +638,8 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
             tag.put("From", from.toNBT());
             tag.put("To", to.toNBT());
             Connection conn = Connection.fromNBT(tag);
-            if (conn != null && placedCells.contains(from) && placedCells.contains(to))
+            if (conn != null && placedCells.contains(from) && placedCells.contains(to)
+                    && ConnectionResolver.canImport(conn.type, components.get(from), components.get(to)))
                 connectionGraph.add(conn);
         }
 
@@ -648,10 +649,10 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
             for (Connection.Type type : Connection.Type.values())
                 c.onConnectionSetChanged(type);
 
-        // Re-derive the imported signal state
+        // Re-derive the imported signal state; publishing a root covers its subtypes
         for (VirtualComponentBehaviour c : placed)
             for (Connection.Type type : Connection.Type.values())
-                c.publish(type);
+                if (type.parent() == null) c.publish(type);
         for (VirtualComponentBehaviour c : placed)
             c.onAdded();
         for (VirtualComponentBehaviour c : placed)
@@ -1635,7 +1636,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     private void reinitSignalGraph() {
         for (VirtualComponentBehaviour c : components.values())
             for (Connection.Type type : Connection.Type.values())
-                c.publish(type);   // overwrite the stale imported edges with each source's clean baseline output
+                if (type.parent() == null) c.publish(type);   // overwrite stale imported edges; a root covers its subtypes
         for (VirtualComponentBehaviour c : components.values())
             c.onAdded();
         settleConnections();

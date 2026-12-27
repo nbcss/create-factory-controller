@@ -224,8 +224,7 @@ public interface VirtualComponentBehaviour {
      *  {@link ConnectionResolver} to decide whether a wire is possible — no {@code instanceof} pair matrix. */
     List<ConnectionCapability> ports();
 
-    /** Validates this component acting as the SOURCE of a {@code type} wire to {@code sink}. (E.g. a gauge source
-     *  must carry a filter.) */
+    /** Receives the subtype if this component declares it in any role, otherwise its parent. */
     ValidationResult validateAsSource(Connection.Type type, VirtualComponentBehaviour sink);
 
     /** Validates this component acting as the SINK of a {@code type} wire from {@code source}. (E.g. a gauge sink
@@ -244,11 +243,10 @@ public interface VirtualComponentBehaviour {
 
     // ── Signal propagation ──────
 
-    /** My current output value for {@code type} (REDSTONE → a {@link RedstoneConnection.State}), or {@code null} if I
-     *  am not a source of it. Pure — no side effects; {@link #publish} reads it. */
+    /** Pure output for this type. Returning null for a subtype inherits its parent's value. */
     ConnectionValue outputValue(Connection.Type type);
 
-    /** Write my {@link #outputValue} onto every outgoing {@code type} edge and, for each edge whose value actually
+    /** Write my {@link #outputValue} to outgoing edges of this type and its subtypes and, for each edge whose value actually
      *  changed, flag its sink dirty on the controller (folded once at the next {@code settleConnections} drain — see
      *  the coalescing note on {@code FactoryControllerBlockEntity#settleConnections}). A source calls this when its
      *  output may have changed (and on connect). The single, generic implementation lives in

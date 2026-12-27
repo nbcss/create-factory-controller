@@ -64,9 +64,12 @@
 
 # 1.3.+ Patch
 - [DONE] Gauge item LOD optimization
+- [DONE] Sub-connection
+- [TODO] Mute sound for redstone requester/gauge
 
 # 1.4.0
 - [TODO] Network search term
+- [TODO] Identity, Mod, Rem, Bit Op in arithmetic tube
 - [TODO] Component custom name & search term
 - [TODO] Expand controller settings screen
 - [TODO] Visual variant (rotate) of components

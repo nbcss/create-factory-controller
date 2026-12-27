@@ -16,7 +16,9 @@ import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Base implementation for all virtual components.
@@ -136,13 +138,29 @@ public abstract class AbstractVirtualComponent implements VirtualComponentBehavi
 
     @Override
     public final void publish(Connection.Type type) {
-        ConnectionValue out = outputValue(type);
-        if (out == null) return;                       // I'm not a source of this type
-        for (Connection c : graph().outgoingConnections(position, type))
-            if (c.setValue(out) && controller != null) {
-                controller.markSinkDirty(c.to, type);
+        ConnectionValue output = null;
+        boolean outputComputed = false;
+        Map<Connection.Type, ConnectionValue> overrides = null;
+        for (Connection c : graph().outgoingConnections(position)) {
+            if (!c.type.isA(type)) continue;
+            ConnectionValue out = null;
+            if (!c.type.equals(type)) {
+                if (overrides == null) overrides = new HashMap<>(4);
+                // A null override means inherit the parent and must be cached too.
+                if (!overrides.containsKey(c.type)) overrides.put(c.type, outputValue(c.type));
+                out = overrides.get(c.type);
+            }
+            if (out == null && !outputComputed) {
+                output = outputValue(type);
+                if (output == null && type.parent() != null) output = outputValue(type.parent());
+                outputComputed = true;
+            }
+            if (out == null) out = output;
+            if (out != null && c.setValue(out) && controller != null) {
+                controller.markSinkDirty(c.to, c.type);
                 controller.syncConnection(ConnectionKey.of(c));   // the edge's carried value is rendered
             }
+        }
     }
 
     @Override

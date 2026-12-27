@@ -9,6 +9,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 
+import javax.annotation.Nullable;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -16,13 +18,19 @@ import java.util.List;
  */
 public class NumberConnection extends Connection {
     public static final int COLOR = 0xB265E6;
-    private static final int INACTIVE_COLOR = 0x888898;
-    private static final int FLASH_COLOR = 0xe5bdff;
 
-    public static final Type TYPE = new Type("NUMBER", COLOR) {
+    public static final Type TYPE = new NumberType("NUMBER", COLOR, null, ConnectionColors.EMPTY);
+
+    private static final class NumberType extends Type {
+        private static final List<NumberState> STATES = List.of(NumberState.values());
+
+        NumberType(String name, int color, @Nullable Type parent, ConnectionColors colors) {
+            super(name, color, parent, colors);
+        }
+
         @Override
         public Connection create(VirtualComponentBehaviour source, VirtualComponentBehaviour sink) {
-            return new NumberConnection(source.position(), sink.position());
+            return new NumberConnection(this, source.position(), sink.position());
         }
 
         @Override
@@ -33,12 +41,36 @@ public class NumberConnection extends Connection {
         @Override
         public Connection fromClient(RegistryFriendlyByteBuf buf,
                                      VirtualComponentPosition from, VirtualComponentPosition to, int arrowBendMode) {
-            NumberConnection c = new NumberConnection(from, to);
+            NumberConnection c = new NumberConnection(this, from, to);
             c.arrowBendMode = arrowBendMode;
             c.value = buf.readDouble();
             return c;
         }
-    };
+
+        @Override
+        public Collection<NumberState> states() {
+            return STATES;
+        }
+
+        @Override
+        Type newSubtype(String name, int color, ConnectionColors colors) {
+            return parent() == null ? new NumberType(name, color, this, colors) : null;
+        }
+    }
+
+    /** {@code FLASH} is only the flash overlay, never a connection's steady state. */
+    public enum NumberState implements ConnectionState {
+        ACTIVE(COLOR), INACTIVE(0x888898), FLASH(0xE5BDFF);
+
+        private final int color;
+
+        NumberState(int color) {
+            this.color = color;
+        }
+
+        @Override
+        public int defaultColor() { return color; }
+    }
 
     /** The transported value (source → sink). Runtime state, wrapped as {@link NumberValue} on the signal bus. */
     public record NumberValue(double value) implements ConnectionValue {}
@@ -47,7 +79,11 @@ public class NumberConnection extends Connection {
     private long lastUpdateTick = -1;
 
     public NumberConnection(VirtualComponentPosition from, VirtualComponentPosition to) {
-        super(TYPE, from, to);
+        this(TYPE, from, to);
+    }
+
+    private NumberConnection(Type type, VirtualComponentPosition from, VirtualComponentPosition to) {
+        super(type, from, to);
     }
 
     /** The primitive value on this edge ({@link #value()} wraps it for the generic bus). */
@@ -56,13 +92,13 @@ public class NumberConnection extends Connection {
     }
 
     @Override
-    public int getConnectionColor(ComponentHolder holder) {
-        return Double.isNaN(value) ? INACTIVE_COLOR : COLOR;
+    protected ConnectionState colorState(ComponentHolder holder) {
+        return Double.isNaN(value) ? NumberState.INACTIVE : NumberState.ACTIVE;
     }
 
     @Override
-    public int getFlashColor(ComponentHolder holder) {
-        return FLASH_COLOR;
+    protected ConnectionState flashState(ComponentHolder holder) {
+        return NumberState.FLASH;
     }
 
     @Override

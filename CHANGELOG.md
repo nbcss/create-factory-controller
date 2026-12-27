@@ -3,7 +3,6 @@
 Changes:
 - Rework sound system, so most sounds can play in remote terminal & ponder scene instead of always in world.
 - Factory Controller block bulb is now translucent and flash if any managed gauge made a request.
-- Changed internal code structure of read/write persist component data.
 - Show item id in blueprint unknown material item tooltip.
 - Add action hint message in blueprint lib GUI when there is no blueprint saved.
 
@@ -20,6 +19,10 @@ Bugfixes:
 - Fixed Deployer Logistics dispatched in controller can lose item when packager is busy.
 - Fixed some component titles are slightly off-center.
 - Fixed address limit was still 25 characters in server side.
+
+Internal:
+- Changed code structure of read/write persist component data.
+- Added "sub connection" register API.
 
 ## 1.3.0
 

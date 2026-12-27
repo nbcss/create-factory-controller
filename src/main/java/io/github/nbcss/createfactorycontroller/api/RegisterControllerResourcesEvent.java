@@ -4,11 +4,18 @@ import com.mojang.logging.LogUtils;
 import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
 import io.github.nbcss.createfactorycontroller.content.component.ComponentRegistry;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
+import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
+import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionColors;
+import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionState;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
+
+import java.util.function.UnaryOperator;
 
 /**
  * Registers resource types, keys and gauges with the Factory Controller. Fired once on every mod event bus during
@@ -55,5 +62,25 @@ public final class RegisterControllerResourcesEvent extends Event implements IMo
     @ApiStatus.Experimental
     public void registerComponentType(VirtualComponentBehaviour.Type type) {
         ComponentRegistry.tryRegisterType(type);
+    }
+
+    /**
+     * Adds a connection subtype of a built-in signal type ({@code RedstoneConnection.TYPE}, {@code NumberConnection.TYPE}
+     * or {@code TextConnection.TYPE}), e.g. a "reset" redstone connection. It carries the parent's value; every
+     * component that can source the parent can source it, and only ports declared for it receive it. A port declared
+     * for it adds to the source side inherited from the parent's port. {@code validateAsSource} receives the
+     * subtype if the source declares it in any role, otherwise the parent.
+     * {@code colors} may set the identity colour and recolour any of the parent's
+     * {@link ConnectionState}s; the rest are inherited. The display name is the lang key
+     * {@code <namespace>.connection.type.<path>}. A taken id, another parent, or an override of a state the parent lacks
+     * is logged and skipped (null).
+     * <b>Unsupported</b> like {@link #registerComponentType}: {@code Connection.Type}, {@code ConnectionState} and
+     * {@code ConnectionColors} change between versions without notice.
+     */
+    @ApiStatus.Experimental
+    @Nullable
+    public Connection.Type registerConnectionSubtype(ResourceLocation id, Connection.Type parent,
+                                                     UnaryOperator<ConnectionColors> colors) {
+        return Connection.Type.registerSubtype(id, parent, colors.apply(ConnectionColors.EMPTY));
     }
 }

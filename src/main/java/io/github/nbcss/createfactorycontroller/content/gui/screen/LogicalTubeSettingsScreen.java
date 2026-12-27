@@ -313,6 +313,7 @@ public class LogicalTubeSettingsScreen extends ComponentSettingsScreen<LogicalTu
 
     private List<ClientTooltipComponent> connectionTooltip(ConnectionSlot slot) {
         List<ClientTooltipComponent> rows = new ArrayList<>();
+        rows.add(ClientTooltipComponent.create(slot.connection().type.displayName().getVisualOrderText()));
         VirtualComponentWidget partner = controller.componentWidgetAt(
                 slot.output() ? slot.connection().to : slot.connection().from);
         if (partner != null) {

@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.component.connection;
 
+import com.mojang.logging.LogUtils;
 import io.github.nbcss.createfactorycontroller.content.block.ComponentHolder;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
@@ -10,6 +11,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceLocation;
+import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -66,9 +69,23 @@ public abstract class Connection {
      */
     public abstract CompoundTag toExportNBT();
 
-    public int getConnectionColor(ComponentHolder holder) { return 0x888898; }
+    /** The state that picks this connection's colour, or null for the neutral grey. */
+    @Nullable
+    protected ConnectionState colorState(ComponentHolder holder) { return null; }
 
-    public int getFlashColor(ComponentHolder holder) { return 0; }
+    /** The state that picks this connection's flash colour, or null for none. */
+    @Nullable
+    protected ConnectionState flashState(ComponentHolder holder) { return null; }
+
+    public int getConnectionColor(ComponentHolder holder) {
+        ConnectionState state = colorState(holder);
+        return state == null ? 0x888898 : type.colorOf(state);
+    }
+
+    public int getFlashColor(ComponentHolder holder) {
+        ConnectionState state = flashState(holder);
+        return state == null ? 0 : type.colorOf(state);
+    }
 
     /** Ticks since this connection last "flash", for the client flash animation, or -1 for none. */
     public long getFlashTick(ComponentHolder holder, long gameTime) { return -1; }
@@ -116,6 +133,19 @@ public abstract class Connection {
     // ── Client sync (binary) ──────────────────────────────────────────────────
 
     public void writeClient(RegistryFriendlyByteBuf buf) {
+        if (type.parent() == null) {
+            writeBody(buf);
+            return;
+        }
+        // An empty type marks a length-prefixed subtype. Root encodings stay unchanged.
+        buf.writeUtf("");
+        int start = buf.writerIndex();
+        buf.writeInt(0);
+        writeBody(buf);
+        buf.setInt(start, buf.writerIndex() - start - Integer.BYTES);
+    }
+
+    private void writeBody(RegistryFriendlyByteBuf buf) {
         buf.writeUtf(type.name());
         SyncCodecs.writePos(buf, from);
         SyncCodecs.writePos(buf, to);
@@ -128,35 +158,85 @@ public abstract class Connection {
 
     @Nullable
     public static Connection fromClient(RegistryFriendlyByteBuf buf) {
-        Type type = Type.get(buf.readUtf());
+        String name = buf.readUtf();
+        boolean framed = name.isEmpty();
+        if (framed) {
+            int length = buf.readInt();
+            buf = new RegistryFriendlyByteBuf(buf.readSlice(length), buf.registryAccess(), buf.getConnectionType());
+            name = buf.readUtf();
+        }
+        Type type = Type.get(name);
+        if (framed && (type == null || type.parent() == null)) return null;
+        if (type == null) throw new IllegalArgumentException("Unknown unframed connection type " + name);
         VirtualComponentPosition from = SyncCodecs.readPos(buf);
         VirtualComponentPosition to = SyncCodecs.readPos(buf);
         int bend = buf.readByte();
-        return type == null ? null : type.fromClient(buf, from, to, bend);
+        return type.fromClient(buf, from, to, bend);
     }
 
     /**
-     * The category of a connection between two components.
+     * The category of a connection between two components. A root type has no parent; a subtype (registered by an
+     * add-on) names a root parent, carries the parent's value in the parent's connection class, can be sourced by
+     * anything that sources the parent, and is received only by ports declared for it.
      */
     public static abstract class Type {
+        private static final Logger LOGGER = LogUtils.getLogger();
+
         private final String name;
         private final int color;
+        @Nullable private final Type parent;
+        private final ConnectionColors colors;
+        private int registrationOrder = Integer.MAX_VALUE;
 
         public Type(String name, int color) {
+            this(name, color, null, ConnectionColors.EMPTY);
+        }
+
+        protected Type(String name, int color, @Nullable Type parent, ConnectionColors colors) {
             this.name = name;
             this.color = color;
+            this.parent = parent;
+            this.colors = colors;
         }
 
         public String name() { return name; }
 
+        int registrationOrder() { return registrationOrder; }
+
+        /** The type's own colour: labels, the type cycle and previews. */
         public int color() { return color; }
 
-        /** Short, human-readable name for this wire kind (kind-coloured) */
-        public Component displayName() {
-            return Component.translatable("createfactorycontroller.connection.type." +
-                            name.toLowerCase(java.util.Locale.ROOT))
-                    .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(color)));
+        @Nullable
+        public Type parent() { return parent; }
+
+        /** Whether this is {@code type} or a subtype of it. */
+        public boolean isA(Type type) {
+            return equals(type) || type.equals(parent);
         }
+
+        /** The states whose colour a subtype may override. */
+        public Collection<? extends ConnectionState> states() { return List.of(); }
+
+        /** {@code state}'s colour: this type's override, else the parent's colour, else the state's default. */
+        public int colorOf(ConnectionState state) {
+            Integer override = colors.get(state);
+            if (override != null) return override;
+            return parent != null ? parent.colorOf(state) : state.defaultColor();
+        }
+
+        /** Short, human-readable name for this connection kind (kind-coloured) */
+        public Component displayName() {
+            ResourceLocation id = name.indexOf(':') < 0 ? null : ResourceLocation.tryParse(name);
+            String key = id == null
+                    ? "createfactorycontroller.connection.type." + name.toLowerCase(java.util.Locale.ROOT)
+                    : id.getNamespace() + ".connection.type." + id.getPath();
+            return Component.translatable(key).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(color)));
+        }
+
+        /** A subtype sharing this type's connection class, or null if this type offers none. Package-private so only
+         *  the built-in roots can offer subtypes. */
+        @Nullable
+        Type newSubtype(String name, int color, ConnectionColors colors) { return null; }
 
         public abstract Connection create(VirtualComponentBehaviour source, VirtualComponentBehaviour sink);
         public abstract Connection fromNBT(CompoundTag tag);
@@ -172,7 +252,7 @@ public abstract class Connection {
                     source.displayName(), sink.displayName()).withStyle(ChatFormatting.GREEN);
         }
 
-        /** Whether a wire of this kind may be direction-flipped by the player. */
+        /** Whether a connection of this kind may be direction-flipped by the player. */
         public boolean reversible() { return true; }
 
         private static final Map<String, Type> REGISTRY = new LinkedHashMap<>();
@@ -185,7 +265,43 @@ public abstract class Connection {
         }
 
         public static void registerType(Connection.Type type) {
-            REGISTRY.put(type.name(), type);
+            if (type.name().isEmpty()) throw new IllegalArgumentException("Empty connection type name");
+            if (REGISTRY.putIfAbsent(type.name(), type) != null)
+                LOGGER.warn("Skipping connection type {}: the name is taken.", type.name());
+            else
+                type.registrationOrder = REGISTRY.size() - 1;
+        }
+
+        /**
+         * Registers subtype {@code id} of the root {@code parent}. Not for add-ons: use
+         * {@code RegisterControllerResourcesEvent.registerConnectionSubtype}. Returns null (logged) for a taken name, a
+         * parent that is not a registered root offering subtypes, or an override of a state the parent lacks.
+         */
+        @Nullable
+        public static Type registerSubtype(ResourceLocation id, Type parent, ConnectionColors colors) {
+            String name = id.toString();
+            if (REGISTRY.containsKey(name))
+                return refuseSubtype(name, "the name is taken");
+            if (parent.parent != null || REGISTRY.get(parent.name) != parent)
+                return refuseSubtype(name, parent.name + " is not a registered root type");
+            for (ConnectionState state : colors.overriddenStates())
+                if (!parent.states().contains(state))
+                    return refuseSubtype(name, parent.name + " has no state " + state);
+            Integer identity = colors.identityColor();
+            Type type = parent.newSubtype(name, identity != null ? identity : parent.color, colors);
+            if (type == null)
+                return refuseSubtype(name, parent.name + " has no subtypes");
+            if (type.color == parent.color)
+                LOGGER.warn("Connection subtype {} keeps the colour of {}; the type cycle cannot tell them apart.",
+                        name, parent.name);
+            registerType(type);
+            return type;
+        }
+
+        @Nullable
+        private static Type refuseSubtype(String name, String reason) {
+            LOGGER.warn("Skipping connection subtype {}: {}.", name, reason);
+            return null;
         }
 
         public static Collection<Type> values() {

@@ -9,6 +9,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
 
+import javax.annotation.Nullable;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,13 +21,20 @@ public class TextConnection extends Connection {
     public static final int COLOR = 0x399e43;
     /** Longest text an edge carries; {@link TextValue} truncates anything beyond it. */
     public static final int MAX_LENGTH = 1024;
-    private static final int FLASH_COLOR = 0xC9FFCF;
     private static final int TOOLTIP_LENGTH = 40;
 
-    public static final Type TYPE = new Type("TEXT", COLOR) {
+    public static final Type TYPE = new TextType("TEXT", COLOR, null, ConnectionColors.EMPTY);
+
+    private static final class TextType extends Type {
+        private static final List<TextState> STATES = List.of(TextState.values());
+
+        TextType(String name, int color, @Nullable Type parent, ConnectionColors colors) {
+            super(name, color, parent, colors);
+        }
+
         @Override
         public Connection create(VirtualComponentBehaviour source, VirtualComponentBehaviour sink) {
-            return new TextConnection(source.position(), sink.position());
+            return new TextConnection(this, source.position(), sink.position());
         }
 
         @Override
@@ -36,12 +45,36 @@ public class TextConnection extends Connection {
         @Override
         public Connection fromClient(RegistryFriendlyByteBuf buf,
                                      VirtualComponentPosition from, VirtualComponentPosition to, int arrowBendMode) {
-            TextConnection c = new TextConnection(from, to);
+            TextConnection c = new TextConnection(this, from, to);
             c.arrowBendMode = arrowBendMode;
             c.text = buf.readUtf(MAX_LENGTH);
             return c;
         }
-    };
+
+        @Override
+        public Collection<TextState> states() {
+            return STATES;
+        }
+
+        @Override
+        Type newSubtype(String name, int color, ConnectionColors colors) {
+            return parent() == null ? new TextType(name, color, this, colors) : null;
+        }
+    }
+
+    /** {@code FLASH} is only the flash overlay, never a connection's steady state. */
+    public enum TextState implements ConnectionState {
+        ACTIVE(COLOR), FLASH(0xC9FFCF);
+
+        private final int color;
+
+        TextState(int color) {
+            this.color = color;
+        }
+
+        @Override
+        public int defaultColor() { return color; }
+    }
 
     /** The transported text (source → sink). Runtime state, wrapped as {@link TextValue} on the signal bus. */
     public record TextValue(String text) implements ConnectionValue {
@@ -54,7 +87,11 @@ public class TextConnection extends Connection {
     private long lastUpdateTick = -1;
 
     public TextConnection(VirtualComponentPosition from, VirtualComponentPosition to) {
-        super(TYPE, from, to);
+        this(TYPE, from, to);
+    }
+
+    private TextConnection(Type type, VirtualComponentPosition from, VirtualComponentPosition to) {
+        super(type, from, to);
     }
 
     /** The raw text on this edge ({@link #value()} wraps it for the generic bus). Never null; empty = no text. */
@@ -72,13 +109,13 @@ public class TextConnection extends Connection {
     }
 
     @Override
-    public int getConnectionColor(ComponentHolder holder) {
-        return COLOR;
+    protected ConnectionState colorState(ComponentHolder holder) {
+        return TextState.ACTIVE;
     }
 
     @Override
-    public int getFlashColor(ComponentHolder holder) {
-        return FLASH_COLOR;
+    protected ConnectionState flashState(ComponentHolder holder) {
+        return TextState.FLASH;
     }
 
     @Override

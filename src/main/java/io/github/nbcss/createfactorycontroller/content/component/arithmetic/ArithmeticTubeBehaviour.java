@@ -353,7 +353,7 @@ public class ArithmeticTubeBehaviour extends AbstractVirtualComponent {
 
     /** Whether the tube has at least one outgoing REDSTONE edge (drives the GUI redstone-output row's presence). */
     public boolean hasRedstoneOutput() {
-        return !outgoingConnections(RedstoneConnection.TYPE).isEmpty();
+        return outgoingConnections().stream().anyMatch(c -> c.type.isA(RedstoneConnection.TYPE));
     }
 
     private void recomputeNext() {
