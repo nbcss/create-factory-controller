@@ -141,6 +141,11 @@ public interface VirtualComponentBehaviour {
                 : Component.literal(getCustomName()).withStyle(ChatFormatting.ITALIC);
     }
 
+    /** The name shown for this component on hover: {@link #displayName()} */
+    default Component getHoverName() {
+        return displayName();
+    }
+
     /** Items the board search matches against (names, mod, tags, id), besides the component name. */
     default List<ItemStack> searchItems() {
         return List.of();

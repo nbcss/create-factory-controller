@@ -186,7 +186,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     /** The component this client is holding down; released on mouse-up, screen close or retarget. */
     @Nullable private VirtualComponentPosition heldPress = null;
     /** Long-lived mode prompt (connect / relocate / placement), one entry per line; empty = none. */
-    private List<Component> persistentActionPrompt = List.of();
+    private List<FormattedCharSequence> persistentActionPrompt = List.of();
     /** Most recent transient result/chime. */
     @Nullable private Component temporaryActionPrompt = null;
     /** Wall-clock expiry of {@link #temporaryActionPrompt}; it fades during its final second. */
@@ -195,7 +195,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     //pan dragging state
     private boolean isDragging = false;
     private boolean panMoved = false;
-    private boolean clearSelectionOnPanClick = false;
+    @Nullable private Runnable panClickAction = null;
     private double panStartX, panStartY;
 
     // ── Selection mode (client-only) ─────────────────────────────────────────
@@ -522,7 +522,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         RenderSystem.disableDepthTest();
         if (playerInventory != null) playerInventory.render(graphics, mouseX, mouseY, partialTick);
 
-        List<Component> persistentLines = persistentPromptLines(mouseX, mouseY);
+        List<FormattedCharSequence> persistentLines = persistentPromptLines(mouseX, mouseY);
 
         Component temporaryPrompt = temporaryActionPrompt;
         int temporaryAlpha = 255;
@@ -550,16 +550,16 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             for (int i = 0; i < lineCount; i++)
                 drawActionPrompt(graphics, matrix, persistentLines.get(i), baseY - (lineCount - 1 - i) * step, 255);
             if (temporaryPrompt != null && temporaryAlpha > 4)
-                drawActionPrompt(graphics, matrix, temporaryPrompt, baseY - lineCount * step, temporaryAlpha);
+                drawActionPrompt(graphics, matrix, temporaryPrompt.getVisualOrderText(), baseY - lineCount * step, temporaryAlpha);
             graphics.flush();
             graphics.pose().popPose();
         }
         RenderSystem.enableDepthTest();
     }
 
-    private void drawActionPrompt(GuiGraphics graphics, Matrix4f matrix, Component prompt, int y, int alpha) {
+    private void drawActionPrompt(GuiGraphics graphics, Matrix4f matrix, FormattedCharSequence prompt, int y, int alpha) {
         int x = leftPos + imageWidth / 2 - font.width(prompt) / 2;
-        font.drawInBatch8xOutline(prompt.getVisualOrderText(), x, y,
+        font.drawInBatch8xOutline(prompt, x, y,
                 (alpha << 24) | 0xFFFFFF, alpha << 24,
                 matrix, graphics.bufferSource(), LightTexture.FULL_BRIGHT);
     }
@@ -1148,10 +1148,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     }
 
     /** Selection count beats live connection-hover feedback, which beats the stored mode prompt. */
-    private List<Component> persistentPromptLines(double mouseX, double mouseY) {
+    private List<FormattedCharSequence> persistentPromptLines(double mouseX, double mouseY) {
         Component selection = selectionStatusPrompt(mouseX, mouseY);
-        if (selection != null) return List.of(selection);
-        List<Component> hover = connectionMode.hoverPrompt(menu, hoveredPosition);
+        if (selection != null) return List.of(selection.getVisualOrderText());
+        List<FormattedCharSequence> hover = connectionMode.hoverPrompt(menu, hoveredPosition);
         return hover.isEmpty() ? persistentActionPrompt : hover;
     }
 
@@ -1198,7 +1198,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         connectionMode.begin(target);
 
         setPersistentPrompt(Component.translatable("createfactorycontroller.connection.mode_prompt")
-                .withStyle(ChatFormatting.WHITE));
+                        .withStyle(ChatFormatting.WHITE),
+                Component.translatable("createfactorycontroller.connection.abort_key",
+                        CreateFactoryControllerClient.RETURN_COMPONENT.getTranslatedKeyMessage())
+                        .withStyle(ChatFormatting.WHITE));
     }
 
     /** Enters "relocate" mode: the next empty cell clicked becomes {@code target}'s new position. */
@@ -1340,7 +1343,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     /** A prompt that stays until the mode ends (no fade). */
     private void setPersistentPrompt(Component... lines) {
-        persistentActionPrompt = List.of(lines);
+        persistentActionPrompt = Arrays.stream(lines).map(Component::getVisualOrderText).toList();
     }
 
     void clearPersistentPrompt() {
@@ -1601,6 +1604,14 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         showConnectionMessage(result);
     }
 
+    private void abortConnection() {
+        if (!connectionMode.isActive()) return;   // e.g. Esc during a pan whose click action aborts
+        connectionMode.clear();
+        clearPersistentPrompt();
+        setTimedPrompt(CreateLang.translate("factory_panel.connection_aborted")
+                .style(ChatFormatting.WHITE).component(), 3000);
+    }
+
     private void showConnectionMessage(ConnectionResolver.Result result) {
         if (result.validation().message() != null)
             setTimedPrompt(result.validation().message().get(), 3000);
@@ -1658,7 +1669,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             }
 
             boolean isPreserved = isKeyHeld(CreateFactoryControllerClient.SELECTION_MODE);
-            if (isPreserved && CreateFactoryControllerClient.DRAG_SELECTION.matchesMouse(button) && carried.isEmpty()
+            if (isPreserved && mouseMatches(CreateFactoryControllerClient.DRAG_SELECTION, button) && carried.isEmpty()
                     && !connectionMode.isActive() && pendingRelocateTarget == null) {
                 beginDragSelection(mouseX, mouseY, true);
                 return true;
@@ -1666,14 +1677,14 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
             if (leftOrRight && widget == null && carried.isEmpty() && !selected.isEmpty()
                     && !connectionMode.isActive() && pendingRelocateTarget == null && !isPreserved) {
-                if (CreateFactoryControllerClient.PAN_VIEW.matchesMouse(button))
-                    beginPan(mouseX, mouseY, true);
+                if (mouseMatches(CreateFactoryControllerClient.PAN_VIEW, button))
+                    beginPan(mouseX, mouseY, this::clearSelection);
                 else
                     clearSelection();
                 return true;
             }
-            if (CreateFactoryControllerClient.DRAG_SELECTION.matchesMouse(button)
-                    && !CreateFactoryControllerClient.PAN_VIEW.matchesMouse(button) && carried.isEmpty()
+            if (mouseMatches(CreateFactoryControllerClient.DRAG_SELECTION, button)
+                    && !mouseMatches(CreateFactoryControllerClient.PAN_VIEW, button) && carried.isEmpty()
                     && !connectionMode.isActive() && pendingRelocateTarget == null
                     && (isPreserved || widget == null)) {
                 beginDragSelection(mouseX, mouseY, isPreserved);
@@ -1692,7 +1703,17 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 return true;
             }
 
-            // Connection mode: the clicked cell is the other end of the pending wire (handled in completeConnection).
+            // Connection mode on an empty cell: Pan View drags (a plain click runs Return), Return aborts.
+            if (connectionMode.isActive() && widget == null) {
+                boolean cancel = mouseMatches(CreateFactoryControllerClient.RETURN_COMPONENT, button);
+                if (mouseMatches(CreateFactoryControllerClient.PAN_VIEW, button))
+                    beginPan(mouseX, mouseY, cancel ? this::abortConnection : null);
+                else if (cancel)
+                    abortConnection();
+                return true;
+            }
+
+            // Connection mode: the clicked component is the other end of the pending wire (handled in completeConnection).
             if (connectionMode.isActive() && leftOrRight) {
                 completeConnection(clicked, widget);
                 return true;
@@ -1721,8 +1742,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             }
 
             // Pan-view button → start a drag-pan.
-            if (CreateFactoryControllerClient.PAN_VIEW.matchesMouse(button)) {
-                beginPan(mouseX, mouseY, false);
+            if (mouseMatches(CreateFactoryControllerClient.PAN_VIEW, button)) {
+                beginPan(mouseX, mouseY, null);
                 return true;
             }
         }
@@ -1732,7 +1753,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         // A few pixels of travel from the board-anchored origin promotes the click to a drag.
-        if (CreateFactoryControllerClient.DRAG_SELECTION.matchesMouse(button) && dragSelection != null) {
+        if (mouseMatches(CreateFactoryControllerClient.DRAG_SELECTION, button) && dragSelection != null) {
             updateDragSelectionMovement(mouseX, mouseY);
             return true;
         }
@@ -1740,7 +1761,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         // which also tracks camera pans made without moving the mouse.
         if (button == 0 && batchMove.isActive())
             return true;
-        if (isDragging && CreateFactoryControllerClient.PAN_VIEW.matchesMouse(button)) {
+        if (isDragging && mouseMatches(CreateFactoryControllerClient.PAN_VIEW, button)) {
             if (mouseX != panStartX || mouseY != panStartY) panMoved = true;
             viewport.translate(new Vector2d(-deltaX / viewport.getZoomFactor(), -deltaY / viewport.getZoomFactor()));
             return true;
@@ -1754,7 +1775,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             releaseHeldPress();
             return true;
         }
-        if (CreateFactoryControllerClient.DRAG_SELECTION.matchesMouse(button) && dragSelection != null) {
+        if (mouseMatches(CreateFactoryControllerClient.DRAG_SELECTION, button) && dragSelection != null) {
             DragSelectionState completed = dragSelection;
             dragSelection = null;
             if (completed.hasMoved()) {
@@ -1774,22 +1795,22 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             commitBatchRelocate();
             return true;
         }
-        if (CreateFactoryControllerClient.PAN_VIEW.matchesMouse(button) && isDragging) {
-            boolean shouldClearSelection = clearSelectionOnPanClick && !panMoved
-                    && mouseX == panStartX && mouseY == panStartY;
+        if (mouseMatches(CreateFactoryControllerClient.PAN_VIEW, button) && isDragging) {
+            Runnable clickAction = !panMoved && mouseX == panStartX && mouseY == panStartY ? panClickAction : null;
             isDragging = false;
             panMoved = false;
-            clearSelectionOnPanClick = false;
-            if (shouldClearSelection) clearSelection();
+            panClickAction = null;
+            if (clickAction != null) clickAction.run();
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
-    private void beginPan(double mouseX, double mouseY, boolean clearSelectionIfClicked) {
+    /** Starts a drag-pan; {@code clickAction} runs on release when the mouse never moved. */
+    private void beginPan(double mouseX, double mouseY, @Nullable Runnable clickAction) {
         isDragging = true;
         panMoved = false;
-        clearSelectionOnPanClick = clearSelectionIfClicked;
+        panClickAction = clickAction;
         panStartX = mouseX;
         panStartY = mouseY;
     }
@@ -1917,6 +1938,11 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             }
             return false;
         }
+        if (connectionMode.isActive() && hoveredPosition != null && componentWidgetAt(hoveredPosition) == null
+                && keyMatches(CreateFactoryControllerClient.RETURN_COMPONENT, key)) {
+            abortConnection();
+            return true;
+        }
         if (hoveredPosition == null || !isBoardIdle()) return false;
         VirtualComponentWidget widget = componentWidgetAt(hoveredPosition);
         if (keyMatches(CreateFactoryControllerClient.PICK_COMPONENT, key) && widget != null) {
@@ -1937,11 +1963,17 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         return false;
     }
 
+    /** Whether {@code mapping}'s bound key or mouse button is physically held, with its modifier (see {@link #keyMatches}). */
     private static boolean isKeyHeld(KeyMapping mapping) {
         InputConstants.Key key = mapping.getKey();
-        if (key.getType() != InputConstants.Type.KEYSYM || key.getValue() == InputConstants.UNKNOWN.getValue())
+        if (key.getValue() == InputConstants.UNKNOWN.getValue() || !mapping.getKeyModifier().isActive(null))
             return false;
-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), key.getValue());
+        long window = Minecraft.getInstance().getWindow().getWindow();
+        return switch (key.getType()) {
+            case KEYSYM -> InputConstants.isKeyDown(window, key.getValue());
+            case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
+            case SCANCODE -> false;
+        };
     }
 
     private boolean panActive(KeyMapping mapping) {
@@ -2151,10 +2183,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         }
 
         if (connectionMode.isActive() && keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            connectionMode.clear();
-            clearPersistentPrompt();
-            setTimedPrompt(CreateLang.translate("factory_panel.connection_aborted")
-                    .style(ChatFormatting.WHITE).component(), 3000);
+            abortConnection();
             return true;
         }
 
@@ -2181,7 +2210,8 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
         if (isPanKey(keyCode)) heldPanKeys.add(keyCode);
 
-        if (handleComponentKey(InputConstants.getKey(keyCode, scanCode))) return true;
+        InputConstants.Key key = InputConstants.getKey(keyCode, scanCode);
+        if (handleComponentKey(key)) return true;
 
         VirtualComponentBehaviour hover = componentAt(hoveredPosition);
 
@@ -2191,24 +2221,24 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             return true;
         }
 
-        if (CreateFactoryControllerClient.START_CONNECTION.matches(keyCode, scanCode) && hover != null
+        if (keyMatches(CreateFactoryControllerClient.START_CONNECTION, key) && hover != null
                 && !connectionMode.isActive() && pendingRelocateTarget == null && selected.isEmpty()) {
             beginConnectionMode(hoveredPosition);
             return true;
         }
 
-        if (CreateFactoryControllerClient.RELOCATE_COMPONENT.matches(keyCode, scanCode) && hover != null
+        if (keyMatches(CreateFactoryControllerClient.RELOCATE_COMPONENT, key) && hover != null
                 && !connectionMode.isActive() && pendingRelocateTarget == null && selected.isEmpty()) {
             beginRelocateMode(hoveredPosition);
             return true;
         }
 
-        if (CreateFactoryControllerClient.TOGGLE_ALWAYS_SHOW_LABEL.matches(keyCode, scanCode)) {
+        if (keyMatches(CreateFactoryControllerClient.TOGGLE_ALWAYS_SHOW_LABEL, key)) {
             ClientConfig.toggleAlwaysShowLabel();
             return true;
         }
 
-        if (CreateFactoryControllerClient.CYCLE_ARROW_MODE.matches(keyCode, scanCode)) {
+        if (keyMatches(CreateFactoryControllerClient.CYCLE_ARROW_MODE, key)) {
             if (hoveredConn != null) {
                 revealConnectionTooltip();
                 connArrowLocked = true;
@@ -2241,7 +2271,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             }
         }
 
-        if (CreateFactoryControllerClient.CYCLE_OPERATION_MODE.matches(keyCode, scanCode)) {
+        if (keyMatches(CreateFactoryControllerClient.CYCLE_OPERATION_MODE, key)) {
             // Loop preview: switch-mode flips the arrow direction instead of cycling the initiator's op mode.
             if (connectionMode.flipLoopDirection(menu, hoveredPosition, () ->
                     ConnectionPathResolver.autoLoopOrientation(connectionMode.initiator(), occupiedCells()))) {

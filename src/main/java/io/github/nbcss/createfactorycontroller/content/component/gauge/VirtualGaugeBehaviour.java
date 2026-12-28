@@ -325,6 +325,11 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     }
 
     @Override
+    public Component getHoverName() {
+        return filter.isEmpty() || !getCustomName().isEmpty() ? displayName() : getFilterName();
+    }
+
+    @Override
     public List<ItemStack> searchItems() {
         return filter.isEmpty() ? List.of() : List.of(filter);
     }

@@ -8,6 +8,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Conn
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -107,8 +108,9 @@ public final class ConnectionModeState {
         return true;
     }
 
-    /** Status lines describing what clicking the hovered cell would do. */
-    public List<Component> hoverPrompt(ComponentHolder components, @Nullable VirtualComponentPosition hoveredPosition) {
+    /** The hovered component's name, then status lines describing what clicking it would do. */
+    public List<FormattedCharSequence> hoverPrompt(ComponentHolder components,
+                                                   @Nullable VirtualComponentPosition hoveredPosition) {
         if (!isActive()) return List.of();
         updateHovered(hoveredPosition);
         if (hoveredPosition == null) return List.of();
@@ -118,14 +120,16 @@ public final class ConnectionModeState {
         boolean loop = hoveredPosition.equals(initiator);
         VirtualComponentBehaviour target = loop ? source : components.componentAt(hoveredPosition);
         if (target == null) return List.of();
+        FormattedCharSequence targetName = target.getHoverName().copy().withColor(target.getColor()).getVisualOrderText();
 
         List<ConnectionResolver.Candidate> choices = loop ? ConnectionResolver.loopCandidates(source)
                 : ConnectionResolver.candidates(target, source, source);
         if (choices.isEmpty()) {
-            if (loop) return List.of();
-            return List.of(Component.translatable("createfactorycontroller.connection.unable_to_connect",
-                            target.displayName().copy().withColor(target.getColor()))
-                    .withStyle(ChatFormatting.RED));
+            return List.of(targetName, (loop
+                    ? Component.translatable("createfactorycontroller.connection.click_to_abort")
+                            .withStyle(ChatFormatting.WHITE)
+                    : Component.translatable("createfactorycontroller.connection.incompatible")
+                            .withStyle(ChatFormatting.RED)).getVisualOrderText());
         }
 
         Connection.Type current = desiredType != null ? desiredType : choices.getFirst().type();
@@ -141,15 +145,16 @@ public final class ConnectionModeState {
                         : "createfactorycontroller.connection.unable_to_have_more",
                         current.displayName())
                 .withStyle(valid ? ChatFormatting.WHITE : ChatFormatting.RED);
-        if (choices.size() < 2) return List.of(status);
+        if (choices.size() < 2) return List.of(targetName, status.getVisualOrderText());
 
         MutableComponent squares = Component.empty();
         for (ConnectionResolver.Candidate choice : choices) {
             Connection.Type type = choice.type();
             squares.append(Component.literal(type.equals(current) ? "■" : "□").withColor(type.color()));
         }
-        return List.of(status, Component.translatable("createfactorycontroller.connection.cycle_type_hint",
-                squares).withStyle(ChatFormatting.GRAY));
+        return List.of(targetName, status.getVisualOrderText(),
+                Component.translatable("createfactorycontroller.connection.cycle_type_hint", squares)
+                        .withStyle(ChatFormatting.GRAY).getVisualOrderText());
     }
 
     /** Cycles the current preview path, using four bends for a regular wire or four quadrants for a loop. */

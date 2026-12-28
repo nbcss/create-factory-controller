@@ -57,45 +57,45 @@ public class CreateFactoryControllerClient {
 
     /** Cycles the hovered component's connection arrow-bend mode. Rebindable from Options ▸ Controls */
     public static final KeyMapping CYCLE_ARROW_MODE = new KeyMapping(
-            "key.createfactorycontroller.cycle_arrow_mode",
+            "key.createfactorycontroller.cycle_arrow_mode", KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R,
             "key.categories.createfactorycontroller");
 
     /** Cycles the hovered component's operation mode. Rebindable from Options ▸ Controls */
     public static final KeyMapping CYCLE_OPERATION_MODE = new KeyMapping(
-            "key.createfactorycontroller.cycle_operation_mode",
+            "key.createfactorycontroller.cycle_operation_mode", KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F,
             "key.categories.createfactorycontroller");
 
     /** Starts connection mode from the hovered component */
     public static final KeyMapping START_CONNECTION = new KeyMapping(
-            "key.createfactorycontroller.start_connection",
+            "key.createfactorycontroller.start_connection", KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C,
             "key.categories.createfactorycontroller");
 
     /** Starts relocate mode for the hovered component */
     public static final KeyMapping RELOCATE_COMPONENT = new KeyMapping(
-            "key.createfactorycontroller.relocate_component",
+            "key.createfactorycontroller.relocate_component", KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Q,
             "key.categories.createfactorycontroller");
 
     public static final KeyMapping PAN_VIEW = new KeyMapping(
-            "key.createfactorycontroller.pan_view",
+            "key.createfactorycontroller.pan_view", KeyConflictContext.GUI,
             InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_LEFT,
             "key.categories.createfactorycontroller");
 
     public static final KeyMapping DRAG_SELECTION = new KeyMapping(
-            "key.createfactorycontroller.drag_selection",
+            "key.createfactorycontroller.drag_selection", KeyConflictContext.GUI,
             InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_LEFT,
             "key.categories.createfactorycontroller");
 
     public static final KeyMapping TOGGLE_ALWAYS_SHOW_LABEL = new KeyMapping(
-            "key.createfactorycontroller.toggle_always_show_label",
+            "key.createfactorycontroller.toggle_always_show_label", KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT,
             "key.categories.createfactorycontroller");
 
     public static final KeyMapping SELECTION_MODE = new KeyMapping(
-            "key.createfactorycontroller.selection_mode",
+            "key.createfactorycontroller.selection_mode", KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_CONTROL,
             "key.categories.createfactorycontroller");
 

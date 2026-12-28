@@ -6,6 +6,8 @@ Changes:
 - Show item id in blueprint unknown material item tooltip.
 - Add action hint message in blueprint lib GUI when there is no blueprint saved.
 - Reduce remote terminal model size as entity.
+- Left-Click empty position in connecting mode/state would not leave connecting state now.
+- Hovered component's name would now show in prompt messages during connecting state.
 
 Optimization:
 - Introduce Fast Icon Rendering client setting to draw item icon from cached image, default disabled.
