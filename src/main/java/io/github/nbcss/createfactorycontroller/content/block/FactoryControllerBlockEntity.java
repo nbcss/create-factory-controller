@@ -24,7 +24,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Conn
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionKey;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionResolver;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
-import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
+import io.github.nbcss.createfactorycontroller.api.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.gui.screen.ConnectionPathResolver;
 import io.github.nbcss.createfactorycontroller.content.helper.ControllerAccessor;
 import io.github.nbcss.createfactorycontroller.content.helper.ControllerDataFixer;
@@ -552,6 +552,8 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
             bindable.addAll(SchematicImport.selectionNetworks(level, boxMin, boxMax));
 
         Set<VirtualComponentPosition> targets = new LinkedHashSet<>();
+        Set<UUID> newNetworks = new LinkedHashSet<>();
+        List<VirtualComponentBehaviour> placed = new ArrayList<>();
         Map<Material, Integer> needed = new LinkedHashMap<>();
         // Networks this placement binds join the controller, so items tuned to them rank as KNOWN.
         Set<UUID> known = new HashSet<>(networks);
@@ -577,7 +579,19 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
                 }
                 known.add(network);
             }
-            needed.merge(new Material(BuiltInRegistries.ITEM.get(itemId), network), 1, Integer::sum);
+            CompoundTag tag = component.copy();
+            tag.put("Pos", target.toNBT());
+            if (network != null) tag.putUUID("Network", network);
+            VirtualComponentBehaviour behaviour = ComponentRegistry.fromNBT(this, tag, level.registryAccess());
+            if (behaviour == null) continue;
+            if (!target.equals(behaviour.position()) || behaviour.getItem() != BuiltInRegistries.ITEM.get(itemId)
+                    || behaviour.containedItems().stream().anyMatch(stack -> !stack.isEmpty())) {
+                ControllerSounds.deny(player);
+                return;
+            }
+            if (network != null && !networks.contains(network)) newNetworks.add(network);
+            placed.add(behaviour);
+            needed.merge(new Material(behaviour.getItem(), network), 1, Integer::sum);
         }
 
         if (!player.isCreative()) {
@@ -604,28 +618,12 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
 
         // ── Commit ──
 
-        Set<UUID> newNetworks = new LinkedHashSet<>();
-        List<VirtualComponentBehaviour> placed = new ArrayList<>();
         Set<VirtualComponentPosition> placedCells = new LinkedHashSet<>();
         UnaryOperator<VirtualComponentPosition> remap = local -> offsetBy(local, anchor);
-        for (int i = 0; i < componentList.size(); i++) {
-            CompoundTag component = componentList.getCompound(i).copy();
-            VirtualComponentPosition target = offsetBy(
-                    VirtualComponentPosition.fromNBT(component.getCompound("Pos")), anchor);
-            component.put("Pos", target.toNBT());
-            UUID network = resolveNetwork(component, assignments, bindable);
-            if (network != null) {
-                component.remove("Network");   // the file holds an int placeholder, the component wants a UUID
-                component.putUUID("Network", network);
-                if (!networks.contains(network)) newNetworks.add(network);
-            }
-            VirtualComponentBehaviour behaviour = ComponentRegistry.fromNBT(this, component,
-                    level.registryAccess());
-            if (behaviour == null) continue;   // a type from a mod no longer present; the rest still places
+        for (VirtualComponentBehaviour behaviour : placed) {
             behaviour.onComponentsRelocated(remap);
-            components.put(target, behaviour);
-            placed.add(behaviour);
-            placedCells.add(target);
+            components.put(behaviour.position(), behaviour);
+            placedCells.add(behaviour.position());
         }
 
         ListTag connectionList = root.getList("Connections", Tag.TAG_COMPOUND);
@@ -778,32 +776,50 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
     // ── Component remove ───────────────────────────────────────────────────────
 
     /**
-     * Removes a component and refunds its item (none in creative). In Component Supply mode the refund goes to the
-     * adjacent containers first; a terminal that may not move items allows the removal only when they take it all.
+     * Removes a component and refunds its item and {@linkplain VirtualComponentBehaviour#containedItems() contents}
+     * (none in creative). In Component Supply mode the refund goes to the adjacent containers first; a terminal that
+     * may not move items allows the removal only when they take it all.
      */
     public void removeComponent(VirtualComponentPosition pos, Player player, boolean componentSupply) {
         VirtualComponentBehaviour existing = components.get(pos);
         if (existing == null) return;
         AdjacentContainerSource containers = componentSupply && !player.isCreative()
                 ? adjacentContainers() : AdjacentContainerSource.NONE;
-        if (!ControllerAccessor.canTransferItems(player)
-                && (containers.isEmpty() || !containers.insert(new ItemStack(existing.getItem()), true).isEmpty())) {
+        List<ItemStack> refunds = new ArrayList<>();
+        if (!player.isCreative()) {
+            refunds.add(new ItemStack(existing.getItem()));
+            for (ItemStack item : existing.containedItems())
+                if (!item.isEmpty()) refunds.add(item.copy());
+        }
+        boolean restricted = !ControllerAccessor.canTransferItems(player);
+        List<AdjacentContainerSource.Insertion> plan = restricted ? containers.planInsert(refunds) : List.of();
+        if (plan == null) {
             ControllerSounds.deny(player);
             return;
         }
+
         VirtualComponentBehaviour behaviour = components.remove(pos);
-
         behaviour.onRemoved();
-
         behaviour.disconnectAll();
 
-        // Return a component item
-        if (!player.isCreative()) {
-            ItemStack refund = containers.insert(new ItemStack(behaviour.getItem()), false);
-            if (!containers.isEmpty() && refund.isEmpty())
-                adjustComponentSupplyStock(Map.of(behaviour.getItem(), 1));
-            if (!refund.isEmpty() && !player.getInventory().add(refund))
-                player.drop(refund, false);
+        boolean returnedComponent = false;
+        if (restricted) {
+            for (AdjacentContainerSource.Insertion insert : plan) {
+                ItemStack rest = insert.handler().insertItem(insert.slot(), insert.stack(), false);
+                if (!rest.isEmpty()) Block.popResource(level, worldPosition, rest);
+                else if (insert.stack().is(behaviour.getItem())) returnedComponent = true;
+            }
+        } else {
+            for (ItemStack item : refunds) {
+                ItemStack rest = containers.insert(item, false);
+                if (rest.isEmpty() && item.is(behaviour.getItem())) returnedComponent = true;
+                if (!rest.isEmpty() && !player.getInventory().add(rest))
+                    player.drop(rest, false);
+            }
+        }
+        if (!containers.isEmpty()) {
+            if (refunds.size() > 1) invalidateComponentSupplyStock();
+            else if (returnedComponent) adjustComponentSupplyStock(Map.of(behaviour.getItem(), 1));
         }
 
         if (pruneEmptyNetworks())   // removing the last gauge on a network auto-forgets that network
@@ -1576,7 +1592,7 @@ public class FactoryControllerBlockEntity extends SmartBlockEntity implements Me
 
         ListTag components = new ListTag();
         for (VirtualComponentBehaviour b : this.components.values()) {
-            components.add(b.toNBT(registries, VirtualComponentBehaviour.NbtProfile.EXPORT));
+            components.add(b.toNBT(registries, VirtualComponentBehaviour.NbtProfile.PRESERVE));
         }
         tag.put("Components", components);
         tag.put("Connections", connectionGraph.toNBT());   // central edge list carried on the item

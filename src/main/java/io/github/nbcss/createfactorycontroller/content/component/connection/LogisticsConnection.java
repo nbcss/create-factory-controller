@@ -2,7 +2,9 @@ package io.github.nbcss.createfactorycontroller.content.component.connection;
 
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.content.block.ComponentHolder;
+import io.github.nbcss.createfactorycontroller.api.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
+import org.jetbrains.annotations.ApiStatus;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
@@ -19,6 +21,8 @@ import java.util.List;
  * on demand, so a single total is all the model needs.
  */
 public class LogisticsConnection extends Connection {
+    /** The port type an ingredient source declares (as SOURCE). */
+    @ApiStatus.Experimental
     public static final Type TYPE = new Connection.Type("LOGISTICS", 0x409DF7) {
         @Override
         public Connection create(VirtualComponentBehaviour source, VirtualComponentBehaviour sink) {

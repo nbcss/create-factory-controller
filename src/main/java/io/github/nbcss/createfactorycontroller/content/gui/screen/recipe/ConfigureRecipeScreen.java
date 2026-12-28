@@ -25,9 +25,10 @@ import io.github.nbcss.createfactorycontroller.api.ThresholdUnit;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeSlot;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.NumberConnection;
-import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
+import io.github.nbcss.createfactorycontroller.api.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
+import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeInputs;
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
@@ -61,6 +62,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -137,7 +139,8 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
     // One entry per input CONNECTION (not per grid slot): the source gauge and its TOTAL item count.
     final List<VirtualComponentPosition> inputConnections = new ArrayList<>();
     final List<Integer> inputTotals = new ArrayList<>();
-    final List<BigItemStack> inputConfig = new ArrayList<>();   // for crafting-recipe search
+    final List<RecipeInputs.Input> inputConfig = new ArrayList<>();
+    @Nullable private CraftingInput savedPattern;
     /** Local recipe edit: source connections sent once per request instead of scaled by the multiplier. */
     final Set<VirtualComponentPosition> multiplierExcludedInputs = new HashSet<>();
 
@@ -265,9 +268,8 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
         addRelocateButton(panelX + 31, panelY + 67);
 
         // Mechanical-crafting toggle
-        if (availableCraftingRecipe != null) {
+        if (availableCraftingRecipe != null || workMode == GaugeWorkMode.CRAFTING) {
             TooltipIconButton craftingButton = addIconButton(panelX + 11, panelY + 27, AllIcons.I_3x3, () -> {
-                if (availableCraftingRecipe == null) return;
                 GaugeWorkMode prev = workMode;
                 workMode = prev == GaugeWorkMode.CRAFTING ? GaugeWorkMode.REGULAR : GaugeWorkMode.CRAFTING;
                 if (workMode == GaugeWorkMode.CRAFTING) multiplierExcludedInputs.clear();
@@ -830,21 +832,9 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
         return slots;
     }
 
-    /**
-     * Whether one craft fits a single 9-slot package: each distinct ingredient type occupies exactly one slot
-     * (no stack-size overflow), and batch is irrelevant because re-packaging splits a multi-craft order into
-     * one package per craft. A recipe with &gt;9 distinct types can't be packaged at all.
-     */
-    private boolean craftingFitsPackage() {
-        List<ItemStack> types = new ArrayList<>();
-        List<Integer> cells = new ArrayList<>();
-        craftingTypeAggregate(types, cells);
-        return types.size() <= MAX_INPUT_SLOTS;
-    }
-
     /** True when the recipe is larger than 3×3 (shaped width or height &gt; 3) — the aggregated/Ctrl path. */
     boolean craftingIsLarge() {
-        return availableCraftingRecipe instanceof ShapedRecipe s && (s.getWidth() > 3 || s.getHeight() > 3);
+        return minCraftDim() > 3;
     }
 
     /** Smallest square crafter grid the recipe can be fit */
@@ -859,6 +849,7 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
 
     /** The square grid size a recipe could fit */
     int effectiveCraftDimension() {
+        if (savedPattern != null) return craftDimension;
         int dim = craftDimension <= 0 ? defaultCraftDim() : craftDimension;   // 0 = unset
         return Mth.clamp(dim, minCraftDim(), maxCraftDim(defaultCraftDim()));
     }
@@ -868,15 +859,10 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
     private List<FormattedCharSequence> craftingButtonTooltip() {
         TooltipBuilder tip = TooltipBuilder.of(font)
                 .line(CreateLang.translate("gui.factory_panel.activate_crafting").component());
-        if (availableCraftingRecipe != null) {
+        if (availableCraftingRecipe != null || workMode == GaugeWorkMode.CRAFTING) {
             int dim = effectiveCraftDimension();
             tip.line(Component.translatable("createfactorycontroller.gui.crafting_dimension", dim, dim)
                 .withStyle(ChatFormatting.GRAY));
-        }
-        if (craftingUsesIgnoreData()) {
-            tip.empty();
-            tip.wrapped(Component.translatable("createfactorycontroller.gui.ingredient_ignore_data_tip")
-                .withStyle(ChatFormatting.GOLD));
         }
         return tip.build();
     }
@@ -884,16 +870,11 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
     /** The custom-arrangement toggle's tooltip. Rendered last (in {@link #renderForeground}) so a later-drawn
      *  neighbouring widget can't paint over it. */
     private List<FormattedCharSequence> customButtonTooltip() {
-        TooltipBuilder tip = TooltipBuilder.of(font)
+        return TooltipBuilder.of(font)
                 .line(Component.translatable("createfactorycontroller.gui.custom_arrangement"))
                 .line(Component.translatable("createfactorycontroller.gui.custom_arrangement.tip")
-                        .withStyle(ChatFormatting.GRAY));
-        if (craftingUsesIgnoreData()) {
-            tip.empty();
-            tip.wrapped(Component.translatable("createfactorycontroller.gui.ingredient_ignore_data_tip")
-                .withStyle(ChatFormatting.GOLD));
-        }
-        return tip.build();
+                        .withStyle(ChatFormatting.GRAY))
+                .build();
     }
 
     private List<FormattedCharSequence> requestModeButtonTooltip() {
@@ -935,7 +916,7 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
             int total = lc.amount();
             inputConnections.add(conn.from);
             inputTotals.add(total);
-            inputConfig.add(new BigItemStack(ingredientOf(conn.from), total));
+            inputConfig.add(new RecipeInputs.Input(lc, menu.componentAt(conn.from) instanceof LogisticsSource s ? s : null));
             if (g.mode != GaugeWorkMode.CRAFTING && lc.excludeFromRequestMultiplier)
                 multiplierExcludedInputs.add(conn.from);
         }
@@ -948,7 +929,15 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
             reconcileCustomSlots();   // pick up wires added/removed since the layout was last saved
         }
         searchForCraftingRecipe();
-        applyCraftingResolution();
+        if (workMode == GaugeWorkMode.CRAFTING && !g.activeCraftingArrangement.isEmpty()) {
+            craftDimension = craftDimension == 0 ? 3 : Math.min(ServerConfig.CRAFT_GRID_LIMIT, craftDimension);
+            List<ItemStack> cells = new ArrayList<>(g.activeCraftingArrangement);
+            while (cells.size() % craftDimension != 0) cells.add(ItemStack.EMPTY);
+            savedPattern = CraftingInput.of(craftDimension, cells.size() / craftDimension, cells);
+            craftingIngredients = g.activeCraftingArrangement.stream().map(BigItemStack::new).toList();
+        } else {
+            applyCraftingResolution();
+        }
         maxRequestMultiplier = Mth.clamp(maxRequestMultiplier, 1, structuralMultiplierCap());
     }
 
@@ -975,12 +964,13 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
 
     /**
      * After {@link #searchForCraftingRecipe}, lays the recipe into a square crafter grid, locks the output to
-     * the recipe yield, and enforces the package-fit gate (a recipe with &gt;9 distinct ingredient types can't
+     * the recipe yield, and enforces the package-fit gate (a recipe needing more than nine stacks can't
      * be packaged, so it's rejected). The square (default = the recipe's minimum bounding square, restored from
      * the gauge or Ctrl-scrollable) is what we dispatch, so the flat pattern maps cell-for-cell onto an N×N
      * mechanical-crafter array — fixing the misalignment Create's 3-wide package layout caused.
      */
     void applyCraftingResolution() {
+        savedPattern = null;
         if (availableCraftingRecipe == null) {
             if (workMode == GaugeWorkMode.CRAFTING) workMode = GaugeWorkMode.REGULAR;
             craftingIngredients = new ArrayList<>();
@@ -991,7 +981,13 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
         lockOutputToRecipe();
         craftDimension = effectiveCraftDimension();
         craftingIngredients = buildSquareArrangement(craftDimension);
-        if (!craftingFitsPackage()) {
+        List<ItemStack> types = new ArrayList<>();
+        List<Integer> cells = new ArrayList<>();
+        craftingTypeAggregate(types, cells);
+        int slots = 0;
+        for (int i = 0; i < types.size(); i++)
+            slots += Math.ceilDiv(cells.get(i), Math.max(1, types.get(i).getMaxStackSize()));
+        if (slots > MAX_INPUT_SLOTS) {
             workMode = GaugeWorkMode.REGULAR;
             availableCraftingRecipe = null;
             craftingIngredients = new ArrayList<>();
@@ -1007,8 +1003,8 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
      */
     private ItemStack resolveCraftCell(Ingredient ing) {
         if (ing.isEmpty()) return ItemStack.EMPTY;
-        for (BigItemStack b : inputConfig)
-            if (!b.stack.isEmpty() && ing.test(b.stack)) return b.stack.copyWithCount(1);
+        for (RecipeInputs.Input input : inputConfig)
+            if (!input.sample.isEmpty() && ing.test(input.sample)) return input.sample.copyWithCount(1);
         ItemStack[] items = ing.getItems();
         return items.length > 0 ? items[0].copyWithCount(1) : ItemStack.EMPTY;
     }
@@ -1025,16 +1021,18 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
     private List<BigItemStack> buildSquareArrangement(int dim) {
         List<BigItemStack> out = new ArrayList<>(dim * dim);
         int w = craftingPatternWidth(), h = craftingPatternHeight();
-        assert availableCraftingRecipe != null;
-        var ingredients = availableCraftingRecipe.getIngredients();
+        List<Ingredient> ingredients = availableCraftingRecipe == null ? List.of() : availableCraftingRecipe.getIngredients();
         int block = Math.min(3, dim);
         int colOff = craftingIsLarge() ? 0 : (block - w) / 2;
         int rowOff = craftingIsLarge() ? 0 : (block - h) / 2;
         for (int r = 0; r < dim; r++)
             for (int c = 0; c < dim; c++) {
                 int rr = r - rowOff, cc = c - colOff;
-                ItemStack s = (rr >= 0 && rr < h && cc >= 0 && cc < w && rr * w + cc < ingredients.size())
-                    ? resolveCraftCell(ingredients.get(rr * w + cc)) : ItemStack.EMPTY;
+                ItemStack s = ItemStack.EMPTY;
+                if (rr >= 0 && rr < h && cc >= 0 && cc < w) {
+                    if (savedPattern != null) s = savedPattern.getItem(cc, rr);
+                    else if (rr * w + cc < ingredients.size()) s = resolveCraftCell(ingredients.get(rr * w + cc));
+                }
                 out.add(new BigItemStack(s, 1));
             }
         return out;
@@ -1062,7 +1060,7 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
 
         ItemStack output = g.filter;
         Set<Item> itemsToUse = inputConfig.stream()
-            .map(b -> b.stack).filter(i -> !i.isEmpty()).map(ItemStack::getItem).collect(Collectors.toSet());
+            .map(input -> input.sample).filter(i -> !i.isEmpty()).map(ItemStack::getItem).collect(Collectors.toSet());
 
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
@@ -1072,27 +1070,6 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
             RecipeType<MechanicalCraftingRecipe> mechanical = AllRecipeTypes.MECHANICAL_CRAFTING.getType();
             availableCraftingRecipe = matchCraftingRecipe(level, output, itemsToUse, mechanical);
         }
-    }
-
-    /** Whether any wired ingredient ignores item data — crafting then ships a single in-stock variant per such
-     *  ingredient per request (see the server-side pinning). */
-    boolean craftingUsesIgnoreData() {
-        for (VirtualComponentPosition pos : inputConnections)
-            if (menu.componentAt(pos) instanceof LogisticsSource s && s.logisticsIgnoreData()) return true;
-        return false;
-    }
-
-    /** Whether a crafting-grid cell's ingredient is supplied by an ignore-data gauge (its shipped variant is
-     *  resolved per request) — drives the per-slot "Ignore Data" tooltip line. Matches the server's cell→source
-     *  resolution ({@code isSameItemSameComponents} against the gauge filter). */
-    boolean craftingCellIgnoresData(ItemStack cell) {
-        if (cell.isEmpty()) return false;
-        for (VirtualComponentPosition pos : inputConnections)
-            if (menu.componentAt(pos) instanceof LogisticsSource s
-                    && s.logisticsIgnoreData() && !s.logisticsItem().isEmpty()
-                    && ItemStack.isSameItemSameComponents(s.logisticsItem(), cell))
-                return true;
-        return false;
     }
 
     /**
@@ -1116,10 +1093,10 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
                 for (Ingredient ingredient : r.value().getIngredients()) {
                     if (ingredient.isEmpty()) continue;
                     boolean available = false;
-                    for (BigItemStack bis : inputConfig)
-                        if (!bis.stack.isEmpty() && ingredient.test(bis.stack)) {
+                    for (RecipeInputs.Input input : inputConfig)
+                        if (!input.sample.isEmpty() && ingredient.test(input.sample)) {
                             available = true;
-                            itemsUsed.add(bis.stack.getItem());
+                            itemsUsed.add(input.sample.getItem());
                             break;
                         }
                     if (!available) return false;
@@ -1148,6 +1125,7 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
     }
 
     private int craftingPatternWidth() {
+        if (savedPattern != null) return savedPattern.width();
         if (availableCraftingRecipe instanceof ShapedRecipe shaped)
             return Math.max(1, shaped.getWidth());
         if (availableCraftingRecipe == null) return 1;
@@ -1155,6 +1133,7 @@ public class ConfigureRecipeScreen extends ComponentSettingsScreen<VirtualGaugeB
     }
 
     private int craftingPatternHeight() {
+        if (savedPattern != null) return savedPattern.height();
         if (availableCraftingRecipe instanceof ShapedRecipe shaped)
             return Math.max(1, shaped.getHeight());
         if (availableCraftingRecipe == null) return 1;

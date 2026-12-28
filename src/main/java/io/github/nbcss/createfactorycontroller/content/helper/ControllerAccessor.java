@@ -7,6 +7,7 @@ import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerTe
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 public final class ControllerAccessor {
@@ -30,7 +31,9 @@ public final class ControllerAccessor {
     }
 
     /** Whether items may move between {@code player} and the board (placing consumes one, removing refunds one).
-     *  Always true at the block; through a terminal only for creative players or when the server config allows. */
+     *  Always true at the block; through a terminal only for creative players or when the server config allows.
+     *  Add-on components that take or give real items check this too. */
+    @ApiStatus.Experimental
     public static boolean canTransferItems(Player player) {
         return !(player.containerMenu instanceof FactoryControllerTerminalMenu) || player.isCreative()
             || ServerConfig.allowComponentPlacementInTerminal();

@@ -1,6 +1,7 @@
 package io.github.nbcss.createfactorycontroller.content.component.gauge;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.kinetics.crafter.RecipeGridHandler;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.packager.InventorySummary;
 import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
@@ -14,7 +15,6 @@ import io.github.nbcss.createfactorycontroller.content.component.AbstractVirtual
 import io.github.nbcss.createfactorycontroller.content.component.SyncCodecs;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
-import io.github.nbcss.createfactorycontroller.content.helper.ArrangementUnpackingHandler;
 import io.github.nbcss.createfactorycontroller.content.compat.logisticscontrol.LogisticsControlCompat;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
 import io.github.nbcss.createfactorycontroller.content.RequestMode;
@@ -32,7 +32,7 @@ import io.github.nbcss.createfactorycontroller.content.component.connection.Conn
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionKey;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionValue;
 import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
-import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
+import io.github.nbcss.createfactorycontroller.api.LogisticsSource;
 import io.github.nbcss.createfactorycontroller.content.component.connection.NumberConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.RedstoneConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.TextConnection;
@@ -43,7 +43,9 @@ import io.github.nbcss.createfactorycontroller.content.production.ProductionOrde
 import io.github.nbcss.createfactorycontroller.content.sound.BoardSound;
 import io.github.nbcss.createfactorycontroller.content.promise.ControllerPromise;
 import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
+import io.github.nbcss.createfactorycontroller.content.logistics.IngredientStock;
 import io.github.nbcss.createfactorycontroller.content.logistics.LogisticsBackend;
+import io.github.nbcss.createfactorycontroller.mixin.GroupedItemsAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -56,17 +58,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 @ApiStatus.Experimental
@@ -460,7 +463,9 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
     @Override public ItemStack logisticsItem() { return filter; }
     @Override public UUID logisticsNetwork() { return networkId; }
-    @Override public boolean logisticsIgnoreData() { return ignoreData; }
+    @Override public @Nullable Predicate<ItemStack> logisticsVariants() {
+        return ignoreData ? new IngredientStock.SameItem(filter.getItem()) : null;
+    }
 
     /** Re-keys CUSTOM recipe sources so their slot assignment survives relocation. */
     @Override
@@ -503,7 +508,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     /** Whether any incoming wire is an ingredient (LOGISTICS) connection. {@link #incomingConnections()} also holds
      *  redstone/number inputs (from RECEIVE links / logic tubes / number sources), which are NOT ingredients — so "has
      *  ingredients" must filter by type, or a redstone-only gauge would wrongly look like it has a recipe to fulfil. */
-    protected boolean hasIngredientInputs() {
+    public boolean hasIngredientInputs() {
         for (Connection c : incomingConnections())
             if (c instanceof LogisticsConnection) return true;
         return false;
@@ -960,115 +965,58 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         controller.syncComponentState(position);
         if (recipeAddress.isBlank()) return;
 
-        boolean crafting = mode == GaugeWorkMode.CRAFTING;
-        boolean custom = mode == GaugeWorkMode.CUSTOM;
-        int batch = effectiveBatch();
-        int structuralScaler = clampMultiplierToStructure(maxRequestMultiplier);
-        int deficitScaler = Math.max(1, deficitRequestScaler());
-
-        Map<UUID, List<DemandParts>> demandByNetwork = new LinkedHashMap<>();
-        // CUSTOM: the exact per-slot layout (ordered, unmerged, gaps preserved)
-        Map<UUID, List<OrderedDemand>> orderByNetwork = null;
-        // The crafting pattern actually dispatched
-        List<ItemStack> craftPattern = crafting ? new ArrayList<>(activeCraftingArrangement.size()) : null;
-
-        if (custom) {
-            orderByNetwork = buildOrderedSlots();
-            if (orderByNetwork == null) {   // an ignore-data cell no single stock variant can cover
-                setConnectionsSuccess(false);
-                return;
-            }
-            for (Map.Entry<UUID, List<OrderedDemand>> e : orderByNetwork.entrySet())
-                for (OrderedDemand ordered : e.getValue()) {
-                    BigItemStack b = ordered.base();
-                    if (!b.stack.isEmpty() && b.count > 0)
-                        addDemand(demandByNetwork, e.getKey(), b.stack, b.count, ordered.excluded());
-                }
-        } else if (crafting) {
-            Map<LogisticsSource, List<BigItemStack>> variantPools = new HashMap<>();
-            Map<LogisticsSource, ItemStack> pinned = craftDimension > 3
-                ? pinCraftingVariants(variantPools, batch) : null;
-            if (craftDimension > 3 && pinned == null) { setConnectionsSuccess(false); return; }
-            for (ItemStack cell : activeCraftingArrangement) {
-                if (cell.isEmpty()) { craftPattern.add(ItemStack.EMPTY); continue; }
-                LogisticsSource source = findIngredientSource(cell);
-                if (source != null && source.logisticsIgnoreData()) {
-                    ItemStack chosen = pinned != null ? pinned.get(source)
-                        : takeVariant(variantPools.computeIfAbsent(source, VirtualGaugeBehaviour::variantPool), batch);
-                    if (chosen == null || chosen.isEmpty()) { setConnectionsSuccess(false); return; }  // no single variant has enough
-                    craftPattern.add(chosen.copyWithCount(1));
-                    addDemand(demandByNetwork, source.logisticsNetwork(), chosen, batch, false);
-                } else {
-                    craftPattern.add(cell.copyWithCount(1));
-                    if (source != null) addDemand(demandByNetwork, source.logisticsNetwork(), cell, batch, false);
-                }
-            }
-        } else {
-            for (Connection c : incomingConnections()) {
-                if (!(controller.components.get(c.from) instanceof LogisticsSource source)) continue;
-                if (!(c instanceof LogisticsConnection conn)) continue;
-                ItemStack ingredient = source.logisticsItem();
-                if (ingredient.isEmpty()) continue;
-                int needed = conn.amount();
-                if (source.logisticsIgnoreData()) {
-                    InventorySummary summary = LogisticsManager.getSummaryOfNetwork(source.logisticsNetwork(), true);
-                    List<BigItemStack> variants = summary.getItemMap().get(ingredient.getItem());
-                    int remaining = needed;
-                    if (variants != null) for (BigItemStack v : variants) {
-                        if (remaining <= 0) break;
-                        int take = Math.min(remaining, v.count);
-                        if (take <= 0) continue;
-                        addDemand(demandByNetwork, source.logisticsNetwork(), v.stack, take,
-                            conn.excludeFromRequestMultiplier);
-                        remaining -= take;
-                    }
-                    if (remaining > 0) { setConnectionsSuccess(false); return; }
-                } else {
-                    addDemand(demandByNetwork, source.logisticsNetwork(), ingredient, needed,
-                        conn.excludeFromRequestMultiplier);
-                }
-            }
+        RecipeInputs inputs = RecipeInputs.resolve(this, controller);
+        if (inputs == null || controller.getLevel() == null) {
+            setConnectionsSuccess(false);
+            return;
         }
-        if (demandByNetwork.isEmpty()) return;
+        int ceiling = Math.max(1, Math.min(maxRequestMultiplier, deficitRequestScaler()));
+        if (ceiling > 1) ceiling = clampMultiplierToStructure(ceiling);
+        int scaler = inputs.allocate(this, ceiling);
+        if (scaler == 0) {
+            setConnectionsSuccess(false);
+            return;
+        }
 
-        int scaler = Math.min(structuralScaler, deficitScaler);
-        for (Map.Entry<UUID, List<DemandParts>> netEntry : demandByNetwork.entrySet()) {
-            for (DemandParts need : netEntry.getValue()) {
-                long oneSet = need.fixed + need.scalable;
-                int available = ResourceKeys.backendOf(need.stack).stock(netEntry.getKey(), need.stack);
-                if (available < oneSet) {        // can't supply even 1× → flash red
+        int batch = effectiveBatch();
+        List<PackageOrderWithCrafts.CraftingEntry> crafts = PackageOrderWithCrafts.empty().orderedCrafts();
+        if (mode == GaugeWorkMode.CRAFTING) {
+            List<BigItemStack> pattern = new ArrayList<>(inputs.cells.size());
+            boolean substituted = false;
+            for (int i = 0; i < inputs.cells.size(); i++) {
+                RecipeInputs.Input input = inputs.cells.get(i);
+                ItemStack stack = input == null ? ItemStack.EMPTY : input.shipped().copyWithCount(1);
+                pattern.add(new BigItemStack(stack));
+                substituted |= !ItemStack.isSameItemSameComponents(stack, activeCraftingArrangement.get(i));
+            }
+            if (substituted) {
+                int width = craftDimension > 0 ? craftDimension : 3;
+                RecipeGridHandler.GroupedItems grid = new RecipeGridHandler.GroupedItems();
+                var cells = ((GroupedItemsAccessor) grid).cfc$getGrid();
+                for (int i = 0; i < pattern.size(); i++) {
+                    ItemStack stack = pattern.get(i).stack;
+                    if (!stack.isEmpty()) cells.put(Pair.of(i % width, -(i / width)), stack);
+                }
+                ItemStack result = RecipeGridHandler.tryToApplyRecipe(controller.getLevel(), grid);
+                boolean matches = result != null && !result.isEmpty() && (ignoreData
+                    ? ItemStack.isSameItem(result, filter) : ItemStack.isSameItemSameComponents(result, filter));
+                if (!matches) {
                     setConnectionsSuccess(false);
                     return;
                 }
-                if (need.scalable > 0)
-                    scaler = Math.min(scaler, (int) ((available - need.fixed) / need.scalable));
             }
+            crafts = List.of(new PackageOrderWithCrafts.CraftingEntry(new PackageOrder(pattern), batch * scaler));
         }
-        scaler = Math.max(1, scaler);
-
-        Map<UUID, List<BigItemStack>> dispatchedDemand = materializeDemand(demandByNetwork, scaler);
-        Map<UUID, List<BigItemStack>> dispatchedOrder = orderByNetwork == null
-            ? null : materializeOrder(orderByNetwork, scaler);
-
-        List<PackageOrderWithCrafts.CraftingEntry> crafts = !crafting
-            ? PackageOrderWithCrafts.empty().orderedCrafts()
-            : List.of(new PackageOrderWithCrafts.CraftingEntry(
-                new PackageOrder(craftPattern.stream()
-                    .map(s -> new BigItemStack(s.copyWithCount(1)))
-                    .toList()),
-                batch * scaler));
 
         LogisticsControlCompat.beginDispatch(filter);
         try {
             List<Runnable> dispatch = new ArrayList<>();
-            for (Map.Entry<UUID, List<BigItemStack>> netEntry : dispatchedDemand.entrySet()) {
+            for (Map.Entry<UUID, List<BigItemStack>> netEntry : inputs.orders(this, scaler).entrySet()) {
                 UUID net = netEntry.getKey();
-                // In CUSTOM mode use the ordered per-slot list (with gap placeholders); otherwise the merged demand.
-                List<BigItemStack> netItems = custom ? dispatchedOrder.getOrDefault(net, netEntry.getValue()) : netEntry.getValue();
                 // Ingredients of other backends go out together with the item order as ONE order
                 List<BigItemStack> items = new ArrayList<>();
                 Map<LogisticsBackend, List<BigItemStack>> backed = new LinkedHashMap<>();
-                for (BigItemStack b : netItems) {
+                for (BigItemStack b : netEntry.getValue()) {
                     LogisticsBackend backend = ResourceKeys.backendOf(b.stack);
                     if (backend == ItemLogisticsBackend.INSTANCE) items.add(b);
                     else backed.computeIfAbsent(backend, k -> new ArrayList<>()).add(b);
@@ -1113,8 +1061,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
 
     /** Crafts dispatched per request — {@code craftBatch} in crafter mode, forced to 1 elsewhere. Same value
      *  {@link #tickRequests} uses, so a request's real per-craft ingredient demand is {@code connection amount ×
-     *  effectiveBatch()}. An ignore-data ingredient still batches: each slot ships a single variant covering its
-     *  whole batch (see {@link #takeVariant}/{@link #pinCraftingVariants}). */
+     *  effectiveBatch()}. One variant covers all of a source's cells for the whole batch. */
     public int effectiveBatch() {
         return mode != GaugeWorkMode.CRAFTING ? 1 : Math.max(1, craftBatch);
     }
@@ -1203,11 +1150,11 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
         if (mode == GaugeWorkMode.CUSTOM) {
             for (RecipeSlot rs : recipeSlots) {
                 if (rs.isEmpty()) continue;
-                LogisticsSource src = slotSource(rs);
-                if (src == null || src.logisticsItem().isEmpty()) continue;
+                if (controller == null || !(controller.components.get(rs.source()) instanceof LogisticsSource src)
+                        || src.logisticsItem().isEmpty()) continue;
+                if (!(incomingConnection(rs.source(), LogisticsConnection.TYPE) instanceof LogisticsConnection connection))
+                    continue;
                 ResourceType type = ResourceType.of(src.logisticsItem());
-                LogisticsConnection connection = (LogisticsConnection) incomingConnection(rs.source(), LogisticsConnection.TYPE);
-                assert connection != null;
                 slots.add(new ScaleSlot(Math.max(1, rs.count()), type.ingredientCap(src.logisticsItem()), type.isBulk(),
                     connection.excludeFromRequestMultiplier));
             }
@@ -1235,169 +1182,6 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
     /** Configured request ceiling after the current structure is applied. */
     public int effectiveRequestMultiplierCeiling() {
         return clampMultiplierToStructure(maxRequestMultiplier);
-    }
-
-    /** The wired-in ingredient source whose item matches a crafting pattern cell (exact components), or null. */
-    private LogisticsSource findIngredientSource(ItemStack cell) {
-        for (Connection c : incomingConnections())
-            if (c instanceof LogisticsConnection
-                    && controller.components.get(c.from) instanceof LogisticsSource s
-                    && !s.logisticsItem().isEmpty() && ItemStack.isSameItemSameComponents(s.logisticsItem(), cell))
-                return s;
-        return null;
-    }
-
-    /** A mutable snapshot of {@code source}'s in-stock variants of its item type (count-1 stack templates). */
-    private static List<BigItemStack> variantPool(LogisticsSource source) {
-        InventorySummary summary = LogisticsManager.getSummaryOfNetwork(source.logisticsNetwork(), true);
-        List<BigItemStack> variants = summary.getItemMap().get(source.logisticsItem().getItem());
-        List<BigItemStack> pool = new ArrayList<>();
-        if (variants != null) for (BigItemStack b : variants)
-            pool.add(new BigItemStack(b.stack.copyWithCount(1), b.count));
-        return pool;
-    }
-
-    /** Takes {@code amount} of a single variant from the pool (the first variant with enough), returning its
-     *  stack template; empty if no single variant can cover the amount. */
-    private static ItemStack takeVariant(List<BigItemStack> pool, int amount) {
-        for (BigItemStack b : pool)
-            if (b.count >= amount) { b.count -= amount; return b.stack; }
-        return ItemStack.EMPTY;
-    }
-
-    /** Pins each ignore-data crafting ingredient to ONE in-stock variant covering all of its cells (× {@code
-     *  batch}), reserving that amount from the shared pool. Keeps a large arrangement's shipped package to one
-     *  stack per ingredient instead of one per spilled variant. Returns {@code null} when some source has no
-     *  single variant with enough stock. */
-    @Nullable
-    private Map<LogisticsSource, ItemStack> pinCraftingVariants(
-            Map<LogisticsSource, List<BigItemStack>> variantPools, int batch) {
-        Map<LogisticsSource, Integer> cellsPerSource = new LinkedHashMap<>();
-        for (ItemStack cell : activeCraftingArrangement) {
-            if (cell.isEmpty()) continue;
-            LogisticsSource source = findIngredientSource(cell);
-            if (source != null && source.logisticsIgnoreData())
-                cellsPerSource.merge(source, 1, Integer::sum);
-        }
-        Map<LogisticsSource, ItemStack> pinned = new HashMap<>();
-        for (Map.Entry<LogisticsSource, Integer> e : cellsPerSource.entrySet()) {
-            List<BigItemStack> pool = variantPools.computeIfAbsent(e.getKey(), VirtualGaugeBehaviour::variantPool);
-            ItemStack chosen = takeVariant(pool, e.getValue() * batch);
-            if (chosen.isEmpty()) return null;
-            pinned.put(e.getKey(), chosen);
-        }
-        return pinned;
-    }
-
-    /** CUSTOM mode: builds, per source network, the ordered per-slot ingredient list — this network's slots at
-     *  their grid position, every other cell (empty or another network) a gap placeholder, trailing gaps
-     *  trimmed, and the {@linkplain ArrangementUnpackingHandler#marker() arrangement marker} appended last (it
-     *  flags the order for positional unpacking; being zero-count and last, it never pulls stock or shifts
-     *  slot indices). An ignore-data cell is resolved to ONE concrete in-stock variant covering its whole count
-     *  (a package slot is a single stack — mixing variants would split the cell and break the positional
-     *  pattern); a source's cells share one pool, so their combined take stays within each variant's stock.
-     *  Returns {@code null} when a cell can't be covered by any single variant. */
-    @Nullable
-    private Map<UUID, List<OrderedDemand>> buildOrderedSlots() {
-        Map<UUID, List<OrderedDemand>> byNet = new LinkedHashMap<>();
-        Map<LogisticsSource, List<BigItemStack>> variantPools = new HashMap<>();
-        for (RecipeSlot slot : recipeSlots) {
-            LogisticsSource src = slotSource(slot);
-            if (src != null && !src.logisticsItem().isEmpty())
-                byNet.computeIfAbsent(src.logisticsNetwork(), k -> new ArrayList<>());
-        }
-        for (UUID net : byNet.keySet()) {
-            List<OrderedDemand> ordered = new ArrayList<>();
-            int lastFilled = 0;
-            for (RecipeSlot slot : recipeSlots) {
-                LogisticsSource src = slotSource(slot);
-                if (src != null && net.equals(src.logisticsNetwork()) && !src.logisticsItem().isEmpty()) {
-                    // 1 grid cell ↔ 1 package slot: item counts stay within one stack (fluid/gas amounts are free).
-                    ItemStack item = src.logisticsItem();
-                    boolean bulk = ResourceType.isBulk(item);
-                    int cnt = Math.clamp(slot.count(), 1, bulk ? Integer.MAX_VALUE : Math.max(1, item.getMaxStackSize()));
-                    ItemStack shipped = item;
-                    if (src.logisticsIgnoreData()) {
-                        shipped = takeVariant(variantPools.computeIfAbsent(src, VirtualGaugeBehaviour::variantPool), cnt);
-                        if (shipped.isEmpty()) return null;   // no single variant has enough for this cell
-                    }
-                    LogisticsConnection connection = (LogisticsConnection) incomingConnection(slot.source(), LogisticsConnection.TYPE);
-                    ordered.add(new OrderedDemand(new BigItemStack(shipped.copyWithCount(1), cnt),
-                        connection.excludeFromRequestMultiplier));
-                    lastFilled = ordered.size();
-                } else {
-                    ordered.add(new OrderedDemand(new BigItemStack(ItemStack.EMPTY, 0), false));
-                }
-            }
-            List<OrderedDemand> order = new ArrayList<>(ordered.subList(0, lastFilled));
-            order.add(new OrderedDemand(ArrangementUnpackingHandler.marker(), false));
-            byNet.put(net, order);
-        }
-        return byNet;
-    }
-
-    /** The ingredient source a {@link RecipeSlot} draws from, or {@code null} when the slot is empty or its wire no
-     *  longer exists — a stale slot (wire removed since the layout was saved) must not ship, or the order would
-     *  carry items the merged availability check never covered. */
-    private LogisticsSource slotSource(RecipeSlot slot) {
-        if (slot.isEmpty() || controller == null) return null;
-        if (!(incomingConnection(slot.source(), LogisticsConnection.TYPE) instanceof LogisticsConnection)) return null;
-        return controller.components.get(slot.source()) instanceof LogisticsSource s ? s : null;
-    }
-
-    /** One concrete resource's base demand, split so excluded and scalable contributions can safely merge. */
-    private static final class DemandParts {
-        final ItemStack stack;
-        long fixed;
-        long scalable;
-
-        DemandParts(ItemStack stack) { this.stack = stack.copyWithCount(1); }
-    }
-
-    /** A positional CUSTOM order entry before the actual request scaler is known. */
-    private record OrderedDemand(BigItemStack base, boolean excluded) {}
-
-    private static void addDemand(Map<UUID, List<DemandParts>> demandByNetwork, UUID network,
-                                  ItemStack stack, int count, boolean excluded) {
-        List<DemandParts> demands = demandByNetwork.computeIfAbsent(network, k -> new ArrayList<>());
-        DemandParts found = null;
-        for (DemandParts demand : demands)
-            if (ItemStack.isSameItemSameComponents(demand.stack, stack)) { found = demand; break; }
-        if (found == null) {
-            found = new DemandParts(stack);
-            demands.add(found);
-        }
-        if (excluded) found.fixed += count;
-        else found.scalable += count;
-    }
-
-    private static Map<UUID, List<BigItemStack>> materializeDemand(
-            Map<UUID, List<DemandParts>> demandByNetwork, int scaler) {
-        Map<UUID, List<BigItemStack>> result = new LinkedHashMap<>();
-        for (Map.Entry<UUID, List<DemandParts>> e : demandByNetwork.entrySet()) {
-            List<BigItemStack> items = new ArrayList<>(e.getValue().size());
-            for (DemandParts demand : e.getValue()) {
-                long count = demand.fixed + demand.scalable * scaler;
-                items.add(new BigItemStack(demand.stack.copyWithCount(1), (int) Math.min(Integer.MAX_VALUE, count)));
-            }
-            result.put(e.getKey(), items);
-        }
-        return result;
-    }
-
-    private static Map<UUID, List<BigItemStack>> materializeOrder(
-            Map<UUID, List<OrderedDemand>> orderByNetwork, int scaler) {
-        Map<UUID, List<BigItemStack>> result = new LinkedHashMap<>();
-        for (Map.Entry<UUID, List<OrderedDemand>> e : orderByNetwork.entrySet()) {
-            List<BigItemStack> items = new ArrayList<>(e.getValue().size());
-            for (OrderedDemand ordered : e.getValue()) {
-                BigItemStack base = ordered.base();
-                long count = ordered.excluded() ? base.count : (long) base.count * scaler;
-                items.add(new BigItemStack(base.stack.copyWithCount(1), (int) Math.min(Integer.MAX_VALUE, count)));
-            }
-            result.put(e.getKey(), items);
-        }
-        return result;
     }
 
     private void resetTimer() {

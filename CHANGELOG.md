@@ -25,7 +25,7 @@ Bugfixes:
 
 Internal:
 - Changed code structure of read/write persist component data.
-- Added "sub connection" register API.
+- Added "sub connection" register API, and allow extends LogisticsSource with new API.
 
 ## 1.3.0
 

@@ -29,20 +29,27 @@ import java.util.function.UnaryOperator;
 @ApiStatus.Experimental
 public interface VirtualComponentBehaviour {
     enum NbtProfile {
-        SERVER(true, true),
+        SERVER(true, true, true),
         // CLIENT(true, false), //looks like we no longer need CLIENT profile after rework sync packet
-        EXPORT(false, false);
+        /** Copies (blueprints, move preview): never carries {@link #containedItems()}, or the copy duplicates them. */
+        EXPORT(false, false, false),
+        /** The board moving into a preserved controller item: EXPORT plus {@link #containedItems()}. */
+        PRESERVE(false, false, true);
 
         private final boolean runtime;
         private final boolean serverOnly;
+        private final boolean contents;
 
-        NbtProfile(boolean runtime, boolean serverOnly) {
+        NbtProfile(boolean runtime, boolean serverOnly, boolean contents) {
             this.runtime = runtime;
             this.serverOnly = serverOnly;
+            this.contents = contents;
         }
 
         public boolean includesRuntime() { return runtime; }
         public boolean includesServerOnly() { return serverOnly; }
+        /** Read only by components that hold real items. */
+        public boolean includesContents() { return contents; }
     }
 
     interface Type extends Comparable<Type> {
@@ -179,6 +186,12 @@ public interface VirtualComponentBehaviour {
 
     /** The component was permanently removed from the controller。 */
     default void onRemoved() {}
+
+    /** Real items this component holds (never ghosts). The controller refunds them when the component is removed or
+     *  the board is dropped as items; a component never spawns or hands out items itself. */
+    default List<ItemStack> containedItems() {
+        return List.of();
+    }
 
     /** The controller block entity unloaded (chunk unload / block break). */
     default void onUnload() {}

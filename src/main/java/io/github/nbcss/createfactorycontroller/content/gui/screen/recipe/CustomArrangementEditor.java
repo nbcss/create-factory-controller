@@ -5,6 +5,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.screen.ScreenSounds;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
+import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeInputs;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeSlot;
@@ -88,19 +89,13 @@ class CustomArrangementEditor extends GaugeWorkModeEditor {
     /** Places one crafting cell into custom slot {@code cell}: resolves the item to its source wire and clamps the
      *  amount to the cell's capacity (one stack, or the fluid/gas cap). */
     private void placeCraftingCell(int cell, ItemStack item, int amount) {
-        VirtualComponentPosition src = sourceForItem(item);
-        if (src == null) return;
-        ItemStack ingredient = s.ingredientOf(src);
+        RecipeInputs.Input input = RecipeInputs.find(s.inputConfig, item);
+        if (input == null) return;
+        VirtualComponentPosition src = input.wire.from;
+        ItemStack ingredient = input.sample;
         int cap = ResourceType.isBulk(ingredient) ? ResourceType.of(ingredient).bulkIngredientCap
                 : ConfigureRecipeScreen.stackSizeOf(ingredient);
         s.customSlots.set(cell, new RecipeSlot(src, Math.clamp(amount, 1, cap)));
-    }
-
-    /** The input connection whose ingredient matches {@code item} (exact components), or null. */
-    private VirtualComponentPosition sourceForItem(ItemStack item) {
-        for (VirtualComponentPosition pos : s.inputConnections)
-            if (ItemStack.isSameItemSameComponents(s.ingredientOf(pos), item)) return pos;
-        return null;
     }
 
     // ── Render ────────────────────────────────────────────────────────────────

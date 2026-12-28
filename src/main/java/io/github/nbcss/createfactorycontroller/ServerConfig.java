@@ -10,6 +10,7 @@ public final class ServerConfig {
 
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.IntValue MAX_COMPONENTS;
+    public static final int CRAFT_GRID_LIMIT = 32;
     public static final ModConfigSpec.IntValue MAX_CRAFT_GRID_SIZE;
     public static final ModConfigSpec.BooleanValue CHECK_INGREDIENTS_ON_SEND;
     public static final ModConfigSpec.BooleanValue PRESERVE_CONTROLLER_DATA;
@@ -26,7 +27,7 @@ public final class ServerConfig {
         MAX_CRAFT_GRID_SIZE = builder
                 .comment("Largest square mechanical-crafter grid a recipe may be laid out into in the recipe screen")
                 .translation("createfactorycontroller.config.max_craft_grid")
-                .defineInRange("maxCraftGridSize", 10, 3, 32);
+                .defineInRange("maxCraftGridSize", 10, 3, CRAFT_GRID_LIMIT);
         CHECK_INGREDIENTS_ON_SEND = builder
                 .comment("When hovering the Stock Keeper's Send button over an order containing Production Patterns,",
                         "compute and show whether the network has enough ingredients to produce the order.",

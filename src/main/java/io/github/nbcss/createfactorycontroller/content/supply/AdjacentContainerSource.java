@@ -5,6 +5,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -63,6 +64,38 @@ public record AdjacentContainerSource(List<IItemHandler> handlers) {
             remaining = ItemHandlerHelper.insertItemStacked(handler, remaining, simulate);
         }
         return remaining;
+    }
+
+    public record Insertion(IItemHandler handler, int slot, ItemStack stack) {}
+
+    @Nullable
+    public List<Insertion> planInsert(List<ItemStack> refunds) {
+        List<ItemStack> pending = new ArrayList<>();
+        for (ItemStack stack : refunds) {
+            ItemStack same = null;
+            for (ItemStack item : pending)
+                if (ItemStack.isSameItemSameComponents(stack, item)) { same = item; break; }
+            if (same == null) pending.add(stack.copy());
+            else same.grow(stack.getCount());
+        }
+        List<Insertion> plan = new ArrayList<>();
+        for (int pass = 0; pass < 2; pass++) {
+            for (IItemHandler handler : handlers) {
+                for (int slot = 0; slot < handler.getSlots(); slot++) {
+                    if (handler.getStackInSlot(slot).isEmpty() != (pass == 1)) continue;
+                    for (ItemStack item : pending) {
+                        if (item.isEmpty()) continue;
+                        int accepted = item.getCount() - handler.insertItem(slot, item, true).getCount();
+                        if (accepted <= 0) continue;
+                        plan.add(new Insertion(handler, slot, item.copyWithCount(accepted)));
+                        item.shrink(accepted);
+                        if (pending.stream().allMatch(ItemStack::isEmpty)) return plan;
+                        break;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Every extractable component-item slot, in container then slot order. */

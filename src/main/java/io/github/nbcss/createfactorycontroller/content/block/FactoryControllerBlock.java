@@ -143,6 +143,7 @@ public class FactoryControllerBlock extends HorizontalDirectionalBlock
                 List<ItemStack> drops = new ArrayList<>(super.getDrops(state, params));
                 for (VirtualComponentBehaviour b : be.components.values()) {
                     drops.add(new ItemStack(b.getItem()));
+                    for (ItemStack item : b.containedItems()) drops.add(item.copy());
                 }
                 return drops;
             }

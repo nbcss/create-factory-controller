@@ -3,6 +3,8 @@ package io.github.nbcss.createfactorycontroller.content.gui.screen.recipe;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.utility.CreateLang;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
+import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeInputs;
+import io.github.nbcss.createfactorycontroller.content.component.gauge.VirtualGaugeBehaviour;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import net.minecraft.ChatFormatting;
@@ -13,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.IdentityHashMap;
 import java.util.List;
 
 /**
@@ -91,7 +94,8 @@ class CraftingEditor extends GaugeWorkModeEditor {
         TooltipBuilder tooltip = TooltipBuilder.of(Minecraft.getInstance().font)
                 .line(CreateLang.translate("gui.factory_panel.crafting_input")
                         .color(ScrollInput.HEADER_RGB).component());
-        if (s.craftingCellIgnoresData(hovered))
+        RecipeInputs.Input input = RecipeInputs.find(s.inputConfig, hovered);
+        if (input != null && s.getMenu().componentAt(input.wire.from) instanceof VirtualGaugeBehaviour src && src.ignoreData)
             tooltip.line(CreateLang.translate("gui.filter.ignore_data").style(ChatFormatting.GOLD).component());
         return tooltip.wrapped(Component.translatable("createfactorycontroller.gui.crafting_description", dim, dim)
                         .withStyle(ChatFormatting.GRAY))
@@ -125,13 +129,12 @@ class CraftingEditor extends GaugeWorkModeEditor {
 
     @Override
     Configuration configuration() {
-        List<Integer> amounts = s.inputConnections.stream().map(pos -> {
-            ItemStack ingredient = s.ingredientOf(pos);
-            return (int) s.craftingIngredients.stream()
-                .filter(entry -> !entry.stack.isEmpty()
-                    && ItemStack.isSameItemSameComponents(entry.stack, ingredient))
-                .count();
-        }).toList();
+        var counts = new IdentityHashMap<RecipeInputs.Input, Integer>();
+        for (var entry : s.craftingIngredients) {
+            RecipeInputs.Input input = RecipeInputs.find(s.inputConfig, entry.stack);
+            if (input != null) counts.merge(input, 1, Integer::sum);
+        }
+        List<Integer> amounts = s.inputConfig.stream().map(input -> counts.getOrDefault(input, input.wire.amount())).toList();
         List<ItemStack> arrangement = s.craftingIngredients.stream().map(entry -> entry.stack).toList();
         return configuration(amounts, s.effectiveBatch(), s.effectiveCraftDimension(), arrangement, List.of());
     }

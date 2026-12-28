@@ -1,11 +1,8 @@
 package io.github.nbcss.createfactorycontroller.content.production;
 
-import com.simibubi.create.content.logistics.packager.InventorySummary;
-import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 import io.github.nbcss.createfactorycontroller.content.GaugeWorkMode;
-import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
-import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsConnection;
-import io.github.nbcss.createfactorycontroller.content.component.connection.LogisticsSource;
+import io.github.nbcss.createfactorycontroller.content.component.gauge.RecipeInputs;
+import io.github.nbcss.createfactorycontroller.content.logistics.IngredientStock;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
 import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
 import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
@@ -16,12 +13,17 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Server-side ingredient pre-check for a Stock-Keeper order containing Production Patterns. Builds the recipe DAG
@@ -34,8 +36,7 @@ import java.util.UUID;
  * topological order (a product is sized only once all of its consumers' demand is known), so an item needed by
  * several recipes is crafted in one rounded batch rather than over-counted per branch.</p>
  *
- * <p>Performance: each pattern's gauge is found in O(1) via {@link OrderableGaugeRegistry#locate}; the network's
- * item {@link InventorySummary} is fetched once and each item's stock is read at most once.</p>
+ * <p>Exact demand and items shipping with the order reserve stock before variant leaves share the balance.</p>
  */
 public final class IngredientDemandResolver {
 
@@ -49,14 +50,18 @@ public final class IngredientDemandResolver {
     /** A raw ingredient the network can't supply enough of: how much is in stock vs. how much the order needs. */
     public record Shortfall(ItemStack item, int inStock, int required) {}
 
-    /** {@code patternMissing} true means a pattern's gauge couldn't be found (controller unloaded / removed). */
+    /** {@code patternMissing} means the pattern or one of its required inputs could not be resolved. */
     public record Result(boolean patternMissing, List<Shortfall> shortfalls) {}
 
     private IngredientDemandResolver() {}
 
     public static Result resolve(MinecraftServer server, UUID network, List<PatternDemand> demands,
                                  List<Reserved> reserved, long now) {
-        Graph g = new Graph(network, LogisticsManager.getSummaryOfNetwork(network, true), reserved);
+        Graph g = new Graph();
+        if (!reserved.isEmpty()) {
+            IngredientStock stock = g.stocks.computeIfAbsent(network, IngredientStock::forNetwork);
+            for (Reserved item : reserved) stock.reserve(item.stack(), item.amount());
+        }
 
         for (PatternDemand pd : demands) {
             if (pd.demand() <= 0) continue;
@@ -65,9 +70,9 @@ public final class IngredientDemandResolver {
             VirtualGaugeBehaviour gauge = controller == null ? null : findGauge(controller, pd.patternId());
             if (gauge == null) return new Result(true, List.of());
 
-            int rootId = g.intern(gauge.filter);
-            g.explore(rootId, gauge, controller, true);   // the order always produces the root, even with no recipe
-            g.addDemand(rootId, pd.demand());
+            Node root = g.intern(network, gauge.filter);
+            if (!g.explore(root, gauge, controller)) return new Result(true, List.of());
+            root.demand += pd.demand();
         }
         return new Result(false, g.solve());
     }
@@ -86,115 +91,114 @@ public final class IngredientDemandResolver {
         return null;
     }
 
-    /**
-     * The recipe DAG: one node per distinct item. A node is a <em>producer</em> (passive+connected gauge, or an
-     * ordered root) with an output size + ingredient edges, or a <em>leaf</em> (must come from stock). Built lazily
-     * by {@link #explore}, then drained in topological order by {@link #solve} accumulating per-item demand.
-     */
-    private static final class Graph {
-        private final UUID network;
-        private final InventorySummary summary;
-        private final List<Reserved> reserved;
+    private record Edge(Node child, long amount, boolean excluded) {}
 
-        private final List<ItemStack> items = new ArrayList<>();
-        private final List<Long> stock = new ArrayList<>();          // network stock, read once per item
-        private final List<Long> seed = new ArrayList<>();           // demand injected directly (ordered roots)
-        private final List<VirtualGaugeBehaviour> producer = new ArrayList<>();   // null = leaf
-        private final List<Integer> outputPerCraft = new ArrayList<>();
-        private final List<List<long[]>> edges = new ArrayList<>();   // [childId, perCraftQty]
-        private final List<Boolean> explored = new ArrayList<>();
+    private static final class Node {
+        final UUID network;
+        final ItemStack item;
+        final List<Edge> ingredients = new ArrayList<>();
+        final Predicate<ItemStack> variants;
+        VirtualGaugeBehaviour producer;
+        IngredientStock.Match match;
+        long demand;
+        int consumers;
 
-        Graph(UUID network, InventorySummary summary, List<Reserved> reserved) {
+        Node(UUID network, ItemStack item, @Nullable Predicate<ItemStack> variants) {
             this.network = network;
-            this.summary = summary;
-            this.reserved = reserved;
+            this.item = item;
+            this.variants = variants;
+        }
+    }
+
+    private static final class Graph {
+        final Map<UUID, IngredientStock> stocks = new HashMap<>();
+        final List<Node> nodes = new ArrayList<>();
+        final Map<VirtualComponentBehaviour, Node> variantLeaves = new IdentityHashMap<>();
+
+        Node intern(UUID network, ItemStack item) {
+            for (Node node : nodes)
+                if (node.variants == null && node.network.equals(network)
+                        && ItemStack.isSameItemSameComponents(node.item, item)) return node;
+            Node node = new Node(network, item, null);
+            nodes.add(node);
+            return node;
         }
 
-        int intern(ItemStack item) {
-            for (int i = 0; i < items.size(); i++)
-                if (ItemStack.isSameItemSameComponents(items.get(i), item)) return i;
-            LogisticsBackend backend = ResourceKeys.backendOf(item);
-            long s = backend == ItemLogisticsBackend.INSTANCE ? summary.getCountOf(item) : backend.stock(network, item);
-            s = Math.max(0, s - reservedOf(item));   // items also shipping out in this order aren't available
-            items.add(item.copy());
-            stock.add(s);
-            seed.add(0L);
-            producer.add(null);
-            outputPerCraft.add(0);
-            edges.add(new ArrayList<>());
-            explored.add(false);
-            return items.size() - 1;
-        }
-
-        void addDemand(int id, int amount) {
-            seed.set(id, seed.get(id) + amount);
-        }
-
-        private long reservedOf(ItemStack item) {
-            long sum = 0;
-            for (Reserved r : reserved)
-                if (ItemStack.isSameItemSameComponents(r.stack(), item)) sum += r.amount();
-            return sum;
-        }
-
-        /** Classify item {@code id} produced by {@code source} and recurse into its ingredients. {@code root} forces
-         *  producer status (the order makes the output regardless of the gauge's request mode). */
-        void explore(int id, VirtualGaugeBehaviour source, FactoryControllerBlockEntity controller, boolean root) {
-            if (explored.get(id)) return;
-            explored.set(id, true);
-
-            boolean producible = root || (source != null && source.requestMode.isPassive() && !source.incomingConnections().isEmpty());
-            if (!producible) return;   // leaf — stays producer=null
-
-            int batch = source.mode == GaugeWorkMode.CRAFTING ? Math.max(1, source.craftBatch) : 1;
-            producer.set(id, source);
-            outputPerCraft.set(id, Math.max(1, source.recipeOutput) * batch);
-
-            for (Connection c : source.incomingConnections()) {
-                if (!(c instanceof LogisticsConnection conn)) continue;   // ingredient wires only
-                ItemStack ingredient = controller.components.get(c.from) instanceof LogisticsSource s
-                    ? s.logisticsItem() : ItemStack.EMPTY;
-                // Only a gauge source can itself be producible; any other source is a leaf.
-                VirtualGaugeBehaviour src = controller.components.get(c.from) instanceof VirtualGaugeBehaviour gg ? gg : null;
-                if (ingredient.isEmpty()) continue;
-                int childId = intern(ingredient);
-                if (childId == id) continue;   // a self-loop (item requires itself) must not add a self-cycle
-                boolean excluded = source.mode != GaugeWorkMode.CRAFTING
-                    && conn.excludeFromRequestMultiplier;
-                edges.get(id).add(new long[]{childId, (long) conn.amount() * batch, excluded ? 1 : 0});
-                explore(childId, src, controller, false);
+        boolean explore(Node node, VirtualGaugeBehaviour gauge, FactoryControllerBlockEntity controller) {
+            if (node.producer != null) return true;
+            node.producer = gauge;
+            RecipeInputs inputs = RecipeInputs.resolve(gauge, controller);
+            if (inputs == null) return false;
+            for (RecipeInputs.Input input : inputs.wires) {
+                if (input.amount == 0) continue;
+                VirtualComponentBehaviour source = controller.components.get(input.wire.from);
+                VirtualGaugeBehaviour producer = source instanceof VirtualGaugeBehaviour g && g.requestMode.isPassive()
+                    && g.hasIngredientInputs() ? g : null;
+                Node child;
+                if (producer == null && input.variants != null
+                        && ResourceKeys.backendOf(input.sample) == ItemLogisticsBackend.INSTANCE) {
+                    child = variantLeaves.computeIfAbsent(source, s -> {
+                        Node leaf = new Node(input.network, input.sample, input.variants);
+                        nodes.add(leaf);
+                        return leaf;
+                    });
+                } else {
+                    child = intern(input.network, input.sample);
+                    if (child == node) continue;
+                    if (producer != null && !explore(child, producer, controller)) return false;
+                }
+                boolean excluded = gauge.mode != GaugeWorkMode.CRAFTING && input.wire.excludeFromRequestMultiplier;
+                node.ingredients.add(new Edge(child, input.amount, excluded));
+                child.consumers++;
             }
+            return true;
         }
 
-        /** Topologically drains accumulated demand product→ingredient, returning the leaf shortfalls. */
         List<Shortfall> solve() {
-            int n = items.size();
-            long[] dem = new long[n];
-            for (int id = 0; id < n; id++) dem[id] = seed.get(id);
-
-            int[] indeg = new int[n];
-            for (int id = 0; id < n; id++)
-                for (long[] edge : edges.get(id)) indeg[(int) edge[0]]++;
-
-            Deque<Integer> queue = new ArrayDeque<>();
-            for (int id = 0; id < n; id++) if (indeg[id] == 0) queue.add(id);
-
+            Deque<Node> queue = new ArrayDeque<>();
+            for (Node node : nodes) if (node.consumers == 0) queue.add(node);
             List<Shortfall> shortfalls = new ArrayList<>();
             while (!queue.isEmpty()) {
-                int id = queue.poll();
-                long net = dem[id] - stock.get(id);
-                if (producer.get(id) != null) {                 // producer (or root): size crafts, push to ingredients
-                    long crafts = net > 0 ? Math.ceilDiv(net, outputPerCraft.get(id)) : 0;
-                    long dispatches = crafts <= 0 ? 0
-                        : Math.ceilDiv(crafts, producer.get(id).effectiveRequestMultiplierCeiling());
-                    for (long[] edge : edges.get(id)) {
-                        int child = (int) edge[0];
-                        if (crafts > 0) dem[child] += (edge[2] != 0 ? dispatches : crafts) * edge[1];
-                        if (--indeg[child] == 0) queue.add(child);
-                    }
-                } else if (net > 0) {                            // leaf short of stock
-                    shortfalls.add(new Shortfall(items.get(id).copy(), clampInt(stock.get(id)), clampInt(dem[id])));
+                Node node = queue.remove();
+                if (node.variants != null || (node.demand == 0 && node.producer == null)) continue;
+                LogisticsBackend backend = ResourceKeys.backendOf(node.item);
+                int available;
+                if (backend == ItemLogisticsBackend.INSTANCE) {
+                    IngredientStock stock = stocks.computeIfAbsent(node.network, IngredientStock::forNetwork);
+                    available = stock.available(node.item);
+                    stock.reserve(node.item, Math.min(available, node.demand));
+                } else {
+                    available = backend.stock(node.network, node.item);
+                    IngredientStock stock = stocks.get(node.network);
+                    if (stock != null) available = stock.remaining(node.item, available);
                 }
+
+                long net = node.demand - available;
+                VirtualGaugeBehaviour gauge = node.producer;
+                if (gauge == null) {
+                    if (net > 0) shortfalls.add(new Shortfall(node.item.copy(), available, clampInt(node.demand)));
+                    continue;
+                }
+                long output = (long) Math.max(1, gauge.recipeOutput) * gauge.effectiveBatch();
+                long crafts = net > 0 ? Math.ceilDiv(net, output) : 0;
+                long dispatches = crafts == 0 ? 0 : Math.ceilDiv(crafts, gauge.effectiveRequestMultiplierCeiling());
+                for (Edge edge : node.ingredients) {
+                    Node child = edge.child();
+                    child.demand += (edge.excluded() ? dispatches : crafts) * edge.amount();
+                    if (--child.consumers == 0) queue.add(child);
+                }
+            }
+
+            for (Node leaf : nodes) {
+                if (leaf.variants == null || leaf.demand <= 0) continue;
+                IngredientStock stock = stocks.computeIfAbsent(leaf.network, IngredientStock::forNetwork);
+                leaf.match = stock.request(leaf.variants, leaf.demand, 0);
+            }
+            for (IngredientStock stock : stocks.values()) stock.allocate(IngredientStock.Mode.PLAN);
+            for (Node leaf : nodes) {
+                if (leaf.match != null && leaf.match.missing > 0)
+                    shortfalls.add(new Shortfall(leaf.item.copy(), clampInt(leaf.demand - leaf.match.missing),
+                        clampInt(leaf.demand)));
             }
             return shortfalls;
         }
