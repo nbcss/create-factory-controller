@@ -11,6 +11,7 @@ Changes:
 
 Optimization:
 - Introduce Fast Icon Rendering client setting to draw item icon from cached image, default disabled.
+- Optimized performance of ignore data gauge.
 
 Bugfixes:
 - Fixed game can crash while holding item on cursor and shift-click an item slot.
