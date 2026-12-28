@@ -5,6 +5,7 @@ Changes:
 - Factory Controller block bulb is now translucent and flash if any managed gauge made a request.
 - Show item id in blueprint unknown material item tooltip.
 - Add action hint message in blueprint lib GUI when there is no blueprint saved.
+- Reduce remote terminal model size as entity.
 
 Optimization:
 - Introduce Fast Icon Rendering client setting to draw item icon from cached image, default disabled.
