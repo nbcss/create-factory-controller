@@ -9,6 +9,9 @@ Changes:
 - Left-Click empty position in connecting mode/state would not leave connecting state now.
 - Hovered component's name would now show in prompt messages during connecting state.
 
+Compatibility:
+- Fluid can be place in Redstone Requester slots with Repackaged installed.
+
 Optimization:
 - Introduce Fast Icon Rendering client setting to draw item icon from cached image, default disabled.
 - Optimized performance of ignore data gauge.

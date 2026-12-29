@@ -1,13 +1,19 @@
 package io.github.nbcss.createfactorycontroller.content.compat.deployer;
 
 import com.mojang.logging.LogUtils;
+import com.simibubi.create.content.logistics.BigItemStack;
 import io.github.nbcss.createfactorycontroller.api.GaugeConfiguration;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.api.SchematicImporter;
 import io.github.nbcss.createfactorycontroller.api.SchematicPanel;
+import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.fluids.FluidCompat;
 import net.liukrast.deployer.lib.logistics.board.StockPanelBehaviour;
 import net.liukrast.deployer.lib.logistics.packager.StockInventoryType;
+import net.liukrast.deployer.lib.logistics.stockTicker.GenericOrderContained;
 import net.liukrast.deployer.lib.registry.DeployerRegistries;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
@@ -16,14 +22,36 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Builds the keys and schematic importer of a {@code deployerStock} gauge configuration. Needs Deployer installed. */
 public final class DeployerStock {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
+    private static final ResourceLocation EXTRA_REQUEST_DATA =
+        ResourceLocation.fromNamespaceAndPath(DeployerCompat.MODID, "extra_request_data");
+
     private DeployerStock() {}
+
+    /** The fluids a Stock Keeper programmed {@code requester} with, as keys; stock types without registered keys are
+     *  skipped. */
+    public static List<BigItemStack> encodedFluids(ItemStack requester) {
+        List<BigItemStack> fluids = new ArrayList<>();
+        DataComponentType<?> component = BuiltInRegistries.DATA_COMPONENT_TYPE.get(EXTRA_REQUEST_DATA);
+        if (component == null || !(requester.get(component) instanceof Map<?, ?> orders)) return fluids;
+        orders.forEach((type, order) -> {
+            ResourceLocation id = DeployerRegistries.STOCK_INVENTORY.getKey((StockInventoryType<?, ?, ?>) type);
+            for (Object value : ((GenericOrderContained<?>) order).stacks()) {
+                if (!(value instanceof FluidStack fluid)) continue;
+                ItemStack key = DeployerFluidKeys.key(id, fluid);
+                if (FluidCompat.isFluidFilter(key)) fluids.add(new BigItemStack(key, fluid.getAmount()));
+            }
+        });
+        return fluids;
+    }
 
     /** The keys of {@code configuration}'s stock type, or null (logged) when it can't be measured. */
     @Nullable

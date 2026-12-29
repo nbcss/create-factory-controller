@@ -1,5 +1,6 @@
 package io.github.nbcss.createfactorycontroller.content.compat;
 
+import com.simibubi.create.content.logistics.BigItemStack;
 import io.github.nbcss.createfactorycontroller.api.FluidKeyProvider;
 import io.github.nbcss.createfactorycontroller.api.ResourceKeyProvider;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
@@ -11,7 +12,9 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -59,6 +62,15 @@ public final class ResourceKeys {
             for (ResourceKeyProvider provider : providers)
                 if (provider instanceof BackedKeyProvider backed && provider.isKey(key)) return backed.backend();
         return ItemLogisticsBackend.INSTANCE;
+    }
+
+    /** {@code stacks} grouped by {@link #backendOf}; item logistics always has a (maybe empty) entry. */
+    public static Map<LogisticsBackend, List<BigItemStack>> byBackend(List<BigItemStack> stacks) {
+        Map<LogisticsBackend, List<BigItemStack>> grouped = new LinkedHashMap<>();
+        grouped.put(ItemLogisticsBackend.INSTANCE, new ArrayList<>());
+        for (BigItemStack b : stacks)
+            grouped.computeIfAbsent(backendOf(b.stack), k -> new ArrayList<>()).add(b);
+        return grouped;
     }
 
     public static List<LogisticsBackend> backends() {

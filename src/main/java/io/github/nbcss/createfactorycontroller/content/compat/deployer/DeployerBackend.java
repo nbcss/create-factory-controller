@@ -18,6 +18,7 @@ import net.liukrast.deployer.lib.logistics.packager.GenericPackagingRequest;
 import net.liukrast.deployer.lib.logistics.packager.StockInventoryType;
 import net.liukrast.deployer.lib.logistics.packagerLink.GenericRequestPromise;
 import net.liukrast.deployer.lib.logistics.packagerLink.LogisticsGenericManager;
+import net.liukrast.deployer.lib.logistics.stockTicker.GenericOrderContained;
 import net.liukrast.deployer.lib.mixinExtensions.PRExtension;
 import net.liukrast.deployer.lib.mixinExtensions.RPQExtension;
 import net.liukrast.deployer.lib.registry.DeployerRegistries;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -81,10 +83,9 @@ public final class DeployerBackend<V> implements LogisticsBackend {
     }
 
     @Override
-    public int stock(UUID network, ItemStack key) {
+    public int stock(UUID network, ItemStack key, boolean accurate) {
         V value = value(key, 1);
-        // 1-tick cached summary, like the item backend; getStockOf rescans every link per call
-        return value == null ? 0 : LogisticsGenericManager.getSummaryOfNetwork(type, network, true).getCountOf(value);
+        return value == null ? 0 : LogisticsGenericManager.getSummaryOfNetwork(type, network, accurate).getCountOf(value);
     }
 
     @Override
@@ -174,17 +175,42 @@ public final class DeployerBackend<V> implements LogisticsBackend {
         };
     }
 
-    /** Plans this backend's part of a recipe; the action takes the part's index in the order and whether it is the last. */
+    /**
+     * Sends whatever part of an item order and its entries of every Deployer backend can be served, as ONE order.
+     * {@link #planRecipe} is the all-or-nothing counterpart.
+     */
+    public static boolean broadcastOrder(UUID network, RequestType requestType, PackageOrderWithCrafts itemOrder,
+                                         Map<LogisticsBackend, List<BigItemStack>> backed, String address) {
+        Map<StockInventoryType<?, ?, ?>, GenericOrderContained<?>> orders = new LinkedHashMap<>();
+        for (Map.Entry<LogisticsBackend, List<BigItemStack>> e : backed.entrySet()) {
+            DeployerBackend<?> backend = (DeployerBackend<?>) e.getKey();
+            GenericOrderContained<?> order = backend.contained(e.getValue());
+            if (order == null) return false;
+            orders.put(backend.type, order);
+        }
+        return LogisticsGenericManager.broadcastAllPackageRequest(itemOrder, network, requestType, orders, address);
+    }
+
     @Nullable
-    private BiConsumer<Integer, Boolean> planPart(UUID network, List<BigItemStack> stacks, String address, int orderId) {
+    private GenericOrderContained<V> contained(List<BigItemStack> stacks) {
         StockInventoryType<?, V, ?> type = type();
-        if (type == null) return null;
+        return type == null ? null : type.valueHandler().createContained(values(stacks));
+    }
+
+    private List<V> values(List<BigItemStack> stacks) {
         List<V> values = new ArrayList<>();
         for (BigItemStack b : stacks) {
             V value = value(b.stack, b.count);
             if (value != null) values.add(value);
         }
-        return planPart(type, network, values, address, orderId);
+        return values;
+    }
+
+    /** Plans this backend's part of a recipe; the action takes the part's index in the order and whether it is the last. */
+    @Nullable
+    private BiConsumer<Integer, Boolean> planPart(UUID network, List<BigItemStack> stacks, String address, int orderId) {
+        StockInventoryType<?, V, ?> type = type();
+        return type == null ? null : planPart(type, network, values(stacks), address, orderId);
     }
 
     @Nullable

@@ -65,6 +65,7 @@
 # 1.3.+ Patch
 - [DONE] Gauge item LOD optimization
 - [DONE] Sub-connection
+- [DONE] Repackaged fluid & redstone requester compat
 - [TODO] Mute sound for redstone requester/gauge
 
 # 1.4.0
@@ -79,7 +80,7 @@
   - Display Port
   - Paper
   - Slave Gauge?
-  - Display Board
+  - Display Board, Nixie Tube
   - Logistics Selector
   - Ranged value provider
   - Bulb

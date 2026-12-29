@@ -34,7 +34,7 @@ public record ItemGridTooltip(List<BigItemStack> stacks) implements ClientToolti
         for (int i = 0; i < stacks.size(); i++) {
             BigItemStack b = stacks.get(i);
             int itemX = x + i % COLUMNS * CELL + 1, itemY = y + i / COLUMNS * CELL + 1;
-            gfx.renderItem(b.stack, itemX, itemY);
+            ResourceIconRenderer.render(gfx, b.stack, itemX, itemY);
             AmountHelper.drawCount(gfx, font, b.stack, itemX, itemY, b.count, ResourceType.of(b.stack), "");
         }
     }

@@ -11,7 +11,12 @@ import java.util.UUID;
  */
 public interface LogisticsBackend {
 
-    int stock(UUID network, ItemStack key);
+    /** Accurate summaries last one tick. GUI polling can use the 20-tick summary. */
+    int stock(UUID network, ItemStack key, boolean accurate);
+
+    default int stock(UUID network, ItemStack key) {
+        return stock(network, key, true);
+    }
 
     int promised(UUID network, ItemStack key, int expiry);
 

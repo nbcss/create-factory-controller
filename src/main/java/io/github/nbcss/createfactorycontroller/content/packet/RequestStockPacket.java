@@ -1,10 +1,9 @@
 package io.github.nbcss.createfactorycontroller.content.packet;
 
 import com.simibubi.create.content.logistics.BigItemStack;
-import com.simibubi.create.content.logistics.packager.InventorySummary;
-import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
+import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentPosition;
 import io.github.nbcss.createfactorycontroller.content.helper.ControllerAccessor;
@@ -59,9 +58,9 @@ public record RequestStockPacket(BlockPos pos, VirtualComponentPosition componen
             VirtualComponentBehaviour component = be.componentAt(packet.component());
             UUID networkId = component == null ? null : component.networkId();
             if (networkId == null) return;
-            InventorySummary summary = LogisticsManager.getSummaryOfNetwork(networkId, false);
             List<BigItemStack> stock = packet.items().stream()
-                    .map(s -> new BigItemStack(s, summary.getCountOf(s))).toList();
+                    .map(s -> new BigItemStack(s, ResourceKeys.backendOf(s).stock(networkId, s, false)))
+                    .toList();
             PacketDistributor.sendToPlayer(player, new StockPacket(packet.component(), stock));
         });
     }

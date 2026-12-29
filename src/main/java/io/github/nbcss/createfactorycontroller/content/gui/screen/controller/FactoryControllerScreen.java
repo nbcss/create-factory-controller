@@ -109,7 +109,7 @@ import java.util.*;
 @IPNIgnore
 public class FactoryControllerScreen extends AbstractSimiContainerScreen<FactoryControllerMenu>
         implements PanelSyncListener, IngredientDropTarget {
-    // Responsive sizing — all in GUI-scaled pixels.
+    // Responsive sizing
     private static final int VERTICAL_MARGIN = 10;
     private static final int MIN_IMAGE_W = 215;
     private static final int MIN_IMAGE_H = 200;
@@ -124,13 +124,13 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     // Canvas view state
     private static final int MAX_ZOOM_LEVEL = 10;
-    static final int MIN_ZOOM_LEVEL = -20;
+    public static final int MIN_ZOOM_LEVEL = -20;
     // On-screen pan speed (px per second) when holding a movement key.
     private static final double KEY_PAN_SPEED = 160.0;
     /** Wall-clock time (ms) of the previous keyboard-pan frame; 0 until the first frame. */
     private long lastPanFrameMs = 0;
     /** Movement (pan) keys whose press actually reached this screen */
-    private final java.util.Set<Integer> heldPanKeys = new java.util.HashSet<>();
+    private final Set<Integer> heldPanKeys = new HashSet<>();
     final Viewport.ObservableViewport viewport = new Viewport.ObservableViewport();
 
 
@@ -894,7 +894,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
         } else if (pendingRelocateTarget != null) {
             // Relocate mode: preview the one moving component (and its wires) shifted to the cursor cell.
             boolean valid = hovered == null && !FactoryControllerBlockEntity.isOutBoard(hoveredPosition);
-            GhostPreview preview = movePreviewFor(java.util.Set.of(pendingRelocateTarget));
+            GhostPreview preview = movePreviewFor(Set.of(pendingRelocateTarget));
             if (preview != null)
                 preview.render(graphics, new VirtualComponentPosition(
                                 hoveredPosition.x() - pendingRelocateTarget.x(),
@@ -2325,7 +2325,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
     /** Builds a {@link ConnectionWidget} for every visible incoming connection this frame.
       * Board cells holding a component — the obstacle set connection paths route around (endpoints excepted). */
     Set<VirtualComponentPosition> occupiedCells() {
-        Set<VirtualComponentPosition> occupied = new java.util.HashSet<>();
+        Set<VirtualComponentPosition> occupied = new HashSet<>();
         for (VirtualComponentWidget w : componentWidgets.values()) occupied.add(w.position());
         return occupied;
     }

@@ -64,7 +64,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -182,7 +181,7 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
                 for (BigItemStack b : variants) total += b.count;
                 return total;
             }
-            return gauge.getRelevantSummary().getCountOf(stack);
+            return ItemLogisticsBackend.INSTANCE.stock(gauge.networkId, stack, false);
         }
 
         @Override
@@ -1014,13 +1013,8 @@ public class VirtualGaugeBehaviour extends AbstractVirtualComponent implements D
             for (Map.Entry<UUID, List<BigItemStack>> netEntry : inputs.orders(this, scaler).entrySet()) {
                 UUID net = netEntry.getKey();
                 // Ingredients of other backends go out together with the item order as ONE order
-                List<BigItemStack> items = new ArrayList<>();
-                Map<LogisticsBackend, List<BigItemStack>> backed = new LinkedHashMap<>();
-                for (BigItemStack b : netEntry.getValue()) {
-                    LogisticsBackend backend = ResourceKeys.backendOf(b.stack);
-                    if (backend == ItemLogisticsBackend.INSTANCE) items.add(b);
-                    else backed.computeIfAbsent(backend, k -> new ArrayList<>()).add(b);
-                }
+                Map<LogisticsBackend, List<BigItemStack>> backed = ResourceKeys.byBackend(netEntry.getValue());
+                List<BigItemStack> items = backed.remove(ItemLogisticsBackend.INSTANCE);
                 PackageOrderWithCrafts order = new PackageOrderWithCrafts(new PackageOrder(items), crafts);
                 Runnable send = backed.isEmpty()
                     ? ItemLogisticsBackend.INSTANCE.planGaugeRequest(net, order, recipeAddress)

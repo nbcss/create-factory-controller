@@ -21,6 +21,7 @@ import io.github.nbcss.createfactorycontroller.content.gui.widget.TooltipIconBut
 import io.github.nbcss.createfactorycontroller.content.helper.TooltipBuilder;
 import io.github.nbcss.createfactorycontroller.content.packet.ConfigureRedstoneRequesterPacket;
 import io.github.nbcss.createfactorycontroller.content.packet.RequestStockPacket;
+import io.github.nbcss.createfactorycontroller.content.render.ResourceIconRenderer;
 import net.createmod.catnip.gui.element.GuiGameElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -299,7 +300,7 @@ public class RedstoneRequesterSettingsScreen extends ComponentSettingsScreen<Red
 
     private void renderSlots(GuiGraphics gfx, int mouseX, int mouseY) {
         for (int i = 0; i < staged.size(); i++)
-            gfx.renderItem(staged.get(i).stack, slotX(i), slotY());
+            ResourceIconRenderer.render(gfx, staged.get(i).stack, slotX(i), slotY());
         for (int i = 0; i < RedstoneRequesterBehaviour.MAX_SLOTS; i++)
             if (isOverSlot(i, mouseX, mouseY))
                 gfx.fill(RenderType.guiOverlay(), slotX(i), slotY(), slotX(i) + SLOT_SIZE, slotY() + SLOT_SIZE,

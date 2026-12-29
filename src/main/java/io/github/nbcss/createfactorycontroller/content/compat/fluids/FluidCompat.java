@@ -70,12 +70,13 @@ public final class FluidCompat {
         return lines;
     }
 
-    /** Builds a fluid filter tagging {@code fluid}'s type, using the first installed addon's representation. */
+    /** Builds a fluid filter tagging {@code fluid}'s type: the first addon riding item logistics, else the first with
+     *  its own backend. */
     public static ItemStack makeFluidFilter(FluidStack fluid) {
-        if (fluid.isEmpty()) return ItemStack.EMPTY;
+        if (fluid.isEmpty() || providers.isEmpty()) return ItemStack.EMPTY;
         for (FluidKeyProvider provider : providers)
             if (!(provider instanceof BackedKeyProvider)) return provider.keyOf(fluid);
-        return ItemStack.EMPTY;
+        return providers.getFirst().keyOf(fluid);
     }
 
     /**

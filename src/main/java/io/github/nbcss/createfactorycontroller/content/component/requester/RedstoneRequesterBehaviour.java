@@ -3,14 +3,16 @@ package io.github.nbcss.createfactorycontroller.content.component.requester;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.logistics.BigItemStack;
-import com.simibubi.create.content.logistics.packager.InventorySummary;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType;
-import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 import com.simibubi.create.content.logistics.redstoneRequester.AutoRequestData;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import io.github.nbcss.createfactorycontroller.CreateFactoryController;
 import io.github.nbcss.createfactorycontroller.api.ResourceType;
 import io.github.nbcss.createfactorycontroller.content.block.FactoryControllerBlockEntity;
+import io.github.nbcss.createfactorycontroller.content.compat.DeployerCompat;
+import io.github.nbcss.createfactorycontroller.content.compat.ResourceKeys;
+import io.github.nbcss.createfactorycontroller.content.compat.deployer.DeployerBackend;
+import io.github.nbcss.createfactorycontroller.content.compat.deployer.DeployerStock;
 import io.github.nbcss.createfactorycontroller.content.component.AbstractVirtualComponent;
 import io.github.nbcss.createfactorycontroller.content.component.SyncCodecs;
 import io.github.nbcss.createfactorycontroller.content.component.VirtualComponentBehaviour;
@@ -18,6 +20,7 @@ import io.github.nbcss.createfactorycontroller.content.component.VirtualComponen
 import io.github.nbcss.createfactorycontroller.content.component.connection.Connection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionCapability;
 import io.github.nbcss.createfactorycontroller.content.logistics.ItemLogisticsBackend;
+import io.github.nbcss.createfactorycontroller.content.logistics.LogisticsBackend;
 import io.github.nbcss.createfactorycontroller.content.component.connection.ConnectionValue;
 import io.github.nbcss.createfactorycontroller.content.component.connection.RedstoneConnection;
 import io.github.nbcss.createfactorycontroller.content.component.connection.TextConnection;
@@ -36,10 +39,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
@@ -150,7 +153,9 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
     public void onAddedByItem(ItemStack stack) {
         AutoRequestData data = stack.get(AllDataComponents.AUTO_REQUEST_DATA);
         if (data == null) return;
-        request = sanitize(data.encodedRequest().stacks());
+        List<BigItemStack> stacks = new ArrayList<>(data.encodedRequest().stacks());
+        if (DeployerCompat.isLoaded()) stacks.addAll(DeployerStock.encodedFluids(stack));
+        request = sanitize(stacks);
         address = data.encodedTargetAddress();
     }
 
@@ -186,17 +191,24 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
 
     private void triggerRequest() {
         if (request.isEmpty()) return;
-        InventorySummary summary = LogisticsManager.getSummaryOfNetwork(networkId, true);
         boolean anySucceeded = false;
+        boolean anyDeployerEntryAvailable = false;
         for (BigItemStack entry : requestTotals()) {
-            if (summary.getCountOf(entry.stack) >= entry.count) anySucceeded = true;
-            else if (!allowPartial) { playEffect(false); return; }
+            LogisticsBackend backend = ResourceKeys.backendOf(entry.stack);
+            if (backend.stock(networkId, entry.stack) >= entry.count) {
+                anySucceeded = true;
+                if (backend != ItemLogisticsBackend.INSTANCE) anyDeployerEntryAvailable = true;
+            } else if (!allowPartial) { playEffect(false); return; }
         }
-        // Fresh copies: the stored stacks are shared with the client sync and NBT.
+
         List<BigItemStack> order = new ArrayList<>(request.size());
         for (BigItemStack b : request) order.add(new BigItemStack(b.stack.copy(), b.count));
-        ItemLogisticsBackend.INSTANCE.broadcast(networkId, RequestType.REDSTONE, PackageOrderWithCrafts.simple(order),
-                address);
+        Map<LogisticsBackend, List<BigItemStack>> backed = ResourceKeys.byBackend(order);
+        PackageOrderWithCrafts items = PackageOrderWithCrafts.simple(backed.remove(ItemLogisticsBackend.INSTANCE));
+        if (anyDeployerEntryAvailable)
+            DeployerBackend.broadcastOrder(networkId, RequestType.REDSTONE, items, backed, address);
+        else
+            ItemLogisticsBackend.INSTANCE.broadcast(networkId, RequestType.REDSTONE, items, address);
         playEffect(anySucceeded);
         if (inputPowered) setOutput(true);
     }

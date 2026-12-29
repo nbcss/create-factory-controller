@@ -32,8 +32,8 @@ public final class ItemLogisticsBackend implements LogisticsBackend {
     private ItemLogisticsBackend() {}
 
     @Override
-    public int stock(UUID network, ItemStack key) {
-        return key.isEmpty() ? 0 : LogisticsManager.getSummaryOfNetwork(network, true).getCountOf(key);
+    public int stock(UUID network, ItemStack key, boolean accurate) {
+        return key.isEmpty() ? 0 : LogisticsManager.getSummaryOfNetwork(network, accurate).getCountOf(key);
     }
 
     @Override
