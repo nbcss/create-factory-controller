@@ -48,8 +48,7 @@ import java.util.UUID;
 public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
 
     public static final int MAX_SLOTS = 9;
-    /** Per-slot cap as a multiple of the regular one (an item stack / a recipe's bulk ingredient cap). */
-    public static final int SLOT_CAP_MULTIPLIER = 9;
+    public static final int MAX_ITEM_STACKS = 9;
 
     public static final StreamCodec<RegistryFriendlyByteBuf, List<BigItemStack>> REQUEST_STREAM_CODEC =
             BigItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_SLOTS));
@@ -125,7 +124,8 @@ public class RedstoneRequesterBehaviour extends AbstractVirtualComponent {
     public boolean isAllowPartial() { return allowPartial; }
 
     public static int maxCount(ItemStack stack) {
-        return SLOT_CAP_MULTIPLIER * ResourceType.of(stack).ingredientCap(stack);
+        ResourceType type = ResourceType.of(stack);
+        return type.ingredientCap(stack) * (type.isBulk() ? 1 : MAX_ITEM_STACKS);
     }
 
     /** Drops empty entries (closing gaps), caps at {@link #MAX_SLOTS} and clamps counts to 1..{@link #maxCount}. */

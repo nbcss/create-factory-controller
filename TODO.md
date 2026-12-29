@@ -66,7 +66,6 @@
 - [DONE] Gauge item LOD optimization
 - [DONE] Sub-connection
 - [DONE] Repackaged fluid & redstone requester compat
-- [TODO] Mute sound for redstone requester/gauge
 
 # 1.4.0
 - [TODO] Network search term

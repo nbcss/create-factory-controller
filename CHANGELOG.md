@@ -6,6 +6,7 @@ Changes:
 - Show item id in blueprint unknown material item tooltip.
 - Add action hint message in blueprint lib GUI when there is no blueprint saved.
 - Reduce remote terminal model size as entity.
+- Change fluid cap per slot in redstone requester to 90B.
 - Left-Click empty position in connecting mode/state would not leave connecting state now.
 - Hovered component's name would now show in prompt messages during connecting state.
 
@@ -19,7 +20,7 @@ Optimization:
 Bugfixes:
 - Fixed game can crash while holding item on cursor and shift-click an item slot.
 - Fixed toolbar button render as hovered when cursor is above search suggestion drop-down list.
-- Fixed scrollbar in Blueprint Edit GUI is not draggable.
+- Fixed scrollbar in Blueprint Edit GUI was not draggable.
 - Fixed reverse connection sound was missing/incorrect.
 - Fixed middle-click slot in GUIs will clear slot content.
 - Fixed forge mod jar didn't update localisation files.
