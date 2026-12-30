@@ -40,11 +40,11 @@ public class ManualSourceSettingsScreen extends ComponentSettingsScreen<ManualRe
     private static final ResourceLocation FRAME = sprite("lever_button/frame");
     private static final ResourceLocation BOTTOM_BAR = sprite("common/bottom_bar");
     private static final ResourceLocation BOTTOM_BAR_VDIV = sprite("common/bottom_bar_vdiv");
-    private static final ResourceLocation BOTTOM_BAR_POINTER_RIGHT = sprite("common/bottom_bar_pointer_right");
+    private static final ResourceLocation BOTTOM_BAR_RIGHT_EDGE_POINTER = sprite("common/bottom_bar_right_edge_pointer");
 
     private static final int PANEL_W = 110, PANEL_H = 79;
     private static final int HEADER_H = 16, BOTTOM_H = 30, BOTTOM_CLOSE_GROUP_W = 32;
-    private static final int POINTER_W = 11, POINTER_H = 18;
+    private static final int POINTER_W = 11;
     private static final int ICON_SIZE = 32;
     private static final int HITBOX_SIZE = ICON_SIZE * 3 / 4, HITBOX_INSET = (ICON_SIZE - HITBOX_SIZE) / 2;
     private static final int BUTTON_Y = PANEL_H - 24;
@@ -115,8 +115,7 @@ public class ManualSourceSettingsScreen extends ComponentSettingsScreen<ManualRe
         TiledSpriteRenderer.create(BOTTOM_BAR).render(gfx, panelX, barY, PANEL_W, BOTTOM_H);
         TiledSpriteRenderer.create(BOTTOM_BAR_VDIV)
                 .render(gfx, panelX + PANEL_W - BOTTOM_CLOSE_GROUP_W + 1, barY, 2, BOTTOM_H);
-        gfx.blitSprite(BOTTOM_BAR_POINTER_RIGHT,
-                panelX + PANEL_W - 3, barY + (BOTTOM_H - POINTER_H) / 2, POINTER_W, POINTER_H);
+        gfx.blitSprite(BOTTOM_BAR_RIGHT_EDGE_POINTER, panelX + PANEL_W - 3, barY, POINTER_W, BOTTOM_H);
         RenderSystem.enableBlend();
         
         if (isHitboxHovered(mouseX, mouseY)) {

@@ -69,7 +69,7 @@ public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<Arithm
         ResourceLocation FRAME = resource("arithmetic_tube/frame");
         ResourceLocation BOTTOM_BAR = resource("common/bottom_bar");
         ResourceLocation BOTTOM_BAR_VDIV = resource("common/bottom_bar_vdiv");
-        ResourceLocation BOTTOM_BAR_POINTER_RIGHT = resource("common/bottom_bar_pointer_right");
+        ResourceLocation BOTTOM_BAR_RIGHT_EDGE_POINTER = resource("common/bottom_bar_right_edge_pointer");
         ResourceLocation OP_BUTTON = resource("arithmetic_tube/operator_button");
         ResourceLocation OP_BUTTON_HOVER = resource("arithmetic_tube/operator_button_hovered");
         ResourceLocation OP_BUTTON_PRESSED = resource("arithmetic_tube/operator_button_pressed");
@@ -109,7 +109,7 @@ public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<Arithm
     private static final int HEADER_H = 16;
     private static final int BOTTOM_H = 30;
     private static final int BOTTOM_CLOSE_GROUP_W = 32;
-    private static final int POINTER_W = 11, POINTER_H = 18;
+    private static final int POINTER_W = 11;
 
     private static final int SIDE_PAD = 10;
     private static final int TOP_PAD = 5, ENTRY_GAP = 4, BOTTOM_PAD = 5;
@@ -702,12 +702,12 @@ public class ArithmeticTubeSettingsScreen extends ComponentSettingsScreen<Arithm
         recomputeLayout();
         constantEditor.discardIfRowGone(rows);
 
+        int barY = panelY + panelH - BOTTOM_H;
         TiledSpriteRenderer.create(SpriteLocations.FRAME).render(gfx, panelX, panelY, PANEL_W, panelH - BOTTOM_H + 1);
-        TiledSpriteRenderer.create(SpriteLocations.BOTTOM_BAR).render(gfx, panelX, panelY + panelH - BOTTOM_H, PANEL_W, BOTTOM_H);
+        TiledSpriteRenderer.create(SpriteLocations.BOTTOM_BAR).render(gfx, panelX, barY, PANEL_W, BOTTOM_H);
         TiledSpriteRenderer.create(SpriteLocations.BOTTOM_BAR_VDIV)
-                .render(gfx, panelX + PANEL_W - BOTTOM_CLOSE_GROUP_W + 1, panelY + panelH - BOTTOM_H, 2, BOTTOM_H);
-        gfx.blitSprite(SpriteLocations.BOTTOM_BAR_POINTER_RIGHT,
-                panelX + PANEL_W - 3, panelY + panelH - BOTTOM_H + (BOTTOM_H - POINTER_H) / 2, POINTER_W, POINTER_H);
+                .render(gfx, panelX + PANEL_W - BOTTOM_CLOSE_GROUP_W + 1, barY, 2, BOTTOM_H);
+        gfx.blitSprite(SpriteLocations.BOTTOM_BAR_RIGHT_EDGE_POINTER, panelX + PANEL_W - 3, barY, POINTER_W, BOTTOM_H);
         GuiGameElement.of(tube.getItem()).scale(2).at(0, 0, 100)
                 .render(gfx, panelX + PANEL_W + 13, panelY + panelH - 30);
         RenderSystem.enableBlend();   // the item leaves it off, and the scroll view draws next
