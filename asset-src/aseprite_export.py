@@ -20,7 +20,7 @@ properties:
           minItems: 1
         color:
           type: integer
-          description: Set the entire image to this color, preserving only alpha.
+          description: Set all non-transparent pixels to this color, preserving only alpha.
           minimum: 0
           maximum: 0xffffff
         tile_size:
@@ -78,14 +78,17 @@ class AsepriteExporter:
 
     @staticmethod
     def _set_color(image: Image.Image, color: int | None) -> Image.Image:
-        """Replace RGB with the given 0xRRGGBB color while preserving alpha."""
+        """Recolor pixels with nonzero alpha, preserving their alpha values."""
         if color is None:
             return image
         if not 0 <= color <= 0xffffff:
             raise ValueError(f"Invalid color 0x{color:06x}")
 
-        result = Image.new("RGBA", image.size, f"#{color:06x}")
-        result.putalpha(image.getchannel("A"))
+        alpha = image.getchannel("A")
+        mask = alpha.point(lambda value: 255 if value else 0)
+        result = image.copy()
+        result.paste(f"#{color:06x}", (0, 0), mask)
+        result.putalpha(alpha)
         return result
 
     @staticmethod
