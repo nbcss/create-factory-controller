@@ -18,6 +18,11 @@ properties:
           description: Layers to include.
           items: {type: string}
           minItems: 1
+        color:
+          type: integer
+          description: Set the entire image to this color, preserving only alpha.
+          minimum: 0
+          maximum: 0xffffff
         tile_size:
           type: array
           description: Assume the image (or center tile if 9-sliced) consists of tiles of this size, crop the image or center tile to it. Available only to slices.
@@ -70,6 +75,18 @@ class AsepriteExporter:
 
     def open(self, path: Path) -> "AsepriteExporterFile":
         return AsepriteExporterFile(self, path)
+
+    @staticmethod
+    def _set_color(image: Image.Image, color: int | None) -> Image.Image:
+        """Replace RGB with the given 0xRRGGBB color while preserving alpha."""
+        if color is None:
+            return image
+        if not 0 <= color <= 0xffffff:
+            raise ValueError(f"Invalid color 0x{color:06x}")
+
+        result = Image.new("RGBA", image.size, f"#{color:06x}")
+        result.putalpha(image.getchannel("A"))
+        return result
 
     @staticmethod
     def _tile_crop(image: Image.Image, center: dict[str, int] | None, tile_size: list[int] | None) -> tuple[Image.Image, dict | None]:
@@ -189,6 +206,7 @@ class AsepriteExporterFile:
                 image = temp_image.convert("RGBA")
 
         # Postprocess and calculate scaling.
+        image = self.exporter._set_color(image, export.get("color"))
         image, scaling = self.exporter._tile_crop(image, slice_key.get("center"), export.get("tile_size"))
 
         # Save image.
@@ -221,6 +239,9 @@ class AsepriteExporterFile:
             )
             with Image.open(temp_file) as temp_image:
                 image = temp_image.convert("RGBA")
+
+        # Postprocess.
+        image = self.exporter._set_color(image, export.get("color"))
 
         # Save image.
         saved = self.exporter._save_image(export_path, image)
