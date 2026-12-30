@@ -1,9 +1,12 @@
 ## 1.3.1
 
-Changes:
-- Rework sound system, so most sounds can play in remote terminal & ponder scene instead of always in world.
+Minor Features:
 - Factory Controller block bulb is now translucent and flash if any managed gauge made a request.
 - Show item id in blueprint unknown material item tooltip.
+- Add two client settings to adjust maximum/minimum screen zoom factor.
+
+Changes:
+- Rework sound system, so most sounds can play in remote terminal & ponder scene instead of always in world.
 - Add action hint message in blueprint lib GUI when there is no blueprint saved.
 - Reduce remote terminal model size as entity.
 - Change fluid cap per slot in redstone requester to 90B.
@@ -11,7 +14,7 @@ Changes:
 - Hovered component's name would now show in prompt messages during connecting state.
 
 Compatibility:
-- Fluid can be place in Redstone Requester slots with Repackaged installed.
+- Repackaged fluid can be place in Redstone Requester slots.
 
 Optimization:
 - Introduce Fast Icon Rendering client setting to draw item icon from cached image, default disabled.

@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen.CANVAS_COMPONENT_SIZE;
-import static io.github.nbcss.createfactorycontroller.content.gui.screen.controller.FactoryControllerScreen.MIN_ZOOM_LEVEL;
 
 /** Locates board contents on a controller screen and aims its camera from outside, as ponder scenes do. */
 public record BoardView(FactoryControllerScreen screen) {
@@ -155,7 +154,7 @@ public record BoardView(FactoryControllerScreen screen) {
         Vector2d size = new Vector2d(max).sub(min).add(1, 1).mul(CANVAS_COMPONENT_SIZE);
         double zoom = Math.min(free.w() / size.x, Math.max(1, free.h()) / size.y);
         Viewport view = new Viewport();
-        view.setZoomLevel(Mth.clamp(Mth.floor(10 * Math.log(zoom / 2) / Math.log(2)), MIN_ZOOM_LEVEL, maxZoomLevel));
+        view.setZoomLevel(Math.min(Mth.floor(10 * Math.log(zoom / 2) / Math.log(2)), maxZoomLevel));
         Vector2d offset = new Vector2d(free.topLeft().add(free.bottomRight())).div(2).sub(new Vector2d(screen.canvasCenter()));
         return view.setCenter(min.add(max).mul(CANVAS_COMPONENT_SIZE / 2.).sub(offset.div(view.getZoomFactor())));
     }

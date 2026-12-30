@@ -121,10 +121,9 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
 
     private static final int BOARD_MIN_PX = -FactoryControllerBlockEntity.BOARD_LIMIT * CANVAS_COMPONENT_SIZE;
     private static final int BOARD_MAX_PX = (FactoryControllerBlockEntity.BOARD_LIMIT + 1) * CANVAS_COMPONENT_SIZE;
+    private static final int BOARD_EDGE_COLOR = 0xC0E85F5F;
 
     // Canvas view state
-    private static final int MAX_ZOOM_LEVEL = 10;
-    public static final int MIN_ZOOM_LEVEL = -20;
     // On-screen pan speed (px per second) when holding a movement key.
     private static final double KEY_PAN_SPEED = 160.0;
     /** Wall-clock time (ms) of the previous keyboard-pan frame; 0 until the first frame. */
@@ -582,9 +581,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                         .get(RoundingMode.CEILING, new Vector2i())
         );
 
-        // No live controller: nothing on the board is hoverable, so no target reticle or carried-item ghost.
-        hoveredPosition = menu.hasSignal() && isInCanvasArea(mouseX, mouseY)
+        // No live controller, or off the board: nothing is hoverable, so no target reticle or carried-item ghost.
+        VirtualComponentPosition cell = menu.hasSignal() && isInCanvasArea(mouseX, mouseY)
                 ? at(mouseX, mouseY, canvasCenter.x, canvasCenter.y) : null;
+        hoveredPosition = cell == null || FactoryControllerBlockEntity.isOutBoard(cell) ? null : cell;
 
         profiler.push("canvas");
 
@@ -616,6 +616,21 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                         bgArea.x() / backgroundScale, bgArea.y() / backgroundScale,
                         bgArea.w() / backgroundScale, bgArea.h() / backgroundScale);
         graphics.pose().popPose();
+
+        if (visibleArea.minX() < BOARD_MIN_PX || visibleArea.minY() < BOARD_MIN_PX
+                || visibleArea.maxX() > BOARD_MAX_PX || visibleArea.maxY() > BOARD_MAX_PX) {
+            double zoom = viewport.getZoomFactor();
+            Vector2dc viewCenter = viewport.getCenter();
+            int edgeX0 = Mth.floor((BOARD_MIN_PX - viewCenter.x()) * zoom) - 1;
+            int edgeY0 = Mth.floor((BOARD_MIN_PX - viewCenter.y()) * zoom) - 1;
+            int edgeX1 = Mth.ceil((BOARD_MAX_PX - viewCenter.x()) * zoom) + 1;
+            int edgeY1 = Mth.ceil((BOARD_MAX_PX - viewCenter.y()) * zoom) + 1;
+            graphics.pose().pushPose();
+            graphics.pose().translate(viewCenter.x(), viewCenter.y(), 0);
+            graphics.pose().scale((float) (1 / zoom), (float) (1 / zoom), 1);
+            graphics.renderOutline(edgeX0, edgeY0, edgeX1 - edgeX0, edgeY1 - edgeY0, BOARD_EDGE_COLOR);
+            graphics.pose().popPose();
+        }
 
         profiler.push("cull");
         Map<String, List<VirtualComponentWidget>> visibleComponents = getVisibleComponents(visibleArea);
@@ -893,7 +908,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             }
         } else if (pendingRelocateTarget != null) {
             // Relocate mode: preview the one moving component (and its wires) shifted to the cursor cell.
-            boolean valid = hovered == null && !FactoryControllerBlockEntity.isOutBoard(hoveredPosition);
+            boolean valid = hovered == null;
             GhostPreview preview = movePreviewFor(Set.of(pendingRelocateTarget));
             if (preview != null)
                 preview.render(graphics, new VirtualComponentPosition(
@@ -905,7 +920,7 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
             // Holding a component
             boolean needsNet = ComponentRegistry.needsNetwork(BuiltInRegistries.ITEM.getKey(carried.getItem()));
             boolean noNetwork = needsNet && networkForAttaching(carried) == null;
-            boolean valid = hovered == null && !noNetwork && !FactoryControllerBlockEntity.isOutBoard(hoveredPosition)
+            boolean valid = hovered == null && !noNetwork
                     && (componentSupplyCursor.isHolding() ? componentSupplyHoldUsable() : canTransferItems());
             if (valid) renderGhostAt(graphics, hoveredPosition, carried.getItem());
             renderTransientTargetAboveGhost(graphics, hoveredPosition, valid ? TARGET_WHITE : TARGET_RED);
@@ -1848,7 +1863,10 @@ public class FactoryControllerScreen extends AbstractSimiContainerScreen<Factory
                 return true;
             }
 
-            int level = Math.clamp((int) viewport.getZoomLevel() + (int) Math.signum(scrollY), MIN_ZOOM_LEVEL, MAX_ZOOM_LEVEL);
+            // Config factors are relative to level 0 (factor = 2^(level/10)); round inward so levels stay whole
+            int minLevel = (int) Math.ceil(10 * Math.log(ClientConfig.minScreenZoomFactor()) / Math.log(2) - 1e-6);
+            int maxLevel = (int) Math.floor(10 * Math.log(ClientConfig.maxScreenZoomFactor()) / Math.log(2) + 1e-6);
+            int level = Math.clamp((int) viewport.getZoomLevel() + (int) Math.signum(scrollY), minLevel, maxLevel);
             zoomAt(level, mouseX, mouseY, center.x, center.y);
             return true;
         }

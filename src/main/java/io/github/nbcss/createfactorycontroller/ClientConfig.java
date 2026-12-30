@@ -28,6 +28,8 @@ public final class ClientConfig {
     public static final ModConfigSpec.IntValue CONTROLLER_SCREEN_SIDE_MARGIN;
     public static final ModConfigSpec.IntValue SEARCH_VEIL_OPACITY;
     public static final ModConfigSpec.EnumValue<SearchHighlightMode> SEARCH_HIGHLIGHT_MODE;
+    public static final ModConfigSpec.DoubleValue MAX_SCREEN_ZOOM_FACTOR;
+    public static final ModConfigSpec.DoubleValue MIN_SCREEN_ZOOM_FACTOR;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -107,6 +109,14 @@ public final class ClientConfig {
                 .comment("Render highlight outline in which search results.")
                 .translation("createfactorycontroller.config.search_highlight_mode")
                 .defineEnum("searchHighlightMode", SearchHighlightMode.FOCUS_ONLY);
+        MAX_SCREEN_ZOOM_FACTOR = builder
+                .comment("How far the Controller screen can zoom in, relative to the default view.")
+                .translation("createfactorycontroller.config.max_screen_zoom_factor")
+                .defineInRange("maxScreenZoomFactor", 2.0, 1.0, 8.0);
+        MIN_SCREEN_ZOOM_FACTOR = builder
+                .comment("How far the Controller screen can zoom out, relative to the default view.")
+                .translation("createfactorycontroller.config.min_screen_zoom_factor")
+                .defineInRange("minScreenZoomFactor", 0.25, 0.05, 1.0);
         SPEC = builder.build();
     }
 
@@ -178,6 +188,14 @@ public final class ClientConfig {
 
     public static SearchHighlightMode searchHighlightMode() {
         return SEARCH_HIGHLIGHT_MODE.get();
+    }
+
+    public static double maxScreenZoomFactor() {
+        return MAX_SCREEN_ZOOM_FACTOR.get();
+    }
+
+    public static double minScreenZoomFactor() {
+        return MIN_SCREEN_ZOOM_FACTOR.get();
     }
 
     public static String getControllerBackground() {

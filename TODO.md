@@ -79,6 +79,7 @@
   - Display Port
   - Paper
   - Slave Gauge?
+  - Placard
   - Display Board, Nixie Tube
   - Logistics Selector
   - Ranged value provider
