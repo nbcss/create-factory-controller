@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 
-# Export images and corresponding mcmeta files from Aseprite files. Exports are defined in the user-data of each slice, according to YAML schema:
+# Export images and corresponding mcmeta files from Aseprite files. Exports are defined in the user-data of each slice and frame tag, according to YAML schema:
 """
 type: object
 properties:
@@ -20,7 +20,7 @@ properties:
           minItems: 1
         tile_size:
           type: array
-          description: Assume the image (or center tile if 9-sliced) consists of tiles of this size, crop the image or center tile to it.
+          description: Assume the image (or center tile if 9-sliced) consists of tiles of this size, crop the image or center tile to it. Available only to slices.
           items: {type: integer, minimum: 1}
           minItems: 2
           maxItems: 2
@@ -37,14 +37,15 @@ properties:
 # tool.ty.project-manager.script = "uv"
 # ///
 
-from typing import TextIO, Optional
-import sys
 import argparse
 import inspect
 import json
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import TextIO
+
 from PIL import Image
 from ruamel.yaml import YAML
 
@@ -55,90 +56,23 @@ class AsepriteExporter:
         *,
         prefix: Path = Path(__file__).parents[1] / "src/main/resources/assets/createfactorycontroller/textures",
         force: bool = False,
+        list_exports: bool = False,
         aseprite_bin: str = "aseprite",
         optipng_bin: str = "optipng",
-        log: TextIO = sys.stdout,
+        log: TextIO | None = sys.stdout,
     ):
         self.prefix = prefix
         self.force = force
+        self.list_exports = list_exports
         self.aseprite_bin = aseprite_bin
         self.optipng_bin = optipng_bin
         self.log = log
 
-    def run(self, src_file: Path):
-        yaml = YAML(typ="safe")
-        metadata = self.run_aseprite("--list-slices", "--list-layers", src_file)
-
-        for sprite_slice in metadata["slices"]:
-            userdata = yaml.load(sprite_slice.get("data", ""))
-            if not isinstance(userdata, dict):
-                continue
-            for export in userdata.get("export", []):
-                self.export(src_file, metadata, sprite_slice, export)
-
-    def export(self, src_file: Path, metadata: dict, sprite_slice: dict, export: dict):
-        """Export one export definition."""
-        name = Path(export["name"])
-        if name.is_absolute() or ".." in name.parts:
-            raise ValueError(f"Invalid export name: {name}")
-        export_path = self.prefix / name
-        print(name, file=self.log)
-
-        # Use the first frame in which the slice exists.
-        slice_key: dict = sprite_slice["keys"][0]
-
-        # Check the existence of exported layers, because Aseprite silently ignores unknown --layer arguments.
-        all_layers = {layer["name"] for layer in metadata["layers"]}
-        for layer in export["layers"]:
-            if layer.rsplit("/", 1)[-1] not in all_layers:
-                raise ValueError(f"Unknown layer {layer!r}")
-
-        # Export image with Aseprite.
-        layer_args = [arg for layer in export["layers"] for arg in ("--layer", layer)]
-        with NamedTemporaryFile(suffix=".png") as temp_file:
-            self.run_aseprite(
-                *layer_args,
-                "--slice", sprite_slice["name"],
-                src_file,
-                "--save-as", temp_file.name,
-            )
-            with Image.open(temp_file) as temp_image:
-                image = temp_image.convert("RGBA")
-
-        # Postprocess and calculate scaling.
-        image, scaling = self.tile_crop(image, slice_key.get("center"), export.get("tile_size"))
-
-        # Skip writing the image if the existing file contains identical pixels.
-        if self.force or not export_path.exists():
-            write_image = True
-        else:
-            with Image.open(export_path) as existing_image:
-                write_image = existing_image.size != image.size or existing_image.convert("RGBA").tobytes() != image.tobytes()
-
-        # Write image to export path.
-        if write_image:
-            export_path.parent.mkdir(parents=True, exist_ok=True)
-            image.save(export_path)
-            print("  Done", file=self.log)
-            subprocess.run([self.optipng_bin, "-quiet", export_path], check=True)
-        else:
-            print("  Skipped", file=self.log)
-
-        # Update mcmeta if needed.
-        if scaling:
-            print(str(name) + ".mcmeta", file=self.log)
-            mcmeta_path = export_path.with_name(export_path.name + ".mcmeta")
-            mcmeta = json.loads(mcmeta_path.read_text()) if mcmeta_path.exists() else {}
-            gui = mcmeta.setdefault("gui", {})
-            if gui.get("scaling") != scaling:
-                gui["scaling"] = scaling
-                mcmeta_path.write_text(json.dumps(mcmeta, indent=4) + "\n")
-                print("  Done")
-            else:
-                print("  Skipped")
+    def open(self, path: Path) -> "AsepriteExporterFile":
+        return AsepriteExporterFile(self, path)
 
     @staticmethod
-    def tile_crop(image: Image.Image, center: Optional[dict[str, int]], tile_size: Optional[list[int]]) -> tuple[Image.Image, Optional[dict]]:
+    def _tile_crop(image: Image.Image, center: dict[str, int] | None, tile_size: list[int] | None) -> tuple[Image.Image, dict | None]:
         """Crop image (or center in nine-slice) to one tile."""
         if not center and not tile_size:
             return image, None
@@ -174,7 +108,7 @@ class AsepriteExporter:
             scaling["border"] = {"top": top, "bottom": bottom, "left": left, "right": right}
         return image, scaling
 
-    def run_aseprite(self, *args) -> dict:
+    def _run_aseprite(self, *args) -> dict:
         result = subprocess.run(
             [self.aseprite_bin, "--batch", "--data=", *args],
             check=True,
@@ -182,12 +116,145 @@ class AsepriteExporter:
         )
         return json.loads(result.stdout)["meta"]
 
+    def _save_image(self, file_path: Path, image: Image.Image) -> bool:
+        # Skip writing the image if the existing file contains identical pixels.
+        if not self.force and file_path.exists():
+            with Image.open(file_path) as existing_image:
+                if existing_image.size == image.size and existing_image.convert("RGBA").tobytes() == image.tobytes():
+                    return False
+
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        image.save(file_path)
+
+        subprocess.run([self.optipng_bin, "-quiet", file_path], check=True)
+        return True
+
+    def _save_mcmeta(self, file_path: Path, *, scaling: dict) -> bool:
+        mcmeta = json.loads(file_path.read_text()) if file_path.exists() else {}
+        gui = mcmeta.setdefault("gui", {})
+        if gui.get("scaling") != scaling:
+            gui["scaling"] = scaling
+            file_path.write_text(json.dumps(mcmeta, indent=4) + "\n")
+            return True
+        else:
+            return False
+
+    def _print(self, *args) -> None:
+        print(*args, file=self.log)
+
+
+class AsepriteExporterFile:
+    def __init__(
+        self,
+        exporter: AsepriteExporter,
+        path: Path,
+    ):
+        self.exporter = exporter
+        self.path = path
+
+        self._metadata = self.exporter._run_aseprite("--list-slices", "--list-tags", "--list-layers", "--all-layers", self.path)
+
+    def run(self) -> None:
+        yaml = YAML(typ="safe")
+
+        for key, export_func in (("slices", self._slice_export), ("frameTags", self._frame_tag_export)):
+            for source in self._metadata[key]:
+                userdata = yaml.load(source.get("data", ""))
+                if not isinstance(userdata, dict):
+                    continue
+                for export in userdata.get("export", []):
+                    self.exporter._print(export["name"])
+                    if not self.exporter.list_exports:
+                        export_func(source, export)
+
+    def _slice_export(self, sprite_slice: dict, export: dict) -> None:
+        """Export one export definition in a slice."""
+        self._validate_export_name(export["name"])
+        self._check_layers_exist(export["layers"])
+        export_path = self.exporter.prefix / export["name"]
+
+        # Use the first frame in which the slice exists.
+        slice_key: dict = sprite_slice["keys"][0]
+
+        # Export image with Aseprite.
+        with NamedTemporaryFile(suffix=".png") as temp_file:
+            self.exporter._run_aseprite(
+                *[arg for layer in export["layers"] for arg in ("--layer", layer)],
+                "--slice", sprite_slice["name"],
+                "--frame-range", f"{slice_key['frame']},{slice_key['frame']}",
+                self.path,
+                "--save-as", temp_file.name,
+            )
+            with Image.open(temp_file) as temp_image:
+                image = temp_image.convert("RGBA")
+
+        # Postprocess and calculate scaling.
+        image, scaling = self.exporter._tile_crop(image, slice_key.get("center"), export.get("tile_size"))
+
+        # Save image.
+        saved = self.exporter._save_image(export_path, image)
+        self.exporter._print(f"  {'Done' if saved else 'Skipped'}")
+
+        # Update mcmeta if needed.
+        if scaling:
+            mcmeta_name = export["name"] + ".mcmeta"
+            self.exporter._print(mcmeta_name)
+
+            mcmeta_path = self.exporter.prefix / mcmeta_name
+            saved = self.exporter._save_mcmeta(mcmeta_path, scaling=scaling)
+            self.exporter._print(f"  {'Done' if saved else 'Skipped'}")
+
+    def _frame_tag_export(self, frame_tag: dict, export: dict) -> None:
+        """Export one export definition in a frame tag."""
+        self._validate_export_name(export["name"])
+        self._check_layers_exist(export["layers"])
+        export_path = self.exporter.prefix / export["name"]
+
+        # Export animation sheet with Aseprite.
+        with NamedTemporaryFile(suffix=".png") as temp_file:
+            self.exporter._run_aseprite(
+                *[arg for layer in export["layers"] for arg in ("--layer", layer)],
+                "--tag", frame_tag["name"],
+                self.path,
+                "--sheet-type", "vertical",
+                "--sheet", temp_file.name,
+            )
+            with Image.open(temp_file) as temp_image:
+                image = temp_image.convert("RGBA")
+
+        # Save image.
+        saved = self.exporter._save_image(export_path, image)
+        self.exporter._print(f"  {'Done' if saved else 'Skipped'}")
+
+    def _validate_export_name(self, name: str) -> None:
+        path = Path(name)
+        if path.is_absolute() or ".." in path.parts:
+            raise ValueError(f"Invalid export name: {name}")
+
+    def _check_layers_exist(self, layers: list[str]) -> None:
+        """Check the existence of exported layers. This is needed because Aseprite silently ignores unknown --layer arguments."""
+        # Aseprite lists groups before their children, but only reports each layer's immediate parent.
+        group_paths: dict[str, str] = {}
+        paths: set[str] = set()
+        for entry in self._metadata["layers"]:
+            name = entry["name"]
+            group = entry.get("group")
+            path = f"{group_paths.get(group, group)}/{name}" if group is not None else name
+            if "opacity" not in entry:  # Only groups omit opacity.
+                group_paths[name] = path
+            paths.add(path)
+
+        for layer in layers:
+            if layer not in paths:
+                raise ValueError(f"Unknown layer {layer!r}")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Export images and corresponding mcmeta files from Aseprite files.")
     parser.add_argument("files", metavar="file", type=Path, nargs="+")
     parser.add_argument("--prefix", type=Path, help="Path prefix of exported files")
-    parser.add_argument("-f", "--force", action="store_true", help="Update the output image even if it is pixel-identical to the existing file",)
+    parser.add_argument("-f", "--force", action="store_true", help="Update the output image even if it is pixel-identical to the existing file")
+    parser.add_argument("-l", "--list-exports", action="store_true", help="List export names and exit")
     parser.add_argument("--aseprite-bin", help="Path to Aseprite executable")
     parser.add_argument("--optipng-bin", help="Path to optipng executable")
     parser.set_defaults(**{
@@ -197,7 +264,7 @@ if __name__ == "__main__":
     })
 
     args = vars(parser.parse_args())
-    src_files = args.pop("files")
+    files = args.pop("files")
     exporter = AsepriteExporter(**args)
-    for src_file in src_files:
-        exporter.run(src_file)
+    for file in files:
+        exporter.open(file).run()
