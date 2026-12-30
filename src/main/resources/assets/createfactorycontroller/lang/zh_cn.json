@@ -176,7 +176,7 @@
   "createfactorycontroller.gui.prompt.inventory_full": "库存已满",
   "createfactorycontroller.gui.component_supply": "组件库",
   "createfactorycontroller.gui.component_supply.adjacent_containers": "使用相邻容器",
-  "createfactorycontroller.gui.component_supply.adjacent_containers.desc": "允许此工厂控制台使用\n相邻容器中的组件\n",
+  "createfactorycontroller.gui.component_supply.adjacent_containers.desc": "允许此工厂控制台使用\n相邻容器中的组件",
   "createfactorycontroller.gui.component_supply.adjacent_containers.warning": "相邻大型容器可能\n会有性能影响",
   "createfactorycontroller.gui.component_supply.empty_slot": "空",
   "createfactorycontroller.gui.component_supply.set_slot_hint": "左键点击以设置",
