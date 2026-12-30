@@ -95,7 +95,6 @@
   "createfactorycontroller.gui.production_status_invalid_pattern": "Jauge invalide",
   "createfactorycontroller.gui.ingredients_sufficient": "Ingrédients suffisants",
   "createfactorycontroller.gui.ingredients_warning": "Ingrédients insuffisants",
-  "createfactorycontroller.gui.ingredients_pattern_missing": "Jauge source introuvable",
   "createfactorycontroller.gui.selection.count": "%1$s composants sélectionnés",
   "createfactorycontroller.gui.drag_to_relocate": "Glisser pour déplacer",
   "createfactorycontroller.gui.blueprint.save_title": "Nouveau Plan",
