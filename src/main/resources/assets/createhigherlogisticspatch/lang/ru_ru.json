@@ -1,0 +1,21 @@
+{
+  "createhigherlogisticspatch.config.fast_ingredient_resolve": "Быстрое растворение ингредиентов",
+  "createhigherlogisticspatch.config.patches": "Патчи",
+  "createhigherlogisticspatch.config.server_side_arrivals.tooltip": "Предмет прибывает кредитные обещания на сервере только, чтобы предотвратить датчики от чрезмерного запроса в однопользовательских мирах.",
+  "createhigherlogisticspatch.config.keep_summary_on_inventory_loss.tooltip": "Упаковщик сохраняет свой последний сток, в то время как его инвентарь ненадолго недоступен.",
+  "createhigherlogisticspatch.config.multi_packager_orders": "Многопакетные заказы",
+  "createhigherlogisticspatch.config.patches.tooltip": "Включите или выключите отдельные исправления ошибок.",
+  "createhigherlogisticspatch.config.server_side_arrivals": "Сервер-Side приходит только",
+  "createhigherlogisticspatch.configuration.title": "Разработчик: Higher Logistics Patch",
+  "createhigherlogisticspatch.config.fast_ingredient_resolve.tooltip": "Хранитель запасов решает количество ингредиентов рецепта партиями, фиксируя заморозку огромным или бесконечным запасом.",
+  "createhigherlogisticspatch.config.max_craftable_overflow": "Съемный объем переполнения",
+  "createhigherlogisticspatch.config.shared_inventory_arrivals.tooltip": "Прибытие в инвентарь, разделяемый несколькими упаковщиками, подтверждает обещания сети только один раз.",
+  "createhigherlogisticspatch.config.summary_stack_copy.tooltip": "Стоковые резюме хранят копию каждого стека предметов вместо непосредственного использования стека контейнера, который может измениться и сделать калибровку считанной 0.",
+  "createhigherlogisticspatch.config.shared_inventory_arrivals": "Прибытие общих запасов",
+  "createhigherlogisticspatch.config.max_craftable_overflow.tooltip": "Совершенная сумма Хранителя акций насыщает, а не переполняется отрицательным числом с огромным или бесконечным запасом.",
+  "createhigherlogisticspatch.config.keep_summary_on_inventory_loss": "Держите запас на потери запасов",
+  "createhigherlogisticspatch.config.storage_reload": "Повторная загрузка хранилища",
+  "createhigherlogisticspatch.config.summary_stack_copy": "Copy Stacks в кратком содержании",
+  "createhigherlogisticspatch.config.storage_reload.tooltip": "Гауги ждут, пока какая-либо фондовая ссылка их сети отсутствует в сводке акций, вместо чрезмерного запроса. С незначительным воздействием на производительность.",
+  "createhigherlogisticspatch.config.multi_packager_orders.tooltip": "Заказ, перечисляющий один и тот же элемент в нескольких записях, делится на упаковщиков по их фактическому запасу, а не на первый."
+}
